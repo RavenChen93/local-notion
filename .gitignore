@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Build outputs
+dist/
+build/
+.next/
+
+# Local data & secrets
+.env
+.env.local
+*.db
+*.sqlite
+*.sqlite3
+data/
+recordings/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,67 @@
+feature,area,priority,original,clone,notes
+Hierarchical sidebar with unlimited nested pages favorites and recent,workspace,must,yes,no,Core Notion navigation
+Global quick switcher and full-text search (Ctrl+K),search,must,yes,no,Fast navigation across pages meetings and rows
+Auto-save local-first storage (SQLite + local files),storage,must,no,no,100% local data ownership zero monthly fee
+Trash and restore deleted pages,workspace,must,yes,no,Safety net for local workspace
+Page header (cover icon title breadcrumbs fonts full-width lock word-count),editor,must,yes,no,Full Notion page chrome and styling
+Basic blocks (paragraph H1-H3 toggle-headings bullet numbered todo toggle quote callout divider),editor,must,yes,no,Core Notion block library
+Inline formatting toolbar (bold italic underline strike code color link @page @date emoji),editor,must,yes,no,Full rich-text inline styling
+Code block with multi-language syntax highlighting line numbers wrap copy and caption,editor,must,yes,no,Developer-grade code blocks
+Mermaid diagram block with live preview (diagram-only code-only split-view),editor,must,yes,no,Supports flowchart sequence gantt ER class state mindmap
+Local image and file attachments with resize alignment caption and PDF preview,editor,must,yes,no,Local-first media handling
+Audio and video player blocks,editor,must,yes,no,Inline media playback
+Math equations (LaTeX / KaTeX block and inline equations),editor,should,yes,no,Notion equation parity
+Table of Contents block (auto H1-H3 jump links),editor,should,yes,no,Document navigation block
+Synced Block (edit once update across all linked pages),editor,should,yes,no,Reusable content blocks
+Action Button block (insert template add DB row trigger AI agent),editor,should,yes,no,Notion Button parity + AI trigger
+Web Bookmark block (auto-fetch title favicon description),editor,should,yes,no,Rich link previews
+Generic Web Embeds / iframe (YouTube Figma Google Docs/Sheets Maps Miro CodePen),editor,should,yes,no,Notion embed parity
+Multi-column drag-and-drop layout (2 to 5 resizable columns),editor,should,yes,no,Core Notion visual layout flexibility
+Floating page outline and page Backlinks panel,editor,should,yes,no,Knowledge navigation
+Google Sheets-grade Table grid with keyboard navigation (arrows Tab Enter Shift-select),tables,must,no,no,Major upgrade over Notion clunky tables
+Copy and paste cell ranges to and from Excel and Google Sheets,tables,must,no,no,Seamless spreadsheet interop
+Core database property types (text number select multi-select status date checkbox URL email phone files),tables,must,yes,no,Full Notion base property types
+Filter sort and search within tables (with compound AND/OR filter groups),tables,must,yes,no,Core database querying
+Multiple views over same table (Table Kanban Board List),tables,must,yes,no,Zero-friction project management views
+Row detail drawer/modal/full-page (open any row as rich block page),tables,must,yes,no,Core Notion database-page bridge
+Frozen headers/columns fill-handle drag conditional formatting and column summary footer,tables,should,no,no,Google Sheets power-user ergonomics
+Google Sheets-style formulas (SUM AVERAGE COUNTIF IF and column-name references),tables,should,partial,no,Intuitive spreadsheet formulas instead of cryptic Notion syntax
+System and auto-ID properties (created_time last_edited_time auto-increment ID),tables,should,yes,no,Task IDs like TASK-001
+Cross-database Relation and Rollup properties,tables,should,yes,no,Full Notion relational database power
+AI Autofill database property (auto-summarize classify translate per row),tables,should,yes,no,Powered by BYOK/local AI instead of paid Notion AI
+Calendar view (month/week with drag-to-reschedule) and Gallery view (cover cards),tables,should,yes,no,Visual schedule and card views
+Inline embedded databases and Linked Views across pages,tables,should,yes,no,Embed filtered views anywhere
+Database Sub-items and Database Row Templates,tables,should,yes,no,Break down tasks and standardize meeting rows
+Timeline / Gantt view with task dependencies,tables,could,yes,no,Advanced PM scheduling
+Chart view (bar line pie charts directly from database),tables,could,yes,no,Notion Charts parity
+Form view for quick data entry into a database,tables,could,yes,no,Notion Forms parity
+Database Automations (trigger actions or AI agent on property change),tables,could,yes,no,Notion Automations parity
+Live Windows system audio (Teams/Meet/LINE) + mic recording via WASAPI loopback,meetings,must,partial,no,No bot joins call; captures both sides cleanly
+Upload audio files (.wav .mp3 .m4a .ogg) with ffmpeg auto-compression and chunking,meetings,must,no,no,Handles long recordings reliably
+AI speaker-diarized transcription with timestamps and cleanup,meetings,must,partial,no,Major upgrade over Notion weak speaker separation
+Switchable Team/Company Glossary (colleague names roles domain acronyms),meetings,must,no,no,Portable across jobs and eliminates homophone typos
+Batch find-and-replace speaker names in transcript,meetings,must,no,no,Fast speaker labeling when names are unspoken
+AI meeting summary and Action Items extraction with one-click push to Project Table,meetings,must,partial,no,Zero-friction PM pipeline
+One-click export "前次例會提醒及追蹤事項" follow-up table (Markdown DOCX PPTX),meetings,should,no,no,Automates user monthly slide workflow
+Audio playback synced with clickable transcript timestamps,meetings,should,no,no,Verify any transcript line against original audio
+Local Whisper fallback for 100% offline transcription,meetings,could,no,no,Zero-API offline option for sensitive meetings
+BYOK AI API key management (Gemini OpenAI Anthropic) + local Ollama/llama.cpp engine,ai,must,no,no,OpenJarvis-style local-first engine replacing $240/yr Notion AI
+Workspace AI Chat with @page @database @meeting context and citations,ai,must,yes,no,Full workspace Q&A
+Inline AI writing tools (rewrite summarize translate polish generate Mermaid/code/table),ai,must,yes,no,Editor AI parity
+OpenJarvis unified InferenceEngine with automatic local-to-cloud fallback,ai,should,no,no,Free local models for simple tasks and cloud BYOK for heavy audio/reasoning
+Custom AI Agents (custom prompt default scope allowed tools and diff preview before writes),ai,should,yes,no,Safe Notion Custom Agents parity
+Scheduled cron and background folder-watch AI agent triggers,ai,should,no,no,OpenJarvis background automation (weekly digest auto-transcribe)
+Local AI execution trace latency and cost monitor,ai,could,no,no,OpenJarvis telemetry and routing visibility
+Starter templates gallery (Monthly Meeting Project Tracker Weekly Review),templates,should,yes,no,Fast onboarding for personal PM
+Import Notion export (Markdown + CSV) and Excel (.xlsx) files,import_export,should,yes,no,Smooth migration off company Notion
+Export pages and tables to Markdown Word (.docx) Excel (.xlsx) PDF and PPTX,import_export,should,partial,no,Easy sharing with coworkers
+Local page version history snapshots with diff viewer,workspace,should,yes,no,Recover previous drafts
+Full workspace ZIP backup and restore,storage,should,no,no,Instant portability across laptops and jobs
+Knowledge Graph view showing page/meeting/project link network,workspace,could,no,no,Obsidian-inspired visual discovery
+Dark mode and custom accent themes,ui,could,yes,no,Personal visual comfort
+Global desktop quick-capture hotkey,workspace,could,no,no,Instant note or recording trigger
+Real-time multi-user CRDT collaboration and team permissions,collaboration,skip,yes,skip,Personal single-user app; avoids multi-user sync overhead
+Enterprise SSO SAML and compliance audit logs,enterprise,skip,yes,skip,Corporate IT feature not needed for personal use
+Notion hosted cloud billing and AI credit metering,billing,skip,yes,skip,Replaced by local-first storage and BYOK/local AI
+Notion third-party partner marketplace,integrations,skip,yes,skip,Partner network cannot be cloned; replaced by local import/export
+Native iOS and Android apps in v1,mobile,skip,yes,skip,Focus on Windows Local Web App first
