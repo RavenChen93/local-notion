@@ -46,7 +46,7 @@ One-click export "前次例會提醒及追蹤事項" follow-up table (Markdown D
 Audio playback synced with clickable transcript timestamps,meetings,should,no,no,Verify any transcript line against original audio
 Local Whisper fallback for 100% offline transcription,meetings,could,no,no,Zero-API offline option for sensitive meetings
 BYOK AI API key management (Gemini OpenAI Anthropic) + local Ollama/llama.cpp engine,ai,must,no,no,OpenJarvis-style local-first engine replacing $240/yr Notion AI
-Workspace AI Chat with @page @database @meeting context and citations,ai,must,yes,no,Full workspace Q&A
+Workspace AI Chat with Graphify GraphRAG (@page @database @meeting context and citations),ai,must,yes,no,Graph-based neighborhood retrieval cuts token waste and improves multi-hop Q&A
 Inline AI writing tools (rewrite summarize translate polish generate Mermaid/code/table),ai,must,yes,no,Editor AI parity
 OpenJarvis unified InferenceEngine with automatic local-to-cloud fallback,ai,should,no,no,Free local models for simple tasks and cloud BYOK for heavy audio/reasoning
 Custom AI Agents (custom prompt default scope allowed tools and diff preview before writes),ai,should,yes,no,Safe Notion Custom Agents parity
@@ -57,7 +57,7 @@ Import Notion export (Markdown + CSV) and Excel (.xlsx) files,import_export,shou
 Export pages and tables to Markdown Word (.docx) Excel (.xlsx) PDF and PPTX,import_export,should,partial,no,Easy sharing with coworkers
 Local page version history snapshots with diff viewer,workspace,should,yes,no,Recover previous drafts
 Full workspace ZIP backup and restore,storage,should,no,no,Instant portability across laptops and jobs
-Knowledge Graph view showing page/meeting/project link network,workspace,could,no,no,Obsidian-inspired visual discovery
+Graphify interactive Knowledge Graph view (communities God nodes and page/meeting/project links),workspace,should,no,no,Powered by Graphify engine for visual discovery and GraphRAG index inspection
 Dark mode and custom accent themes,ui,could,yes,no,Personal visual comfort
 Global desktop quick-capture hotkey,workspace,could,no,no,Instant note or recording trigger
 Real-time multi-user CRDT collaboration and team permissions,collaboration,skip,yes,skip,Personal single-user app; avoids multi-user sync overhead

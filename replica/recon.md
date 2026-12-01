@@ -15,6 +15,7 @@ Date: 2026-12-01
 | 5 | Google Sheets Table References | https://support.google.com/docs/answer/14352726 | Reference for structured column-name formulas that auto-expand with rows |
 | 6 | OpenJarvis GitHub | https://github.com/open-jarvis/OpenJarvis | Reference for local-first AI agent architecture: unified InferenceEngine (Ollama/llama.cpp local + Gemini/OpenAI cloud fallback), pluggable ToolUsingAgent, scheduled/background modes, local memory & execution traces |
 | 7 | User's own workflow | Local session (2026-12-01) | 25-min `.wav` monthly meeting recording -> speaker-diarized transcript -> action items -> "前次例會提醒及追蹤事項" slide table |
+| 8 | Graphify GitHub | https://github.com/Graphify-Labs/graphify | Reference & engine for local-first structured Knowledge Graph (GraphRAG): builds queryable node/edge/community graphs across notes, schemas, and docs to cut AI token usage and power interactive Knowledge Graph exploration |
 
 ## Core loop
 
@@ -28,12 +29,13 @@ Capture any thought, document, spreadsheet table, or live/recorded meeting in on
 | S02 | Page & Block Editor | `/page/:id` | Core Notion-style document editor with slash commands (`/`), nested blocks, toggles, callouts, embedded tables, inline AI writing | SidebarNav, Breadcrumbs, PageHeader (cover/icon/title), BlockEditor, SlashCommandMenu, InlineAIToolbar, OutlineDrawer | empty, loading, filled, error, long title (60+ chars), mobile |
 | S03 | Smart Table / Database View | `/db/:id` | Upgraded Notion Database + Google Sheets hybrid: keyboard-navigable spreadsheet grid, typed columns, formulas, copy/paste cells, plus Board / List / Calendar / Timeline view switcher | ViewTabs, FilterSortBar, SpreadsheetGrid, FormulaBar, ColumnTypeMenu, KanbanBoard, CalendarGrid, RowDetailDrawer, ExportMenu (CSV/XLSX/PPTX) | empty, loading, filled, formula error, filtered-empty, mobile |
 | S04 | Meeting Recorder & Transcript Studio | `/meetings/:id` | Record live system audio (Teams/Meet/LINE) + mic OR drop audio files (`.wav/.mp3/.m4a`); auto-chunk & transcribe with speaker diarization, batch speaker rename, summary, action items, and one-click follow-up table export | AudioRecorderBar, FileDropzone, WaveformPlayer, SpeakerRosterPicker, DiarizedTranscriptList, SummaryPanel, ActionItemsExtractor, BatchRenameModal | idle/empty, recording, transcribing (progress), filled, audio-error, no-api-key, mobile |
-| S05 | AI Agent Workspace & Chat | `/ai` | OpenJarvis-inspired local-first AI Assistant & Custom Agents (Meeting Secretary, PM Tracker, Slide Table Generator); unified engine routing (local Ollama/llama.cpp + cloud Gemini BYOK fallback), RAG search over local pages/tables, @mention context, and execution trace viewer | AgentSelector, ContextPicker (@page/@db), ChatThread, CitationChips, ToolActionPreview (approve DB/page edits), EngineRouteBadge (Local/Cloud), TraceDrawer | empty, streaming/loading, filled, fallback-notice, error, no-engine-ready, mobile |
+| S05 | AI Agent Workspace & Chat | `/ai` | OpenJarvis-inspired local-first AI Assistant & Custom Agents (Meeting Secretary, PM Tracker, Slide Table Generator); unified engine routing (local Ollama/llama.cpp + cloud Gemini BYOK fallback), **Graphify GraphRAG** neighborhood retrieval over local pages/tables/meetings, @mention context, and execution trace viewer | AgentSelector, ContextPicker (@page/@db), ChatThread, CitationChips, ToolActionPreview (approve DB/page edits), EngineRouteBadge (Local/Cloud), TraceDrawer | empty, streaming/loading, filled, fallback-notice, error, no-engine-ready, mobile |
 | S06 | Custom Agent & Automation Builder | `/ai/agents` | Create & manage pluggable personal AI Agents with system instructions, default context folders, allowed tools (read/write page, append table row, generate follow-up report), and execution mode (on-demand chat / scheduled cron / folder-watch background) | AgentCardGrid, AgentFormModal, PromptEditor, ScopePicker, TriggerSchedulePicker, ToolPermissionChecklist, TestRunPanel | empty, filled, editing, error, mobile |
 | S07 | Global Search & Quick Switcher | Modal (`Ctrl+K`) | Instant full-text + semantic search across pages, transcripts, and table rows; jump to any page or command | CommandModal, SearchInput, FilterChips (Pages/Meetings/Tables/Tasks), ResultList, KeyboardHintBar | empty, searching, results, no-results, mobile |
 | S08 | Templates & Import/Export Hub | `/templates` | Starter templates (Monthly Meeting, Project Tracker, Follow-up Slide Table, Weekly Review) + Import from Notion Markdown/CSV/Excel + Export to Word/Markdown/CSV/PPTX | TemplateGallery, PreviewModal, ImportDropzone, ExportWizard | empty, loading, filled, import-error, mobile |
 | S09 | Settings, API Keys & Team Glossaries | `/settings` | Configure BYOK API keys (Gemini / OpenAI / local), audio input/loopback devices, and switchable "Company / Team Glossaries" (names, titles, acronyms for accurate transcription) | SettingsTabs, ApiKeyForm, AudioDeviceSelector, GlossaryManager, BackupRestorePanel, ThemeToggle | default, testing-key, saved, invalid-key, mobile |
 | S10 | Trash & Version History | `/trash` & Page Drawer | Recover deleted pages/rows and inspect local snapshots of page edits | TrashList, RestoreButton, PermanentDeleteConfirm, SnapshotDiffViewer | empty, filled, restoring, mobile |
+| S11 | Knowledge Graph Explorer (Graphify) | `/graph` | Interactive Graphify-powered knowledge graph visualizing `@links`, entities, communities, and God nodes across pages, meetings, and databases; click any node to inspect or jump to source | GraphCanvas, CommunityFilterBar, NodeDetailSidebar, PathFinderSearch, RebuildGraphButton | empty, building, filled, filtered-empty, mobile |
 
 ## Flows
 
@@ -140,6 +142,12 @@ AIConversation  id, agent_id (nullable), title, messages_json (role, content, ci
 PageSnapshot    id, page_id, content_snapshot_json, created_at
                 evidence: S10
                 confidence: medium
+
+KnowledgeGraph  id, workspace_id, nodes_json (id, label, entity_type, community_id, degree),
+                edges_json (source, target, relation_type, weight), god_nodes_json,
+                last_built_at
+                evidence: Graphify architecture, S05 (GraphRAG), S11
+                confidence: high
 ```
 
 Relationships:

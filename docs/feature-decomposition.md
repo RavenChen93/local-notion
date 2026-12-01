@@ -1,10 +1,11 @@
 # Personal Notion+ 完整功能分析拆解報告
 
 > [!NOTE]
-> - **目標定位**：完整涵蓋 **Notion 個人工作區全功能**，並針對三大痛點進行結構性升級：
+> - **目標定位**：完整涵蓋 **Notion 個人工作區全功能**，並針對四大痛點進行結構性升級：
 >   1. **表格升級**：Google Sheets 級試算表操作與直覺公式（取代 Notion 難用的表格）。
 >   2. **錄音升級**：Windows 系統音訊＋麥克風同步錄音、多講者辨識、團隊詞庫與簡報追蹤表一鍵生成。
 >   3. **AI 代理升級**：導入 **OpenJarvis 本地優先＋雲端自動備援（BYOK）** 架構，免除 Notion 年繳 \$240 美元的 AI 付費牆。
+>   4. **知識圖譜升級**：導入 **Graphify 結構化知識圖譜（GraphRAG）**，自動將筆記、表格與會議逐字稿轉為可查詢的節點與關聯圖譜，大幅節省 AI Token 並支援互動式圖譜探索。
 > - **資料所有權**：100% Local-First（SQLite + 本機檔案），離職換工作整包帶走，月費 \$0。
 
 ---
@@ -114,7 +115,7 @@
 | 功能項目 | 說明與細節 | 優先級 |
 | :--- | :--- | :---: |
 | **BYOK 多模型與引擎路由** | 支援自帶 Gemini / OpenAI / Anthropic API Key，同時整合本機 **Ollama / llama.cpp**；可設「本機優先 → 雲端自動 Fallback」 | Must |
-| **全工作區 AI 對話（RAG）** | 在側邊欄或獨立頁對話，支援 `@頁面`、`@資料庫`、`@會議` 帶入上下文，回答附來源引用連結 | Must |
+| **全工作區 AI 對話（Graphify GraphRAG）** | 在側邊欄或獨立頁對話，支援 `@頁面`、`@資料庫`、`@會議` 帶入上下文；底層結合 **Graphify 知識圖譜檢索（GraphRAG）**，精準抓取關聯節點與脈絡路徑取代盲目全文切塊，大幅降低 Token 消耗並附來源引用連結 | Must |
 | **編輯器內嵌 AI 助手** | 選取區塊即可潤稿、摘要、翻譯、擴寫、生成 Mermaid 圖表、生成程式碼或直接建表 | Must |
 | **自訂個人 AI 代理（Custom Agents）** | 建立專屬代理（如「月會秘書」、「PM 助理」、「簡報寫手」），自訂 Prompt、限定資料夾範圍與可用工具 | Should |
 | **安全寫入預覽（Tool Preview）** | AI 代理要新增頁面、改寫表格或建立任務前，先展示 Diff 預覽，按核准才執行 | Should |
@@ -132,7 +133,7 @@
 | 回收桶與本機歷史快照 | 誤刪還原、單頁版本快照比對與回溯 | Must / Should |
 | **無痛遷移與多格式匯出** | 匯入 Notion 匯出包（Markdown + CSV）與 Excel；匯出 Markdown / Word（`.docx`）/ Excel（`.xlsx`）/ PDF / PPTX | Should |
 | 一鍵整包 ZIP 備份還原 | 整個工作區＋錄音檔＋詞庫打包成單一 ZIP，換電腦秒還原 | Should |
-| 知識圖譜視圖（Knowledge Graph） | 視覺化呈現所有筆記、會議與專案之間的 `@連結` 關係（借鏡 Obsidian） | Could |
+| **Graphify 互動知識圖譜（Knowledge Graph）** | 整合 **Graphify** 引擎，自動解析筆記、會議與專案之間的 `@連結`、實體關聯與社群分群（Communities / God Nodes），支援視覺化探索與一鍵跳轉 | Should |
 | 深色模式與個人主題 | Light / Dark 切換與自訂強調色 | Could |
 
 ---
@@ -143,9 +144,9 @@
 
 ```mermaid
 flowchart LR
-    P1["Phase 1: 核心可用版 (MVP)<br/>側邊欄＋區塊編輯器(含Code/Mermaid)<br/>＋Sheets手感表格(表/看板/清單)<br/>＋錄音/分講者轉錄＋BYOK AI對話"] --> P2["Phase 2: 完整Notion能力補齊<br/>多欄排版/KaTeX/嵌入/同步塊<br/>＋Sheets公式/凍結/條件格式<br/>＋行事曆/畫廊/Linked View/匯入匯出"]
+    P1["Phase 1: 核心可用版 (MVP)<br/>側邊欄＋區塊編輯器(含Code/Mermaid)<br/>＋Sheets手感表格(表/看板/清單)<br/>＋錄音/分講者轉錄＋BYOK AI對話"] --> P2["Phase 2: 完整Notion能力＋Graphify圖譜<br/>多欄排版/KaTeX/嵌入/同步塊<br/>＋Sheets公式/凍結/條件格式<br/>＋行事曆/畫廊/Linked View<br/>＋Graphify互動知識圖譜與GraphRAG檢索"]
     P2 --> P3["Phase 3: 進階資料庫與自動化<br/>Relation/Rollup/AI欄位<br/>＋甘特圖/圖表/表單/自動化規則<br/>＋一鍵生例會PPTX追蹤表"]
-    P3 --> P4["Phase 4: OpenJarvis 完整代理化<br/>Ollama本機優先＋雲端Fallback<br/>＋排程Cron/資料夾監控代理<br/>＋執行軌跡監控＋知識圖譜"]
+    P3 --> P4["Phase 4: OpenJarvis 完整代理化<br/>Ollama本機優先＋雲端Fallback<br/>＋排程Cron/資料夾監控代理<br/>＋執行軌跡監控與圖譜增量同步"]
 ```
 
 ---
