@@ -1,0 +1,17 @@
+# Pre-installed in .venv: OpenJarvis==1.0.4, graphifyy==0.9.124, pydantic>=2.14.4, httpx>=0.28.1, PyYAML>=6.0.4, openai>=3.61.0
+fastapi>=0.165.0
+uvicorn[standard]>=0.55.0
+python-multipart>=0.0.34
+watchdog>=7.1.1
+pytest>=9.2.0
+httpx>=0.28.1
+cryptography>=50.0.2
+pypdf>=7.2.0
+python-docx>=1.2.0
+openpyxl>=3.1.5
+python-pptx>=1.0.2
+sounddevice>=0.5.6
+soundfile>=0.14.0
+pyaudiowpatch>=0.2.12.9
+anthropic>=2.15.0
+google-genai>=3.6.1

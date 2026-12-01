@@ -22,3 +22,11 @@ recordings/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Graphify volatile cache
+graphify-out/cache/
+graphify-out/.graphify_*
+
+# Python / test caches
+.pytest_cache/
+*.egg-info/

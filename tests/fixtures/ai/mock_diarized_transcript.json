@@ -1,0 +1,41 @@
+{
+  "meeting_id": "mtg_sample_sync",
+  "title": "Q4 Architecture Sync",
+  "date": "2026-12-01",
+  "duration_sec": 18.5,
+  "speakers": [
+    {"id": "spk_0", "label": "Speaker A", "resolved_name": "Speaker A"},
+    {"id": "spk_1", "label": "Speaker B", "resolved_name": "Speaker B"}
+  ],
+  "segments": [
+    {
+      "id": "seg_1",
+      "start_sec": 0.0,
+      "end_sec": 6.2,
+      "speaker_id": "spk_0",
+      "speaker": "Speaker A",
+      "text": "Let's finalize the Local Notion+ vault sync contract and Graphify integration this week."
+    },
+    {
+      "id": "seg_2",
+      "start_sec": 6.2,
+      "end_sec": 12.8,
+      "speaker_id": "spk_1",
+      "speaker": "Speaker B",
+      "text": "Agreed. I will also update the OpenJarvis L3 autonomy tests with pre-write snapshots."
+    },
+    {
+      "id": "seg_3",
+      "start_sec": 12.8,
+      "end_sec": 18.5,
+      "speaker_id": "spk_0",
+      "speaker": "Speaker A",
+      "text": "Great, please push both action items into the Project Tasks database."
+    }
+  ],
+  "summary_md": "## Key Points\n- Finalize Local Notion+ vault sync contract and Graphify integration.\n- Add OpenJarvis L3 autonomy and snapshot tests.",
+  "action_items": [
+    {"id": "act_1", "title": "Finalize vault sync contract", "assignee": "Speaker A", "due_date": "2026-12-05", "status": "Todo", "exported_row_id": null},
+    {"id": "act_2", "title": "Add OpenJarvis L3 snapshot tests", "assignee": "Speaker B", "due_date": "2026-12-06", "status": "Todo", "exported_row_id": null}
+  ]
+}
