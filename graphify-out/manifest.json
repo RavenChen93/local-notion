@@ -1,0 +1,26 @@
+{
+  "CHANGELOG.md": {
+    "mtime": 1796095897.5008202,
+    "seen": 1796095966.3507535,
+    "ast_hash": "4407670d4fe025c05af7e40bd819c0c2",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796095875.5817733,
+    "seen": 1796095966.350761,
+    "ast_hash": "10384f2ff9d49edeead3ce7927345ee3",
+    "semantic_hash": ""
+  },
+  "docs/feature-decomposition.md": {
+    "mtime": 1796095850.8451886,
+    "seen": 1796095966.3507643,
+    "ast_hash": "651940c96e36d9c530c18850439f0ed9",
+    "semantic_hash": ""
+  },
+  "replica/recon.md": {
+    "mtime": 1796095872.0502753,
+    "seen": 1796095966.3507667,
+    "ast_hash": "67be26baaf00921c0658fb0acf3b3d7c",
+    "semantic_hash": ""
+  }
+}

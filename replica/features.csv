@@ -1,7 +1,8 @@
 feature,area,priority,original,clone,notes
 Hierarchical sidebar with unlimited nested pages favorites and recent,workspace,must,yes,no,Core Notion navigation
 Global quick switcher and full-text search (Ctrl+K),search,must,yes,no,Fast navigation across pages meetings and rows
-Auto-save local-first storage (SQLite + local files),storage,must,no,no,100% local data ownership zero monthly fee
+Local Folder-First Vault (.md + .csv source of truth with SQLite FTS5 index & bidirectional File Watcher),storage,must,no,no,100% local open files editable in Explorer/VS Code zero lock-in
+Mounted Local Folders (attach any Windows folder read/write or read-only for sidebar Graphify and OpenJarvis),storage,must,no,no,Zero-copy bridge to existing work folders (PDF DOCX XLSX PPTX MD)
 Trash and restore deleted pages,workspace,must,yes,no,Safety net for local workspace
 Page header (cover icon title breadcrumbs fonts full-width lock word-count),editor,must,yes,no,Full Notion page chrome and styling
 Basic blocks (paragraph H1-H3 toggle-headings bullet numbered todo toggle quote callout divider),editor,must,yes,no,Core Notion block library
@@ -49,7 +50,9 @@ BYOK AI API key management (Gemini OpenAI Anthropic) + local Ollama/llama.cpp en
 Workspace AI Chat with Graphify GraphRAG (@page @database @meeting context and citations),ai,must,yes,no,Graph-based neighborhood retrieval cuts token waste and improves multi-hop Q&A
 Inline AI writing tools (rewrite summarize translate polish generate Mermaid/code/table),ai,must,yes,no,Editor AI parity
 OpenJarvis unified InferenceEngine with automatic local-to-cloud fallback,ai,should,no,no,Free local models for simple tasks and cloud BYOK for heavy audio/reasoning
-Custom AI Agents (custom prompt default scope allowed tools and diff preview before writes),ai,should,yes,no,Safe Notion Custom Agents parity
+OpenJarvis Full-Permission Assistant Toolset (7 tool groups incl. Workspace Tables Meetings Local FS Graphify Shell/Python Cron),ai,must,no,no,True personal assistant with full local autonomy
+OpenJarvis 3-level Autonomy Policy (L1 Read-Only / L2 Preview / L3 Full Auto) with auto-snapshot soft-delete and 1-click Undo,ai,must,no,no,Maximum assistant power without losing safety net
+Custom AI Agents (custom prompt autonomy level mounted folder scope and tool permissions),ai,should,yes,no,Specialized personal assistants (Meeting Secretary File Organizer PM)
 Scheduled cron and background folder-watch AI agent triggers,ai,should,no,no,OpenJarvis background automation (weekly digest auto-transcribe)
 Local AI execution trace latency and cost monitor,ai,could,no,no,OpenJarvis telemetry and routing visibility
 Starter templates gallery (Monthly Meeting Project Tracker Weekly Review),templates,should,yes,no,Fast onboarding for personal PM

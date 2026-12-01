@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.2 (2026-12-01)
+- 新增 [docs/openjarvis-and-local-vault.md](docs/openjarvis-and-local-vault.md)，明確定義：
+  - **OpenJarvis 全能個人助理權限矩陣**（7 大工具權限群組＋三段式自主模式 `L1/L2/L3 Full Auto`，搭配自動快照、軟刪除與 Trace 一鍵 Undo 安全兜底）。
+  - **100% Local Folder-First 雙向串接架構**（主 Vault 以 `.md` / `.csv` 落盤、SQLite 僅作高速索引，並支援直接掛載既有 Windows 本機資料夾雙向同步與 Graphify 索引）。
+- 同步更新 `docs/feature-decomposition.md`、`replica/recon.md`（新增 `MountedFolder` 與 `ActionAuditLog` 實體）、`replica/features.csv`（擴充至 68 項）與 `README.md`。
+
 ## v0.1.1 (2026-12-01)
 - 導入 **Graphify（`graphifyy`）** 至開發流程與產品架構：
   - 開發端：於 `.venv` 安裝 `graphifyy` 並建立專案知識圖譜，輔助 AI 追蹤架構與模組相依。

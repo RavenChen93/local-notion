@@ -6,7 +6,8 @@
 >   2. **錄音升級**：Windows 系統音訊＋麥克風同步錄音、多講者辨識、團隊詞庫與簡報追蹤表一鍵生成。
 >   3. **AI 代理升級**：導入 **OpenJarvis 本地優先＋雲端自動備援（BYOK）** 架構，免除 Notion 年繳 \$240 美元的 AI 付費牆。
 >   4. **知識圖譜升級**：導入 **Graphify 結構化知識圖譜（GraphRAG）**，自動將筆記、表格與會議逐字稿轉為可查詢的節點與關聯圖譜，大幅節省 AI Token 並支援互動式圖譜探索。
-> - **資料所有權**：100% Local-First（SQLite + 本機檔案），離職換工作整包帶走，月費 \$0。
+> - **資料所有權與地端串接**：**100% Local Folder-First**（主工作區以真實 `.md` / `.csv` / 原檔落盤於本機資料夾，SQLite 僅作高速索引，並支援**直接掛載既有地端資料夾雙向串接**），完全不綁死黑箱資料庫，離職換工作整包帶走，月費 \$0。
+> - **完整授權規格**：詳見 [openjarvis-and-local-vault.md](openjarvis-and-local-vault.md)。
 
 ---
 
@@ -117,8 +118,9 @@
 | **BYOK 多模型與引擎路由** | 支援自帶 Gemini / OpenAI / Anthropic API Key，同時整合本機 **Ollama / llama.cpp**；可設「本機優先 → 雲端自動 Fallback」 | Must |
 | **全工作區 AI 對話（Graphify GraphRAG）** | 在側邊欄或獨立頁對話，支援 `@頁面`、`@資料庫`、`@會議` 帶入上下文；底層結合 **Graphify 知識圖譜檢索（GraphRAG）**，精準抓取關聯節點與脈絡路徑取代盲目全文切塊，大幅降低 Token 消耗並附來源引用連結 | Must |
 | **編輯器內嵌 AI 助手** | 選取區塊即可潤稿、摘要、翻譯、擴寫、生成 Mermaid 圖表、生成程式碼或直接建表 | Must |
-| **自訂個人 AI 代理（Custom Agents）** | 建立專屬代理（如「月會秘書」、「PM 助理」、「簡報寫手」），自訂 Prompt、限定資料夾範圍與可用工具 | Should |
-| **安全寫入預覽（Tool Preview）** | AI 代理要新增頁面、改寫表格或建立任務前，先展示 Diff 預覽，按核准才執行 | Should |
+| **最大權限助理工具集（7 大權限群組）** | 賦予 OpenJarvis 完整助理權限：筆記全權讀寫、試算表批次操作、會議錄音轉錄入表、**已掛載地端資料夾讀寫整理（PDF/DOCX/XLSX/PPTX/MD）**、Graphify 圖譜驅動、安全本機 Shell/Python 腳本與背景排程 | Must |
+| **三段式自主授權與一鍵 Undo** | 支援 `Level 1 唯讀` / `Level 2 寫入預覽` / **`Level 3 全自動助理（Full Auto）`**；全自動模式下直接執行不打擾，並以「寫入前自動快照＋軟刪除回收桶＋Trace 一鍵還原」兜底安全 | Must |
+| **自訂個人 AI 代理（Custom Agents）** | 建立專屬代理（如「月會秘書」、「PM 助理」、「本機檔案整理師」），自訂 Prompt、掛載資料夾範圍、自主等級與可用工具 | Should |
 | **多模式自動化觸發（Cron / Watch）** | 支援排程執行（如每週五自動彙整待辦週報）與背景資料夾監控（新錄音檔丟進去自動完成轉錄與入表） | Should |
 | **本機執行軌跡與成本監控（Traces）** | 記錄每次 AI 呼叫使用的引擎（本機／雲端）、耗時、Token 數與預估費用（台幣） | Could |
 
@@ -128,6 +130,8 @@
 
 | 功能項目 | 說明與細節 | 優先級 |
 | :--- | :--- | :---: |
+| **100% 地端資料夾同步（Local Vault）** | 所有筆記以真實 `.md`（含 YAML Frontmatter）、表格以 `.csv + _schema.json` 直接存於本機資料夾；File Watcher 雙向即時同步，檔案總管／VS Code 直接可開可編 | Must |
+| **外部地端資料夾直接掛載（Mounted Folders）** | 在側邊欄直接掛載任意本機工作資料夾（零複製、可設讀寫或唯讀），自動解析 PDF/DOCX/XLSX/PPTX 納入搜尋、Graphify 圖譜，並讓 OpenJarvis 直接整理讀寫 | Must |
 | 無限層級側邊欄與最愛 | 樹狀頁面拖曳巢狀整理、摺疊、最愛置頂、最近瀏覽 | Must |
 | 全域快捷指令列（`Ctrl+K`） | 秒搜所有頁面標題、內文、逐字稿與表格列；支援快速下指令 | Must |
 | 回收桶與本機歷史快照 | 誤刪還原、單頁版本快照比對與回溯 | Must / Should |

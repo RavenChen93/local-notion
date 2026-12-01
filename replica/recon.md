@@ -30,10 +30,10 @@ Capture any thought, document, spreadsheet table, or live/recorded meeting in on
 | S03 | Smart Table / Database View | `/db/:id` | Upgraded Notion Database + Google Sheets hybrid: keyboard-navigable spreadsheet grid, typed columns, formulas, copy/paste cells, plus Board / List / Calendar / Timeline view switcher | ViewTabs, FilterSortBar, SpreadsheetGrid, FormulaBar, ColumnTypeMenu, KanbanBoard, CalendarGrid, RowDetailDrawer, ExportMenu (CSV/XLSX/PPTX) | empty, loading, filled, formula error, filtered-empty, mobile |
 | S04 | Meeting Recorder & Transcript Studio | `/meetings/:id` | Record live system audio (Teams/Meet/LINE) + mic OR drop audio files (`.wav/.mp3/.m4a`); auto-chunk & transcribe with speaker diarization, batch speaker rename, summary, action items, and one-click follow-up table export | AudioRecorderBar, FileDropzone, WaveformPlayer, SpeakerRosterPicker, DiarizedTranscriptList, SummaryPanel, ActionItemsExtractor, BatchRenameModal | idle/empty, recording, transcribing (progress), filled, audio-error, no-api-key, mobile |
 | S05 | AI Agent Workspace & Chat | `/ai` | OpenJarvis-inspired local-first AI Assistant & Custom Agents (Meeting Secretary, PM Tracker, Slide Table Generator); unified engine routing (local Ollama/llama.cpp + cloud Gemini BYOK fallback), **Graphify GraphRAG** neighborhood retrieval over local pages/tables/meetings, @mention context, and execution trace viewer | AgentSelector, ContextPicker (@page/@db), ChatThread, CitationChips, ToolActionPreview (approve DB/page edits), EngineRouteBadge (Local/Cloud), TraceDrawer | empty, streaming/loading, filled, fallback-notice, error, no-engine-ready, mobile |
-| S06 | Custom Agent & Automation Builder | `/ai/agents` | Create & manage pluggable personal AI Agents with system instructions, default context folders, allowed tools (read/write page, append table row, generate follow-up report), and execution mode (on-demand chat / scheduled cron / folder-watch background) | AgentCardGrid, AgentFormModal, PromptEditor, ScopePicker, TriggerSchedulePicker, ToolPermissionChecklist, TestRunPanel | empty, filled, editing, error, mobile |
+| S06 | Custom Agent & Automation Builder | `/ai/agents` | Create & manage pluggable personal AI Agents with system instructions, autonomy level (L1 Read-Only / L2 Preview / L3 Full Auto), mounted local folder scope, 7-group tool permissions (Workspace, Tables, Meetings, Local FS, Graphify, Shell/Python, Cron), and execution mode (chat / cron / folder-watch) | AgentCardGrid, AgentFormModal, AutonomyLevelSelector, PromptEditor, ScopePicker, TriggerSchedulePicker, ToolPermissionMatrix, TestRunPanel | empty, filled, editing, error, mobile |
 | S07 | Global Search & Quick Switcher | Modal (`Ctrl+K`) | Instant full-text + semantic search across pages, transcripts, and table rows; jump to any page or command | CommandModal, SearchInput, FilterChips (Pages/Meetings/Tables/Tasks), ResultList, KeyboardHintBar | empty, searching, results, no-results, mobile |
 | S08 | Templates & Import/Export Hub | `/templates` | Starter templates (Monthly Meeting, Project Tracker, Follow-up Slide Table, Weekly Review) + Import from Notion Markdown/CSV/Excel + Export to Word/Markdown/CSV/PPTX | TemplateGallery, PreviewModal, ImportDropzone, ExportWizard | empty, loading, filled, import-error, mobile |
-| S09 | Settings, API Keys & Team Glossaries | `/settings` | Configure BYOK API keys (Gemini / OpenAI / local), audio input/loopback devices, and switchable "Company / Team Glossaries" (names, titles, acronyms for accurate transcription) | SettingsTabs, ApiKeyForm, AudioDeviceSelector, GlossaryManager, BackupRestorePanel, ThemeToggle | default, testing-key, saved, invalid-key, mobile |
+| S09 | Settings, Local Vault, API Keys & Glossaries | `/settings` | Configure primary Local Vault folder path, Mounted Local Folders (read/write or read-only), OpenJarvis global autonomy level & undo retention, BYOK API keys (Gemini / OpenAI / local Ollama), audio loopback devices, and switchable "Company / Team Glossaries" | SettingsTabs, VaultPathPicker, MountedFoldersManager, AutonomyPolicyPanel, ApiKeyForm, AudioDeviceSelector, GlossaryManager, BackupRestorePanel, ThemeToggle | default, testing-key, syncing-folder, saved, invalid-key, mobile |
 | S10 | Trash & Version History | `/trash` & Page Drawer | Recover deleted pages/rows and inspect local snapshots of page edits | TrashList, RestoreButton, PermanentDeleteConfirm, SnapshotDiffViewer | empty, filled, restoring, mobile |
 | S11 | Knowledge Graph Explorer (Graphify) | `/graph` | Interactive Graphify-powered knowledge graph visualizing `@links`, entities, communities, and God nodes across pages, meetings, and databases; click any node to inspect or jump to source | GraphCanvas, CommunityFilterBar, NodeDetailSidebar, PathFinderSearch, RebuildGraphButton | empty, building, filled, filtered-empty, mobile |
 
@@ -147,6 +147,16 @@ KnowledgeGraph  id, workspace_id, nodes_json (id, label, entity_type, community_
                 edges_json (source, target, relation_type, weight), god_nodes_json,
                 last_built_at
                 evidence: Graphify architecture, S05 (GraphRAG), S11
+                confidence: high
+
+MountedFolder   id, workspace_id, label, absolute_path, access_mode (read_write | read_only),
+                watch_enabled, include_in_graphify, last_indexed_at
+                evidence: Local Folder-First requirement, S09, docs/openjarvis-and-local-vault.md
+                confidence: high
+
+ActionAuditLog  id, agent_id, tool_name, target_path_or_id, autonomy_level (L1 | L2 | L3),
+                before_snapshot_path, status (executed | undone | failed), created_at
+                evidence: OpenJarvis Full-Auto safety net & 1-click Undo, S05, S06
                 confidence: high
 ```
 
