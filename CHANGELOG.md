@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.3 (2026-12-01)
+- 驗證並確定 **路線 A**：於 `.venv` 成功安裝 GitHub 官方 **`openjarvis 1.0.4`**（Windows + Python 3.13 零編譯通過，`jarvis` CLI 與 `serve` / `agents` / `operators` / `vault` / `memory` / `telemetry` / MCP 橋接全數可用）。
+- 更新 `docs/openjarvis-and-local-vault.md` 與 `README.md` 鎖定官方 OpenJarvis 整合路線。
+
 ## v0.1.2 (2026-12-01)
 - 新增 [docs/openjarvis-and-local-vault.md](docs/openjarvis-and-local-vault.md)，明確定義：
   - **OpenJarvis 全能個人助理權限矩陣**（7 大工具權限群組＋三段式自主模式 `L1/L2/L3 Full Auto`，搭配自動快照、軟刪除與 Trace 一鍵 Undo 安全兜底）。

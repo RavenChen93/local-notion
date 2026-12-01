@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > 本文件定義 **Local Notion+** 的兩大核心設計原則：
-> 1. **OpenJarvis = 最大權限個人幕僚長（Full-Autonomy Chief of Staff）**：不只會聊天，能直接操作筆記、試算表、會議錄音、本機掛載資料夾、Graphify 圖譜與自動化排程。
+> 1. **OpenJarvis（官方 `openjarvis 1.0.4` 實裝）= 最大權限個人幕僚長（Full-Autonomy Chief of Staff）**：直接採用 GitHub 官方 `open-jarvis/OpenJarvis` 作為 AI 底層引擎（已驗證可於本機 Windows + Python 3.13 `.venv` 零編譯安裝），透過 `jarvis serve` API、`jarvis vault` 加密憑證、`jarvis operators` 排程與 **MCP Server 橋接**，直接操控筆記、試算表、會議錄音、本機掛載資料夾與 Graphify 圖譜。
 > 2. **100% Local Folder-First（地端資料夾即真實來源）**：所有筆記、表格、錄音與附件直接以開放格式（`.md` / `.csv` / `.json` / 原檔）存於本機資料夾，並支援**直接掛載任意現有本機資料夾雙向串接**，絕不綁死黑箱資料庫。
 
 ---

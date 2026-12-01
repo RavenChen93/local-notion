@@ -1,17 +1,17 @@
 # Graph Report - local-notion  (2026-12-01)
 
 ## Corpus Check
-- 4 files · ~3,232 words
+- 5 files · ~4,008 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .csv 1)
 
 ## Summary
-- 36 nodes · 34 edges · 6 communities
+- 46 nodes · 46 edges · 7 communities
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5b332eb1`
+- Built from commit: `f7678148`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,23 +22,24 @@
 - 模組 B｜資料庫系統 × Google Sheets 試算表引擎（Hybrid DB + Sheets）
 - Personal Notion+ 完整功能分析拆解報告
 - Changelog
+- OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構
 
 ## God Nodes (most connected - your core abstractions)
 1. `Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App)` - 10 edges
 2. `Personal Notion+ 完整功能分析拆解報告` - 7 edges
 3. `模組 A｜區塊編輯器與排版系統（Block Editor & Layout）` - 5 edges
 4. `模組 B｜資料庫系統 × Google Sheets 試算表引擎（Hybrid DB + Sheets）` - 5 edges
-5. `Local Notion+ (Personal Workspace)` - 4 edges
-6. `Changelog` - 3 edges
-7. `v0.1.1 (2026-12-01)` - 1 edges
-8. `v0.1.0 (2026-12-01)` - 1 edges
-9. `開發輔助工具（Graphify）` - 1 edges
-10. `專案文件` - 1 edges
+5. `Changelog` - 4 edges
+6. `Local Notion+ (Personal Workspace)` - 4 edges
+7. `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構` - 4 edges
+8. `三、100% Local ＋ 地端資料夾雙向串接架構` - 4 edges
+9. `二、OpenJarvis 權限矩陣（最大權限設計）` - 2 edges
+10. `v0.1.2 (2026-12-01)` - 1 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
 
-## Communities (6 total, 0 thin omitted)
+## Communities (7 total, 0 thin omitted)
 
 ### Community 0 - "Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App)"
 Cohesion: 0.20
@@ -61,15 +62,19 @@ Cohesion: 0.40
 Nodes (5): Personal Notion+ 完整功能分析拆解報告, 建議分階段建置路線圖（Phased Build Plan）, 模組 C｜會議錄音與分講者逐字稿工作坊（超越 Notion AI Meeting Notes）, 模組 D｜OpenJarvis 風格 AI 代理系統（取代 Notion \$240/年 AI）, 模組 E｜知識庫導覽、遷移與本機資料安全
 
 ### Community 5 - "Changelog"
-Cohesion: 0.50
-Nodes (3): Changelog, v0.1.0 (2026-12-01), v0.1.1 (2026-12-01)
+Cohesion: 0.40
+Nodes (4): Changelog, v0.1.0 (2026-12-01), v0.1.1 (2026-12-01), v0.1.2 (2026-12-01)
+
+### Community 6 - "OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構"
+Cohesion: 0.25
+Nodes (8): 1. 雙層儲存原則：Folder as Source of Truth ＋ SQLite 索引, 2. 主工作區資料夾結構（Vault Layout）, 3. 外部本機資料夾直接掛載（Mounted Local Folders）, OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構, 一、OpenJarvis 的角色定位, 三、100% Local ＋ 地端資料夾雙向串接架構, 三段式自主授權模式（Autonomy Levels）, 二、OpenJarvis 權限矩陣（最大權限設計）
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Personal Notion+ 完整功能分析拆解報告` connect `Personal Notion+ 完整功能分析拆解報告` to `Local Notion+ (Personal Workspace)`, `模組 A｜區塊編輯器與排版系統（Block Editor & Layout）`, `模組 B｜資料庫系統 × Google Sheets 試算表引擎（Hybrid DB + Sheets）`?**
-  _High betweenness centrality (0.519) - this node is a cross-community bridge._
+  _High betweenness centrality (0.510) - this node is a cross-community bridge._
 - **Why does `Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App)` connect `Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App)` to `Local Notion+ (Personal Workspace)`?**
-  _High betweenness centrality (0.393) - this node is a cross-community bridge._
-- **Why does `模組 A｜區塊編輯器與排版系統（Block Editor & Layout）` connect `模組 A｜區塊編輯器與排版系統（Block Editor & Layout）` to `Personal Notion+ 完整功能分析拆解報告`?**
-  _High betweenness centrality (0.192) - this node is a cross-community bridge._
+  _High betweenness centrality (0.364) - this node is a cross-community bridge._
+- **Why does `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構` connect `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構` to `Local Notion+ (Personal Workspace)`?**
+  _High betweenness centrality (0.283) - this node is a cross-community bridge._
