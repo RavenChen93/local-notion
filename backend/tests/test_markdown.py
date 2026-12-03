@@ -458,3 +458,32 @@ def test_cjk_adjacent_italic_and_code_with_literal_backticks_round_trip() -> Non
         for s in cjk_under[0]["content"]
     )
     assert any("snake_case_name" in s["text"] and s["marks"] == [] for s in cjk_under[0]["content"])
+
+
+def test_gfm_simple_table_round_trip_and_plain_text() -> None:
+    md = (
+        "## 預算表\n\n"
+        "| 項目 | 負責人 | 金額 |\n"
+        "| --- | :---: | ---: |\n"
+        "| 設計 | Alice | 12000 |\n"
+        "| 開發 \\| 測試 | Bob | 35000 |\n"
+    )
+    blocks = parse_blocks(md)
+    assert [b["type"] for b in blocks] == ["heading_2", "table"]
+    tbl = blocks[1]
+    assert tbl["props"]["has_header_row"] is True
+    assert tbl["props"]["alignments"] == ["left", "center", "right"]
+    assert tbl["props"]["rows"] == [
+        ["項目", "負責人", "金額"],
+        ["設計", "Alice", "12000"],
+        ["開發 | 測試", "Bob", "35000"],
+    ]
+    plain = blocks_plain_text(blocks)
+    assert "Alice" in plain and "35000" in plain
+    assert word_count(blocks) >= 6
+
+    serialized = serialize_blocks(blocks)
+    assert "<!-- ln:block" not in serialized
+    assert "\\|" in serialized
+    reparsed = parse_blocks(serialized)
+    assert reparsed == blocks

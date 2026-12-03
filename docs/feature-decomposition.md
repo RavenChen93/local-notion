@@ -21,6 +21,7 @@
 | 一般段落與多層標題 | Paragraph、H1 / H2 / H3、**可折疊標題（Toggle H1/H2/H3）** | Must |
 | 清單系統 | 項目符號清單、編號清單、待辦核取方塊（To-do）、可折疊清單（Toggle List） | Must |
 | 強調與結構區塊 | 引言（Quote）、重點提示框（Callout，可換圖示與底色）、分隔線（Divider） | Must |
+| **一般表格區塊（Simple Table）** | 筆記內直接 `/table` 插入或從 Excel/Google Sheets 貼上，存為標準 Markdown 表格；支援 Sheets 級鍵盤游走、拖曳調欄寬、增刪欄列、表頭列/欄切換、合併儲存格與儲存格底色/公式 | Must |
 | 行內樣式工具列 | 粗體、斜體、底線、刪除線、行內程式碼、文字色／底色、超連結、`@頁面`、`@日期提醒` | Must |
 
 ### A2. 技術、圖表與進階區塊

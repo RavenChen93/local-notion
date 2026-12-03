@@ -41,6 +41,7 @@ PROPERTY_TYPES_PHASE1: tuple[str, ...] = (
     "email",
     "phone",
     "files",
+    "formula",
 )
 
 _OPTION_COLORS = ("blue", "green", "amber", "purple", "red", "gray")

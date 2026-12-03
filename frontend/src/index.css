@@ -903,20 +903,33 @@ textarea {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  margin: 0.3em 0;
+  margin: 0.28em 0;
 }
 
 .tt-prosemirror-host .ProseMirror ul[data-type="taskList"] li > label {
   flex: 0 0 auto;
-  margin-top: 3px;
+  margin-top: 5px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
   user-select: none;
 }
 
 .tt-prosemirror-host .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
   width: 15px;
   height: 15px;
+  margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
+}
+
+.tt-prosemirror-host .ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.tt-prosemirror-host .ProseMirror ul[data-type="taskList"] li > div p {
+  margin: 0;
 }
 
 .tt-prosemirror-host .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
@@ -926,18 +939,42 @@ textarea {
 
 .tt-prosemirror-host .ProseMirror blockquote {
   border-left: 3px solid var(--accent);
-  margin: 0.6em 0;
-  padding: 4px 0 4px 16px;
+  margin: 0.45em 0;
+  padding: 2px 0 2px 14px;
   color: var(--ink-secondary);
 }
 
+.tt-prosemirror-host .ProseMirror blockquote p {
+  margin: 0.25em 0;
+}
+
+.tt-prosemirror-host .ProseMirror blockquote p:first-child {
+  margin-top: 0;
+}
+
+.tt-prosemirror-host .ProseMirror blockquote p:last-child {
+  margin-bottom: 0;
+}
+
 .tt-prosemirror-host .ProseMirror .tt-callout {
-  margin: 0.7em 0;
-  padding: 12px 16px;
+  margin: 0.55em 0;
+  padding: 10px 14px;
   border-radius: 7px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--accent-warm);
+}
+
+.tt-prosemirror-host .ProseMirror .tt-callout p {
+  margin: 0.25em 0;
+}
+
+.tt-prosemirror-host .ProseMirror .tt-callout p:first-child {
+  margin-top: 0;
+}
+
+.tt-prosemirror-host .ProseMirror .tt-callout p:last-child {
+  margin-bottom: 0;
 }
 
 .tt-prosemirror-host .ProseMirror code {
@@ -1236,3 +1273,708 @@ textarea {
   border-radius: 3px;
   font-family: var(--font-mono);
 }
+
+
+/* ============================================================================
+   Track 1: Simple Table Block inside TipTap Note Editor
+   ============================================================================ */
+.tt-table-toolbar {
+  position: sticky;
+  top: 6px;
+  z-index: 22;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+}
+
+.tt-table-tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tt-tb-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.tt-tb-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+  border-color: var(--border-subtle);
+}
+
+.tt-tb-btn.tt-tb-danger:hover {
+  color: var(--danger);
+  background-color: rgba(180, 35, 24, 0.08);
+}
+
+.tt-tb-swatch {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tt-tb-swatch:hover {
+  transform: scale(1.12);
+}
+
+.tt-prosemirror-host .ProseMirror .tableWrapper {
+  overflow-x: auto;
+  margin: 0.9em 0;
+  border-radius: 7px;
+}
+
+.tt-prosemirror-host .ProseMirror table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+.tt-prosemirror-host .ProseMirror table td,
+.tt-prosemirror-host .ProseMirror table th {
+  min-width: 72px;
+  border: 1px solid var(--border-subtle);
+  padding: 7px 10px;
+  vertical-align: top;
+  box-sizing: border-box;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.tt-prosemirror-host .ProseMirror table th {
+  font-weight: 600;
+  text-align: left;
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.tt-prosemirror-host .ProseMirror table td > p,
+.tt-prosemirror-host .ProseMirror table th > p {
+  margin: 0;
+}
+
+.tt-prosemirror-host .ProseMirror table .selectedCell::after {
+  z-index: 2;
+  position: absolute;
+  content: "";
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(127, 0, 25, 0.09);
+  border: 1.5px solid var(--accent);
+  pointer-events: none;
+}
+
+.tt-prosemirror-host .ProseMirror table .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: var(--accent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tt-prosemirror-host .ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+/* ============================================================================
+   Track 2: Supercharged Database Table (Beyond Notion)
+   ============================================================================ */
+.ln-db-grid-scroll {
+  max-height: 62vh;
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  position: relative;
+}
+
+.ln-db-grid-scroll .ln-grid-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.ln-db-grid-scroll .ln-grid-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background-color: var(--bg-surface);
+  border-bottom: 1.5px solid var(--border-strong);
+  border-right: 1px solid var(--border-subtle);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ln-db-grid-scroll .ln-grid-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  background-color: var(--bg-surface);
+  border-top: 1.5px solid var(--border-strong);
+  border-right: 1px solid var(--border-subtle);
+  padding: 5px 10px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.ln-db-sticky-id {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background-color: var(--bg-elevated);
+}
+
+.ln-db-grid-scroll .ln-grid-table thead th.ln-db-sticky-id {
+  z-index: 9;
+  background-color: var(--bg-surface);
+}
+
+.ln-db-grid-scroll .ln-grid-table tfoot td.ln-db-sticky-id {
+  z-index: 8;
+  background-color: var(--bg-surface);
+}
+
+.ln-db-sticky-col {
+  position: sticky;
+  left: 84px;
+  z-index: 4;
+  background-color: var(--bg-elevated);
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+}
+
+.ln-db-grid-scroll .ln-grid-table thead th.ln-db-sticky-col {
+  z-index: 9;
+  background-color: var(--bg-surface);
+}
+
+.ln-db-grid-scroll .ln-grid-table tfoot td.ln-db-sticky-col {
+  z-index: 8;
+  background-color: var(--bg-surface);
+}
+
+.ln-col-resizer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.ln-col-resizer:hover {
+  background-color: var(--accent);
+  opacity: 0.45;
+}
+
+.ln-fill-handle {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent);
+  border: 1.5px solid var(--bg-elevated);
+  border-radius: 1px;
+  cursor: crosshair;
+  z-index: 7;
+}
+
+.ln-cell-cond-done {
+  background-color: rgba(45, 118, 72, 0.12) !important;
+}
+
+.ln-cell-cond-overdue {
+  background-color: rgba(180, 35, 24, 0.12) !important;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.ln-cell-cond-progress {
+  background-color: rgba(180, 140, 80, 0.14) !important;
+}
+
+.ln-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.ln-tag-gray { background: rgba(120, 120, 120, 0.14); color: var(--ink-secondary); }
+.ln-tag-blue { background: rgba(56, 102, 160, 0.15); color: #2b5486; }
+.ln-tag-green { background: rgba(45, 118, 72, 0.15); color: #24613b; }
+.ln-tag-amber { background: rgba(180, 130, 50, 0.18); color: #875914; }
+.ln-tag-red { background: rgba(127, 0, 25, 0.13); color: var(--accent); }
+.ln-tag-purple { background: rgba(115, 75, 160, 0.15); color: #5b3886; }
+
+[data-theme="dark"] .ln-tag-blue { color: #8eb8ee; }
+[data-theme="dark"] .ln-tag-green { color: #82cf9e; }
+[data-theme="dark"] .ln-tag-amber { color: #e6be77; }
+[data-theme="dark"] .ln-tag-purple { color: #c4a4ec; }
+
+.ln-tag-dropdown {
+  position: fixed;
+  min-width: 164px;
+  z-index: 60;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ln-kanban {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.ln-formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.ln-formula-fx {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+
+/* ============================================================================
+   Notion-style Toggle Block (> shortcut) & Syntax-Highlighted Code Block
+   ============================================================================ */
+.tt-toggle-wrap {
+  margin: 0.4em 0;
+  border-radius: 6px;
+}
+
+.tt-toggle-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.tt-toggle-btn {
+  width: 22px;
+  height: 24px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.tt-toggle-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.tt-toggle-title-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  padding: 0;
+}
+
+.tt-toggle-body {
+  margin-left: 26px;
+  padding-left: 10px;
+  border-left: 1.5px solid var(--border-subtle);
+  margin-top: 2px;
+}
+
+.tt-toggle-body p {
+  margin: 0.25em 0;
+}
+
+.tt-toggle-body p:first-child {
+  margin-top: 0;
+}
+
+.tt-toggle-body p:last-child {
+  margin-bottom: 0;
+}
+
+.tt-code-wrapper {
+  position: relative;
+  margin: 0.7em 0;
+  border-radius: 7px;
+  background-color: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.tt-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: rgba(0, 0, 0, 0.025);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+[data-theme="dark"] .tt-code-header {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.tt-code-lang-select {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  outline: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.tt-code-lang-select:hover {
+  background-color: var(--bg-hover);
+}
+
+.tt-prosemirror-host .ProseMirror .tt-code-wrapper pre {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 14px;
+}
+
+/* MUJI Warm Syntax Highlighting (highlight.js / lowlight tokens) */
+.hljs-comment,
+.hljs-quote {
+  color: #8a857d;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-link {
+  color: #8f1d2c;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: #2b6a45;
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta {
+  color: #9b5b1a;
+}
+
+.hljs-title,
+.hljs-title\.function_,
+.hljs-function,
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #2c5a8a;
+  font-weight: 500;
+}
+
+.hljs-variable,
+.hljs-params,
+.hljs-property {
+  color: #5d4975;
+}
+
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-quote {
+  color: #8f8a82;
+}
+
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-selector-tag,
+[data-theme="dark"] .hljs-literal {
+  color: #e57a88;
+}
+
+[data-theme="dark"] .hljs-string,
+[data-theme="dark"] .hljs-attr {
+  color: #82cf9e;
+}
+
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-meta {
+  color: #e6b873;
+}
+
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-title\.function_,
+[data-theme="dark"] .hljs-built_in,
+[data-theme="dark"] .hljs-type {
+  color: #86b6e8;
+}
+
+[data-theme="dark"] .hljs-variable,
+[data-theme="dark"] .hljs-property {
+  color: #c7a9eb;
+}
+
+.tt-mermaid-svg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.tt-mermaid-svg .node rect,
+.tt-mermaid-svg .node polygon,
+.tt-mermaid-svg .node circle {
+  rx: 7px;
+  ry: 7px;
+  stroke-width: 1.4px !important;
+  filter: none !important;
+}
+
+.tt-mermaid-svg .edgePath .path {
+  stroke-width: 1.5px !important;
+}
+
+/* ============================================================================
+   Frameless MUJI Meeting Note Studio
+   ============================================================================ */
+.mtg-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mtg-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mtg-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.mtg-inline-select {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  outline: none;
+}
+
+.mtg-inline-select:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.mtg-capture-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.mtg-capture-bar.recording {
+  border-color: var(--accent);
+  background-color: rgba(127, 0, 25, 0.05);
+}
+
+.mtg-rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  display: inline-block;
+  animation: mtgPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mtgPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.mtg-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mtg-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mtg-tab-btn:hover {
+  color: var(--ink-primary);
+}
+
+.mtg-tab-btn.active {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.mtg-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--accent);
+  border-radius: 2px;
+}
+
+.mtg-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.mtg-action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 14px;
+}
+
+.mtg-transcript-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mtg-time {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  padding-top: 3px;
+}
+
+.mtg-speaker-btn {
+  border: none;
+  background: transparent;
+  padding: 1px 6px;
+  margin-left: -6px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.mtg-speaker-btn:hover {
+  background-color: var(--bg-hover);
+}
+

@@ -121,12 +121,32 @@ export function blocksToTiptapDoc(blocks: BlockItem[]): JSONContent {
       continue;
     }
 
-    if (b.type === "heading_1" || b.type === "toggle_heading_1") {
+    if (b.type === "heading_1") {
       content.push({ type: "heading", attrs: { level: 1 }, content: runsToTiptapContent(b.content) });
-    } else if (b.type === "heading_2" || b.type === "toggle_heading_2") {
+    } else if (b.type === "heading_2") {
       content.push({ type: "heading", attrs: { level: 2 }, content: runsToTiptapContent(b.content) });
-    } else if (b.type === "heading_3" || b.type === "toggle_heading_3") {
+    } else if (b.type === "heading_3") {
       content.push({ type: "heading", attrs: { level: 3 }, content: runsToTiptapContent(b.content) });
+    } else if (
+      b.type === "toggle" ||
+      b.type === "toggle_heading_1" ||
+      b.type === "toggle_heading_2" ||
+      b.type === "toggle_heading_3"
+    ) {
+      const headingLevel = b.type.startsWith("toggle_heading_") ? Number(b.type.slice(-1)) : 0;
+      const childDoc =
+        b.children && b.children.length > 0
+          ? blocksToTiptapDoc(b.children)
+          : { type: "doc", content: [{ type: "paragraph" }] };
+      content.push({
+        type: "toggleBlock",
+        attrs: {
+          title: runsToText(b.content),
+          collapsed: Boolean(b.props?.collapsed),
+          headingLevel,
+        },
+        content: childDoc.content && childDoc.content.length > 0 ? childDoc.content : [{ type: "paragraph" }],
+      });
     } else if (b.type === "quote") {
       content.push({
         type: "blockquote",
@@ -155,6 +175,42 @@ export function blocksToTiptapDoc(blocks: BlockItem[]): JSONContent {
           viewMode: b.props?.view_mode || "split",
         },
       });
+    } else if (b.type === "table") {
+      const rows: string[][] = Array.isArray(b.props?.rows) && b.props.rows.length > 0
+        ? b.props.rows
+        : [["欄位 1", "欄位 2", "欄位 3"], ["", "", ""], ["", "", ""]];
+      const hasHeaderRow = b.props?.has_header_row !== false;
+      const hasHeaderCol = Boolean(b.props?.has_header_col);
+      const alignments: string[] = Array.isArray(b.props?.alignments) ? b.props.alignments : [];
+      const cellStyles: Record<string, { bgColor?: string; textAlign?: string }> =
+        b.props?.cell_styles && typeof b.props.cell_styles === "object" ? b.props.cell_styles : {};
+      const colWidths: Array<number | null> = Array.isArray(b.props?.col_widths) ? b.props.col_widths : [];
+
+      const tableRows: JSONContent[] = rows.map((row, rIdx) => ({
+        type: "tableRow",
+        content: row.map((cellText, cIdx) => {
+          const isHeader = (hasHeaderRow && rIdx === 0) || (hasHeaderCol && cIdx === 0);
+          const styleKey = `${rIdx}:${cIdx}`;
+          const st = cellStyles[styleKey] || {};
+          const align = st.textAlign || alignments[cIdx] || null;
+          const attrs: Record<string, any> = {};
+          if (st.bgColor) attrs.bgColor = st.bgColor;
+          if (align && align !== "left") attrs.textAlign = align;
+          if (colWidths[cIdx]) attrs.colwidth = [colWidths[cIdx]];
+          const lines = String(cellText ?? "").split("\n");
+          const paraContent: JSONContent[] = [];
+          lines.forEach((ln, lIdx) => {
+            if (lIdx > 0) paraContent.push({ type: "hardBreak" });
+            if (ln) paraContent.push({ type: "text", text: ln });
+          });
+          return {
+            type: isHeader ? "tableHeader" : "tableCell",
+            attrs: Object.keys(attrs).length > 0 ? attrs : undefined,
+            content: [{ type: "paragraph", content: paraContent.length > 0 ? paraContent : undefined }],
+          };
+        }),
+      }));
+      content.push({ type: "table", content: tableRows });
     } else if (b.type === "image" || b.type === "file" || b.type === "audio" || b.type === "video") {
       content.push({
         type: "mediaBlock",
@@ -236,6 +292,18 @@ export function tiptapDocToBlocks(doc: JSONContent): BlockItem[] {
           children: [],
         });
       }
+    } else if (node.type === "toggleBlock") {
+      const title = String(node.attrs?.title || "");
+      const lvl = Number(node.attrs?.headingLevel || 0);
+      const btype = lvl >= 1 && lvl <= 3 ? `toggle_heading_${lvl}` : "toggle";
+      const childBlocks = tiptapDocToBlocks({ type: "doc", content: node.content || [] });
+      out.push({
+        id: makeBlockId(),
+        type: btype,
+        props: { collapsed: Boolean(node.attrs?.collapsed) },
+        content: title ? [{ type: "text", text: title, marks: [] }] : [],
+        children: childBlocks,
+      });
     } else if (node.type === "blockquote") {
       const firstPara = (node.content || []).find((c) => c.type === "paragraph");
       out.push({
@@ -282,6 +350,65 @@ export function tiptapDocToBlocks(doc: JSONContent): BlockItem[] {
         type: "mermaid",
         props: { view_mode: node.attrs?.viewMode || "split" },
         content: src ? [{ type: "text", text: src, marks: [] }] : [],
+        children: [],
+      });
+    } else if (node.type === "table") {
+      const tableRows = node.content || [];
+      const rows: string[][] = [];
+      const cellStyles: Record<string, { bgColor?: string; textAlign?: string }> = {};
+      const alignments: string[] = [];
+      const colWidths: Array<number | null> = [];
+      let hasHeaderRow = false;
+      let hasHeaderCol = false;
+
+      tableRows.forEach((tr, rIdx) => {
+        if (tr.type !== "tableRow") return;
+        const cells = tr.content || [];
+        const rowVals: string[] = [];
+        let allHeaderInRow = cells.length > 0;
+        cells.forEach((cell, cIdx) => {
+          const isTh = cell.type === "tableHeader";
+          if (!isTh) allHeaderInRow = false;
+          if (cIdx === 0 && rIdx > 0 && isTh) hasHeaderCol = true;
+
+          const textParts: string[] = [];
+          for (const block of cell.content || []) {
+            const runs = tiptapInlineToRuns(block.content);
+            textParts.push(runs.map((r) => r.text || "").join(""));
+          }
+          rowVals.push(textParts.join("\n"));
+
+          const bgColor = cell.attrs?.bgColor || undefined;
+          const textAlign = cell.attrs?.textAlign || undefined;
+          if (bgColor || textAlign) {
+            cellStyles[`${rIdx}:${cIdx}`] = {
+              ...(bgColor ? { bgColor } : {}),
+              ...(textAlign ? { textAlign } : {}),
+            };
+          }
+          if (rIdx === 0) {
+            alignments[cIdx] = textAlign || "left";
+            const cw = Array.isArray(cell.attrs?.colwidth) ? cell.attrs.colwidth[0] : null;
+            colWidths[cIdx] = typeof cw === "number" ? cw : null;
+          }
+        });
+        if (rIdx === 0 && allHeaderInRow) hasHeaderRow = true;
+        rows.push(rowVals);
+      });
+
+      const hasWidths = colWidths.some((w) => w !== null);
+      out.push({
+        id: makeBlockId(),
+        type: "table",
+        props: {
+          has_header_row: hasHeaderRow,
+          has_header_col: hasHeaderCol,
+          alignments,
+          rows,
+          cell_styles: cellStyles,
+          col_widths: hasWidths ? colWidths : [],
+        },
+        content: [],
         children: [],
       });
     } else if (node.type === "mediaBlock") {

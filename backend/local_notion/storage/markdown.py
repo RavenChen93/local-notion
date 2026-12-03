@@ -310,6 +310,63 @@ _RE_SUMMARY = re.compile(r"^\s*<summary>(.*)</summary>\s*$")
 _RE_QUOTE = re.compile(r"^\s*>")
 _RE_CALLOUT = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s+(\S+))?\s*$")
 _MEDIA_EMOJI = re.compile(r"^[\U0001F4CE\U0001F50A\U0001F3AC]\s*")
+_RE_TABLE_SEP = re.compile(
+    r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$|^\s*\|\s*:?-{2,}:?\s*\|\s*$"
+)
+
+
+def _split_table_row(line: str) -> list[str]:
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    cells: list[str] = []
+    cur: list[str] = []
+    esc = False
+    for ch in s:
+        if esc:
+            if ch == "|":
+                cur.append("|")
+            else:
+                cur.append("\\" + ch)
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == "|":
+            cells.append("".join(cur).strip().replace("<br>", "\n"))
+            cur = []
+        else:
+            cur.append(ch)
+    if esc:
+        cur.append("\\")
+    cells.append("".join(cur).strip().replace("<br>", "\n"))
+    return cells
+
+
+def _escape_table_cell(val: Any) -> str:
+    text = "" if val is None else str(val)
+    return text.replace("|", "\\|").replace("\r\n", "\n").replace("\n", "<br>")
+
+
+def _parse_table_alignments(sep_line: str) -> list[str]:
+    parts = _split_table_row(sep_line)
+    aligns: list[str] = []
+    for p in parts:
+        t = p.strip()
+        if t.startswith(":") and t.endswith(":"):
+            aligns.append("center")
+        elif t.endswith(":"):
+            aligns.append("right")
+        else:
+            aligns.append("left")
+    return aligns
+
+
+def _is_table_start(lines: list[str], idx: int) -> bool:
+    if idx + 1 >= len(lines):
+        return False
+    return "|" in lines[idx] and bool(_RE_TABLE_SEP.match(lines[idx + 1]))
 
 
 def _indent(line: str) -> int:
@@ -620,10 +677,50 @@ def _parse_blocks(lines: list[str]) -> list[dict[str, Any]]:
             i += 1
             continue
 
+        if _is_table_start(lines, i):
+            header_cells = _split_table_row(lines[i])
+            alignments = _parse_table_alignments(lines[i + 1])
+            i += 2
+            body_rows: list[list[str]] = []
+            while i < n and lines[i].strip() and "|" in lines[i] and not _is_block_start(lines[i]):
+                body_rows.append(_split_table_row(lines[i]))
+                i += 1
+            col_count = max(
+                len(header_cells),
+                len(alignments),
+                *(len(r) for r in body_rows),
+            )
+            norm_rows: list[list[str]] = []
+            for row in [header_cells, *body_rows]:
+                norm_rows.append(row + [""] * (col_count - len(row)))
+            norm_aligns = (alignments + ["left"] * col_count)[:col_count]
+            blocks.append(
+                _mk(
+                    "table",
+                    {
+                        "has_header_row": True,
+                        "has_header_col": False,
+                        "alignments": norm_aligns,
+                        "rows": norm_rows,
+                        "cell_styles": {},
+                        "col_widths": [],
+                    },
+                    [],
+                    [],
+                    meta,
+                )
+            )
+            continue
+
         # paragraph
         plines = [line]
         i += 1
-        while i < n and lines[i].strip() and not _is_block_start(lines[i]):
+        while (
+            i < n
+            and lines[i].strip()
+            and not _is_block_start(lines[i])
+            and not _is_table_start(lines, i)
+        ):
             plines.append(lines[i])
             i += 1
         blocks.append(_mk("paragraph", {}, _text_content("\n".join(plines)), [], meta))
@@ -633,6 +730,9 @@ def _parse_blocks(lines: list[str]) -> list[dict[str, Any]]:
 
 
 def _block_plain(block: dict[str, Any]) -> str:
+    if block.get("type") == "table":
+        rows = block.get("props", {}).get("rows") or []
+        return "\n".join(" ".join(str(c) for c in row) for row in rows)
     return plain_text(block.get("content", []))
 
 
@@ -781,6 +881,36 @@ def _ser_block(block: dict[str, Any], expected: dict[int, str]) -> list[str]:
         lines = [f"[\U0001F3AC {title}]({src})"]
         force = True
         extra = {k: props.get(k) for k in ("title", "width") if props.get(k) is not None}
+    elif t == "table":
+        raw_rows = props.get("rows") or [["", ""], ["", ""]]
+        col_count = max((len(r) for r in raw_rows), default=1)
+        aligns = list(props.get("alignments") or ["left"] * col_count)
+        while len(aligns) < col_count:
+            aligns.append("left")
+        sep_cells: list[str] = []
+        for a in aligns[:col_count]:
+            if a == "center":
+                sep_cells.append(":---:")
+            elif a == "right":
+                sep_cells.append("---:")
+            else:
+                sep_cells.append("---")
+
+        def _fmt_row(r: list[Any]) -> str:
+            padded = list(r) + [""] * (col_count - len(r))
+            return "| " + " | ".join(_escape_table_cell(c) for c in padded[:col_count]) + " |"
+
+        lines = [_fmt_row(raw_rows[0]), "| " + " | ".join(sep_cells) + " |"]
+        for r in raw_rows[1:]:
+            lines.append(_fmt_row(r))
+        if props.get("has_header_row") is False:
+            extra["has_header_row"] = False
+        if props.get("has_header_col"):
+            extra["has_header_col"] = True
+        if props.get("cell_styles"):
+            extra["cell_styles"] = props["cell_styles"]
+        if props.get("col_widths"):
+            extra["col_widths"] = props["col_widths"]
     else:
         lines = text.split("\n") if text else []
         force = True

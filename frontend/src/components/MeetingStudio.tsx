@@ -1,5 +1,20 @@
 import { useEffect, useState } from "react";
-import { Lock, Mic, Send, Sparkles, Square, Upload, Users } from "lucide-react";
+import {
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  FileAudio,
+  FileText,
+  Lock,
+  Mic,
+  RefreshCw,
+  Send,
+  Sparkles,
+  Square,
+  Upload,
+  Users,
+} from "lucide-react";
 import { apiJson } from "../api";
 
 interface Props {
@@ -8,19 +23,29 @@ interface Props {
   onNavigate: (route: string) => void;
 }
 
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
 export default function MeetingStudio({ meetingId, databases, onNavigate }: Props) {
   const [meeting, setMeeting] = useState<any>(null);
   const [glossaries, setGlossaries] = useState<any[]>([]);
   const [activeGlossaryId, setActiveGlossaryId] = useState("");
   const [recordingMode, setRecordingMode] = useState("wasapi_loopback");
   const [isRecording, setIsRecording] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [renameFrom, setRenameFrom] = useState("");
-  const [renameTo, setRenameTo] = useState("");
+  const [activeTab, setActiveTab] = useState<"notes" | "transcript">("notes");
+  const [editingSpeaker, setEditingSpeaker] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
   const [targetDbId, setTargetDbId] = useState("");
   const [pushMessage, setPushMessage] = useState<string | null>(null);
+
+  const busy = busyLabel !== null;
 
   const loadMeeting = async () => {
     setError(null);
@@ -34,249 +59,417 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
       setActiveGlossaryId(m.glossary_id || g.active_glossary_id || "");
       setTargetDbId(m.target_db_id || databases[0]?.id || "");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load meeting");
+      setError(err instanceof Error ? err.message : "無法載入會議紀錄");
     }
   };
 
   useEffect(() => {
+    setEditingSpeaker(null);
+    setPushMessage(null);
     loadMeeting();
   }, [meetingId]);
 
-  if (!meeting && !error) return <div className="ln-meta">Loading meeting studio...</div>;
+  const runTranscribeAndSummarize = async () => {
+    setBusyLabel("AI 正在辨識講者並整理摘要...");
+    setError(null);
+    try {
+      await apiJson(`/api/meetings/${meetingId}/transcribe`, {
+        method: "POST",
+        body: JSON.stringify({ glossary_id: activeGlossaryId || undefined }),
+      });
+      await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
+      await loadMeeting();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "轉錄或摘要失敗");
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  const runSummarizeOnly = async () => {
+    setBusyLabel("正在重新整理重點摘要...");
+    setError(null);
+    try {
+      await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
+      await loadMeeting();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "摘要整理失敗");
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  const commitSpeakerRename = async (fromName: string) => {
+    const toName = renameDraft.trim();
+    setEditingSpeaker(null);
+    if (!toName || toName === fromName) return;
+    setBusyLabel("正在批次更新講者名稱...");
+    try {
+      await apiJson(`/api/meetings/${meetingId}/speakers/rename`, {
+        method: "POST",
+        body: JSON.stringify({ from_name: fromName, to_name: toName }),
+      });
+      await loadMeeting();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "更新講者名稱失敗");
+    } finally {
+      setBusyLabel(null);
+    }
+  };
+
+  if (!meeting && !error) return <div className="ln-meta">載入會議筆記中...</div>;
+
+  const segments: any[] = meeting?.segments || [];
+  const actionItems: any[] = meeting?.action_items || [];
+  const hasAudio = Boolean(meeting?.has_audio);
+  const hasTranscript = segments.length > 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Mic size={20} color="var(--accent-warm)" />
-            <h1 style={{ margin: 0, fontSize: "22px" }}>{meeting?.title || meetingId}</h1>
-          </div>
-          <div className="ln-meta" style={{ marginTop: "2px" }}>
-            {meeting?.date} · {meeting?.status} · {meeting?.duration_sec || 0}s
-          </div>
+    <div className="mtg-shell">
+      {/* Frameless Meeting Note Header */}
+      <header className="mtg-header">
+        <h1 style={{ margin: 0, fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em" }}>
+          {meeting?.title || meetingId}
+        </h1>
+        <div className="mtg-meta-row">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <Calendar size={13} /> {meeting?.date || "今天"}
+          </span>
+          <span>·</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <Clock size={13} /> {meeting?.duration_sec ? fmtTime(meeting.duration_sec) : "尚未錄音"}
+          </span>
+          <span>·</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+            <BookOpen size={13} />
+            <select
+              className="mtg-inline-select"
+              value={activeGlossaryId}
+              onChange={(e) => setActiveGlossaryId(e.target.value)}
+              aria-label="團隊詞彙表"
+              title="套用團隊人名與專有名詞詞庫"
+            >
+              <option value="">未套用詞庫</option>
+              {glossaries.map((g) => (
+                <option key={g.id} value={g.id}>
+                  詞庫：{g.name}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
-        <select className="ln-select" value={activeGlossaryId} onChange={(e) => setActiveGlossaryId(e.target.value)} aria-label="Team Glossary">
-          <option value="">No Glossary</option>
-          {glossaries.map((g) => <option key={g.id} value={g.id}>Glossary: {g.name}</option>)}
-        </select>
-      </div>
+      </header>
 
       {error && (
-        <div className="ln-badge ln-badge-error" role="alert">
+        <div className="ln-badge ln-badge-error" role="alert" style={{ padding: "8px 12px" }}>
           {error}{" "}
           <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => onNavigate("/settings")}>
-            Open Settings
+            檢查設定
           </button>
         </div>
       )}
 
-      <div className="ln-surface" style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-        <select className="ln-select" value={recordingMode} disabled={isRecording || meeting?.has_audio} onChange={(e) => setRecordingMode(e.target.value)}>
-          <option value="wasapi_loopback">WASAPI System Audio + Mic</option>
-          <option value="mic">Microphone Only</option>
-          <option value="both">Dual Channel</option>
-        </select>
-
-        {!isRecording ? (
-          <button
-            type="button"
-            className="ln-btn ln-btn-warm"
-            disabled={busy || meeting?.has_audio}
-            onClick={async () => {
-              setBusy(true);
-              setError(null);
-              try {
-                await apiJson(`/api/meetings/${meetingId}/record/start`, {
-                  method: "POST",
-                  body: JSON.stringify({ mode: recordingMode }),
-                });
-                setIsRecording(true);
-                await loadMeeting();
-              } catch (err) {
-                setError(err instanceof Error ? err.message : "Audio capture failed");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <Mic size={14} /> Record
-          </button>
-        ) : (
+      {/* Contextual Single-Focus Capture / Playback Strip */}
+      {isRecording ? (
+        <div className="mtg-capture-bar recording">
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span className="mtg-rec-dot" />
+            <div>
+              <div style={{ fontWeight: 600, fontSize: "14px" }}>正在錄製會議音訊…</div>
+              <div className="ln-meta">
+                {recordingMode === "mic" ? "僅麥克風" : "Windows 系統音訊（Teams / Meet）＋麥克風"}
+              </div>
+            </div>
+          </div>
           <button
             type="button"
             className="ln-btn ln-btn-danger"
             disabled={busy}
             onClick={async () => {
-              setBusy(true);
+              setBusyLabel("正在停止並鎖定原始音檔...");
               try {
                 await apiJson(`/api/meetings/${meetingId}/record/stop`, { method: "POST" });
                 setIsRecording(false);
                 await loadMeeting();
               } finally {
-                setBusy(false);
+                setBusyLabel(null);
               }
             }}
           >
-            <Square size={14} /> Stop &amp; Lock WAV
+            <Square size={14} /> 結束錄音
           </button>
-        )}
-
-        <label className="ln-btn">
-          <Upload size={14} /> Upload Audio
-          <input
-            type="file"
-            accept=".wav,.mp3,.m4a,.ogg"
-            hidden
-            disabled={busy || meeting?.has_audio}
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              setBusy(true);
-              try {
-                const fd = new FormData();
-                fd.append("file", f);
-                await apiJson(`/api/meetings/${meetingId}/upload`, { method: "POST", body: fd });
-                await loadMeeting();
-              } finally {
-                setBusy(false);
-              }
-            }}
-          />
-        </label>
-
-        <button
-          type="button"
-          className="ln-btn ln-btn-primary"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await apiJson(`/api/meetings/${meetingId}/transcribe`, {
-                method: "POST",
-                body: JSON.stringify({ glossary_id: activeGlossaryId || undefined }),
-              });
-              await loadMeeting();
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Sparkles size={14} /> Diarize Transcript
-        </button>
-
-        <button
-          type="button"
-          className="ln-btn"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
-              await loadMeeting();
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Summarize
-        </button>
-      </div>
-
-      {meeting?.has_audio && (
-        <div className="ln-surface" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-          <audio controls src={`/api/meetings/${meetingId}/audio`} style={{ flex: 1, minWidth: "240px" }} />
-          <span className="ln-badge ln-badge-ok"><Lock size={11} /> audio.wav read-only</span>
         </div>
-      )}
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-        <div className="ln-surface">
-          <h3 style={{ marginTop: 0, fontSize: "14.5px" }}>Summary</h3>
-          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0, fontSize: "13.5px", color: "var(--ink-secondary)" }}>
-            {meeting?.summary_md || "Run transcription or summarize to generate highlights."}
-          </pre>
-        </div>
-
-        <div className="ln-surface">
-          <h3 style={{ marginTop: 0, fontSize: "14.5px" }}>Action Items</h3>
-          {(meeting?.action_items || []).map((item: any) => (
-            <div key={item.id} style={{ fontSize: "13.5px", padding: "4px 0" }}>
-              <strong>{item.title}</strong>
-              {item.assignee ? ` (@${item.assignee})` : ""}
-              {item.exported_row_id && <span className="ln-badge ln-badge-ok" style={{ marginLeft: "6px" }}>{item.exported_row_id}</span>}
-            </div>
-          ))}
-          <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
-            <select className="ln-select" style={{ flex: 1 }} value={targetDbId} onChange={(e) => setTargetDbId(e.target.value)}>
-              <option value="">Target table...</option>
-              {databases.map((db) => <option key={db.id} value={db.id}>{db.name}</option>)}
-            </select>
+      ) : !hasAudio ? (
+        <div className="mtg-capture-bar">
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <button
               type="button"
-              className="ln-btn ln-btn-primary ln-btn-sm"
-              disabled={!targetDbId || !(meeting?.action_items || []).length || busy}
+              className="ln-btn ln-btn-primary"
+              disabled={busy}
               onClick={async () => {
-                setBusy(true);
+                setBusyLabel("正在啟動錄音...");
+                setError(null);
                 try {
-                  const res = await apiJson<{ created_row_ids: string[]; database_id: string }>(
-                    `/api/meetings/${meetingId}/action-items/push`,
-                    { method: "POST", body: JSON.stringify({ database_id: targetDbId }) }
-                  );
-                  setPushMessage(`Pushed ${res.created_row_ids.length} tasks`);
+                  await apiJson(`/api/meetings/${meetingId}/record/start`, {
+                    method: "POST",
+                    body: JSON.stringify({ mode: recordingMode }),
+                  });
+                  setIsRecording(true);
                   await loadMeeting();
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "啟動錄音失敗");
                 } finally {
-                  setBusy(false);
+                  setBusyLabel(null);
                 }
               }}
             >
-              <Send size={13} /> Push to Table
+              <Mic size={15} /> 開始錄音
             </button>
+
+            <label className="ln-btn ln-btn-ghost" style={{ cursor: "pointer" }}>
+              <Upload size={14} /> 匯入音檔
+              <input
+                type="file"
+                accept=".wav,.mp3,.m4a,.ogg"
+                hidden
+                disabled={busy}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  setBusyLabel("正在上傳並正規化音檔...");
+                  setError(null);
+                  try {
+                    const fd = new FormData();
+                    fd.append("file", f);
+                    await apiJson(`/api/meetings/${meetingId}/upload`, { method: "POST", body: fd });
+                    await loadMeeting();
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "音檔上傳失敗");
+                  } finally {
+                    setBusyLabel(null);
+                  }
+                }}
+              />
+            </label>
           </div>
-          {pushMessage && <div className="ln-badge ln-badge-ok" style={{ marginTop: "8px" }}>{pushMessage}</div>}
+
+          <select
+            className="mtg-inline-select"
+            value={recordingMode}
+            onChange={(e) => setRecordingMode(e.target.value)}
+            aria-label="錄音來源"
+          >
+            <option value="wasapi_loopback">來源：系統音＋麥克風</option>
+            <option value="mic">來源：僅麥克風</option>
+            <option value="both">來源：雙聲道分離</option>
+          </select>
         </div>
+      ) : (
+        <div className="mtg-capture-bar">
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: "240px" }}>
+            <FileAudio size={16} color="var(--accent)" />
+            <audio controls src={`/api/meetings/${meetingId}/audio`} style={{ flex: 1, height: "34px" }} />
+            <span className="ln-meta" title="原始音檔已設為唯讀保護，避免誤刪覆蓋" style={{ display: "inline-flex", alignItems: "center", gap: "3px", whiteSpace: "nowrap" }}>
+              <Lock size={11} /> 原檔唯讀
+            </span>
+          </div>
+
+          <div style={{ display: "flex", gap: "6px" }}>
+            {!hasTranscript ? (
+              <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={runTranscribeAndSummarize}>
+                <Sparkles size={14} /> {busyLabel || "AI 轉錄並整理摘要"}
+              </button>
+            ) : (
+              <button type="button" className="ln-btn ln-btn-sm" disabled={busy} onClick={runSummarizeOnly}>
+                <RefreshCw size={13} /> {busyLabel || "重新整理摘要"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {busyLabel && !hasAudio && (
+        <div className="ln-meta" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <Sparkles size={13} color="var(--accent)" /> {busyLabel}
+        </div>
+      )}
+
+      {/* Clean Underlined Document Tabs */}
+      <div className="mtg-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "notes"}
+          className={`mtg-tab-btn ${activeTab === "notes" ? "active" : ""}`}
+          onClick={() => setActiveTab("notes")}
+        >
+          <FileText size={14} /> 重點摘要與待辦
+          {actionItems.length > 0 && <span className="ln-meta">({actionItems.length})</span>}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "transcript"}
+          className={`mtg-tab-btn ${activeTab === "transcript" ? "active" : ""}`}
+          onClick={() => setActiveTab("transcript")}
+        >
+          <Users size={14} /> 完整逐字稿
+          {segments.length > 0 && <span className="ln-meta">({segments.length} 段)</span>}
+        </button>
       </div>
 
-      <div className="ln-surface">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Users size={15} color="var(--accent)" />
-            <strong>Diarized Transcript</strong>
-          </div>
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            <input className="ln-input" style={{ fontSize: "12px", width: "120px" }} placeholder="From speaker" value={renameFrom} onChange={(e) => setRenameFrom(e.target.value)} />
-            <input className="ln-input" style={{ fontSize: "12px", width: "120px" }} placeholder="Real name" value={renameTo} onChange={(e) => setRenameTo(e.target.value)} />
-            <button
-              type="button"
-              className="ln-btn ln-btn-sm"
-              onClick={async () => {
-                if (!renameFrom.trim() || !renameTo.trim()) return;
-                await apiJson(`/api/meetings/${meetingId}/speakers/rename`, {
-                  method: "POST",
-                  body: JSON.stringify({ from_name: renameFrom.trim(), to_name: renameTo.trim() }),
-                });
-                setRenameFrom("");
-                setRenameTo("");
-                await loadMeeting();
-              }}
-            >
-              Batch Rename
-            </button>
-          </div>
-        </div>
+      {/* Tab 1: Frameless Meeting Notes (Summary + Action Items) */}
+      {activeTab === "notes" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+          <section>
+            <div className="mtg-section-label">會議重點</div>
+            {meeting?.summary_md ? (
+              <div style={{ whiteSpace: "pre-wrap", fontSize: "15px", lineHeight: 1.75, color: "var(--ink-primary)" }}>
+                {meeting.summary_md}
+              </div>
+            ) : (
+              <div style={{ fontSize: "14px", color: "var(--ink-muted)", padding: "8px 0" }}>
+                {hasAudio
+                  ? "音檔已就緒，點擊上方「AI 轉錄並整理摘要」即可自動產出會議重點與待辦事項。"
+                  : "點擊上方「開始錄音」或「匯入音檔」，會議結束後會自動整理重點與待辦追蹤。"}
+                {!hasAudio && !hasTranscript && (
+                  <div style={{ marginTop: "10px" }}>
+                    <button type="button" className="ln-btn ln-btn-sm" disabled={busy} onClick={runTranscribeAndSummarize}>
+                      <Sparkles size={13} /> 使用模擬會議內容體驗流程
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
 
-        {(meeting?.segments || []).map((seg: any) => (
-          <div key={seg.id} style={{ padding: "8px 0", borderTop: "1px solid var(--border-subtle)" }}>
-            <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "2px" }}>
-              <span className="ln-badge ln-badge-info" style={{ cursor: "pointer" }} onClick={() => setRenameFrom(seg.speaker)}>
-                {seg.speaker}
-              </span>
-              <span className="ln-meta">{seg.start_sec}s – {seg.end_sec}s</span>
+          <section>
+            <div className="mtg-section-label">待辦追蹤（Action Items）</div>
+            {actionItems.length === 0 ? (
+              <div className="ln-meta">尚未萃取出待辦事項。</div>
+            ) : (
+              <div>
+                {actionItems.map((item: any) => (
+                  <div key={item.id} className="mtg-action-item">
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <CheckCircle2 size={15} color={item.exported_row_id ? "#2b6a45" : "var(--ink-muted)"} />
+                      <span>{item.title}</span>
+                      {item.assignee && <span className="ln-tag-pill ln-tag-gray">@{item.assignee}</span>}
+                    </div>
+                    {item.exported_row_id && (
+                      <span className="ln-badge ln-badge-ok">已入表 {item.exported_row_id}</span>
+                    )}
+                  </div>
+                ))}
+
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "14px", flexWrap: "wrap" }}>
+                  <span className="ln-meta">推入目標表格：</span>
+                  <select
+                    className="ln-select"
+                    style={{ fontSize: "12.5px", padding: "4px 8px" }}
+                    value={targetDbId}
+                    onChange={(e) => setTargetDbId(e.target.value)}
+                  >
+                    <option value="">選擇資料庫表格...</option>
+                    {databases.map((db) => (
+                      <option key={db.id} value={db.id}>
+                        {db.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="ln-btn ln-btn-primary ln-btn-sm"
+                    disabled={!targetDbId || busy}
+                    onClick={async () => {
+                      setBusyLabel("正在寫入專案表格...");
+                      try {
+                        const res = await apiJson<{ created_row_ids: string[]; database_id: string }>(
+                          `/api/meetings/${meetingId}/action-items/push`,
+                          { method: "POST", body: JSON.stringify({ database_id: targetDbId }) }
+                        );
+                        setPushMessage(`已將 ${res.created_row_ids.length} 項待辦寫入表格`);
+                        await loadMeeting();
+                      } finally {
+                        setBusyLabel(null);
+                      }
+                    }}
+                  >
+                    <Send size={12} /> 一鍵推入表格
+                  </button>
+                  {pushMessage && <span className="ln-badge ln-badge-ok">{pushMessage}</span>}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      ) : (
+        /* Tab 2: Clean Conversational Transcript with Inline Speaker Rename */
+        <div>
+          {segments.length === 0 ? (
+            <div className="ln-meta" style={{ padding: "12px 0" }}>
+              尚無逐字稿內容。錄音或匯入音檔後點擊「AI 轉錄並整理摘要」即可生成分講者逐字稿。
             </div>
-            <div style={{ fontSize: "14px" }}>{seg.text}</div>
-          </div>
-        ))}
-      </div>
+          ) : (
+            <>
+              <div className="ln-meta" style={{ marginBottom: "8px" }}>
+                小提示：點擊任一位講者名稱，即可批次將全篇改為真實姓名。
+              </div>
+              {segments.map((seg: any) => (
+                <div key={seg.id} className="mtg-transcript-row">
+                  <div className="mtg-time">{fmtTime(seg.start_sec)}</div>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "2px" }}>
+                      {editingSpeaker === seg.speaker ? (
+                        <form
+                          style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            commitSpeakerRename(seg.speaker);
+                          }}
+                        >
+                          <input
+                            autoFocus
+                            className="ln-input"
+                            style={{ fontSize: "12.5px", padding: "2px 6px", width: "130px" }}
+                            placeholder="輸入真實姓名..."
+                            value={renameDraft}
+                            onChange={(e) => setRenameDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape") setEditingSpeaker(null);
+                            }}
+                          />
+                          <button type="submit" className="ln-btn ln-btn-primary ln-btn-sm">
+                            批次套用
+                          </button>
+                          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setEditingSpeaker(null)}>
+                            取消
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          className="mtg-speaker-btn"
+                          title="點擊批次重新命名此講者"
+                          onClick={() => {
+                            setEditingSpeaker(seg.speaker);
+                            setRenameDraft(seg.speaker);
+                          }}
+                        >
+                          {seg.speaker}
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ fontSize: "14.5px", lineHeight: 1.65, color: "var(--ink-primary)" }}>
+                      {seg.text}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
