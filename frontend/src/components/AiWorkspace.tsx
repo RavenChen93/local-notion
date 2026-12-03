@@ -1,28 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bot,
+  FolderOpen,
+  History,
+  KeyRound,
+  Mic,
+  Network,
+  RefreshCw,
+  RotateCcw,
+  Send,
+  Shield,
+  Sliders,
+  Trash2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { apiJson, PageSummary } from "../api";
 
 /* ============================================================================
-   S05 — OpenJarvis AI Workspace & Trace 1-Click Undo
+   S05 — OpenJarvis AI Workspace (also supports compact Right-Panel docked mode)
    ============================================================================ */
 export function AiChatScreen({
   pages,
   onNavigate,
   initialPrompt = "",
+  compact = false,
+  activePageId = "",
 }: {
   pages: PageSummary[];
   onNavigate: (route: string) => void;
   initialPrompt?: string;
+  compact?: boolean;
+  activePageId?: string;
 }) {
   const [status, setStatus] = useState<any>(null);
   const [autonomy, setAutonomy] = useState<"L1" | "L2" | "L3">("L3");
   const [useGraphRag, setUseGraphRag] = useState(true);
-  const [mentionPageId, setMentionPageId] = useState("");
+  const [mentionPageId, setMentionPageId] = useState(activePageId);
   const [prompt, setPrompt] = useState(initialPrompt);
   const [messages, setMessages] = useState<any[]>([]);
   const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
   const [tracesOpen, setTracesOpen] = useState(false);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (activePageId) setMentionPageId(activePageId);
+  }, [activePageId]);
 
   const loadStatusAndTraces = async () => {
     try {
@@ -98,50 +122,39 @@ export function AiChatScreen({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: "24px" }}>🤖 OpenJarvis Chief of Staff</h1>
-          <div style={{ display: "flex", gap: "8px", marginTop: "6px", flexWrap: "wrap" }}>
-            <span className={`ln-badge ${status?.primary_engine === "no-engine-ready" ? "ln-badge-error" : "ln-badge-ok"}`}>
-              Engine: {status?.primary_engine || "probing..."}
-            </span>
-            <span className="ln-badge ln-badge-info">Autonomy: {autonomy}</span>
-          </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px", height: compact ? "100%" : undefined }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Bot size={compact ? 16 : 20} color="var(--accent)" />
+          <strong style={{ fontSize: compact ? "13.5px" : "20px" }}>OpenJarvis</strong>
+          <span className={`ln-badge ${status?.primary_engine === "no-engine-ready" ? "ln-badge-error" : "ln-badge-ok"}`}>
+            {status?.primary_engine || "..."}
+          </span>
         </div>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
           <select
             className="ln-select"
+            style={{ fontSize: "12px", padding: "3px 6px" }}
             value={autonomy}
             onChange={(e) => setAutonomy(e.target.value as any)}
             aria-label="Autonomy Level"
           >
             <option value="L1">L1 Read-Only</option>
-            <option value="L2">L2 Approve-Before-Write</option>
-            <option value="L3">L3 Full Auto (1-Click Undo)</option>
+            <option value="L2">L2 Preview</option>
+            <option value="L3">L3 Full Auto</option>
           </select>
-          <button type="button" className="ln-btn" onClick={() => setTracesOpen(!tracesOpen)}>
-            Traces &amp; Undo ({auditLogs.filter((a) => a.status === "executed").length})
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setTracesOpen(!tracesOpen)}>
+            <History size={13} /> {auditLogs.filter((a) => a.status === "executed").length}
           </button>
         </div>
       </div>
 
-      {status?.primary_engine === "no-engine-ready" && (
-        <div className="ln-card" style={{ background: "var(--warning-bg)" }}>
-          No active AI engine detected. Configure Ollama or an encrypted BYOK key in{" "}
-          <button type="button" className="ln-btn ln-btn-sm" onClick={() => onNavigate("/settings")}>
-            Settings
-          </button>.
-        </div>
-      )}
-
       {pendingApprovals.map((pa) => (
-        <div key={pa.id} className="ln-card" style={{ borderLeft: "4px solid var(--accent-primary)" }}>
-          <strong>L2 Pending Tool Approval:</strong> {pa.description}
-          <div className="ln-meta" style={{ margin: "6px 0" }}>{JSON.stringify(pa.payload)}</div>
-          <div style={{ display: "flex", gap: "8px" }}>
+        <div key={pa.id} className="ob-callout" style={{ fontSize: "13px" }}>
+          <strong>Approval needed:</strong> {pa.description}
+          <div style={{ display: "flex", gap: "6px", marginTop: "8px" }}>
             <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={() => handleDecision(pa.id, "approve")}>
-              Approve &amp; Execute
+              Approve
             </button>
             <button type="button" className="ln-btn ln-btn-danger ln-btn-sm" onClick={() => handleDecision(pa.id, "deny")}>
               Deny
@@ -150,27 +163,44 @@ export function AiChatScreen({
         </div>
       ))}
 
-      <div className="ln-card" style={{ minHeight: "280px", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div
+        style={{
+          flex: 1,
+          minHeight: compact ? "200px" : "340px",
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: "10px",
+          padding: "4px 0",
+        }}
+      >
         {messages.length === 0 ? (
-          <div style={{ color: "var(--ink-muted)", fontSize: "14px" }}>
-            Ask across your local vault with Graphify GraphRAG, or instruct OpenJarvis to create/update notes and tables (e.g. <code>Update page_overview to append a status note</code>).
+          <div className="ln-meta" style={{ padding: "8px 0" }}>
+            Ask across your local vault with GraphRAG, or instruct OpenJarvis to edit notes and tables with 1-click Undo.
           </div>
         ) : (
           messages.map((m, idx) => (
             <div
               key={idx}
               style={{
-                padding: "10px 14px",
+                padding: "10px 12px",
                 borderRadius: "8px",
-                background: m.role === "user" ? "var(--bg-selected)" : m.role === "error" ? "var(--danger-bg)" : "var(--bg-canvas)",
+                fontSize: "13.5px",
+                background:
+                  m.role === "user"
+                    ? "var(--bg-active)"
+                    : m.role === "error"
+                    ? "var(--danger-bg)"
+                    : "var(--bg-surface)",
+                border: "1px solid var(--border-subtle)",
               }}
             >
               <div className="ln-meta" style={{ marginBottom: "4px" }}>
-                {m.role.toUpperCase()} {m.engine ? `· ${m.engine}` : ""}
+                {m.role === "user" ? "You" : `OpenJarvis (${m.engine || "local"})`}
               </div>
               <div style={{ whiteSpace: "pre-wrap" }}>{m.content}</div>
               {m.citations?.length > 0 && (
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "8px" }}>
+                <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", marginTop: "8px" }}>
                   {m.citations.map((c: any, ci: number) => (
                     <button
                       key={ci}
@@ -179,7 +209,7 @@ export function AiChatScreen({
                       style={{ border: "none", cursor: "pointer" }}
                       onClick={() => c.doc_type === "page" && onNavigate(`/page/${c.doc_id}`)}
                     >
-                      📄 {c.title}
+                      {c.title}
                     </button>
                   ))}
                 </div>
@@ -189,62 +219,69 @@ export function AiChatScreen({
         )}
       </div>
 
-      <div className="ln-card" style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-        <select
-          className="ln-select"
-          style={{ fontSize: "13px" }}
-          value={mentionPageId}
-          onChange={(e) => setMentionPageId(e.target.value)}
-        >
-          <option value="">@Mention context (optional)...</option>
-          {pages.map((p) => (
-            <option key={p.id} value={p.id}>@{p.title}</option>
-          ))}
-        </select>
-        <label style={{ fontSize: "12px", display: "flex", alignItems: "center", gap: "4px" }}>
-          <input type="checkbox" checked={useGraphRag} onChange={(e) => setUseGraphRag(e.target.checked)} />
-          GraphRAG
-        </label>
-        <input
-          className="ln-input"
-          style={{ flex: 1, minWidth: "220px" }}
-          placeholder="Message OpenJarvis..."
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendPrompt()}
-        />
-        <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={sendPrompt}>
-          Send
-        </button>
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px", borderTop: "1px solid var(--border-subtle)", paddingTop: "10px" }}>
+        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+          <select
+            className="ln-select"
+            style={{ fontSize: "12px", padding: "3px 6px", flex: 1 }}
+            value={mentionPageId}
+            onChange={(e) => setMentionPageId(e.target.value)}
+          >
+            <option value="">Context: Entire Vault</option>
+            {pages.map((p) => (
+              <option key={p.id} value={p.id}>@{p.title}</option>
+            ))}
+          </select>
+          <label className="ln-meta" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+            <input
+              type="checkbox"
+              checked={useGraphRag}
+              style={{ accentColor: "var(--accent)" }}
+              onChange={(e) => setUseGraphRag(e.target.checked)}
+            />
+            GraphRAG
+          </label>
+        </div>
+        <div style={{ display: "flex", gap: "6px" }}>
+          <input
+            className="ln-input"
+            style={{ flex: 1 }}
+            placeholder="Message OpenJarvis..."
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && sendPrompt()}
+          />
+          <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={sendPrompt}>
+            <Send size={14} />
+          </button>
+        </div>
       </div>
 
       {tracesOpen && (
         <aside className="ln-drawer" aria-label="Execution Traces Drawer">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <strong>OpenJarvis Action Audit &amp; Undo</strong>
-            <button type="button" className="ln-btn ln-btn-sm" onClick={() => setTracesOpen(false)}>Close</button>
+            <strong>Action Audit &amp; 1-Click Undo</strong>
+            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setTracesOpen(false)}>Close</button>
           </div>
           {auditLogs.length === 0 ? (
-            <p className="ln-meta">No tool mutations recorded yet.</p>
+            <p className="ln-meta">No tool actions recorded yet.</p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {auditLogs.map((a) => (
-                <div key={a.id} className="ln-card" style={{ padding: "10px" }}>
+                <div key={a.id} className="ln-surface" style={{ padding: "10px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <strong style={{ fontSize: "13px" }}>{a.tool_name}</strong>
-                    <span className={`ln-badge ${a.status === "undone" ? "ln-badge-warn" : "ln-badge-ok"}`}>
-                      {a.status}
-                    </span>
+                    <span className={`ln-badge ${a.status === "undone" ? "ln-badge-warn" : "ln-badge-ok"}`}>{a.status}</span>
                   </div>
                   <div className="ln-meta" style={{ marginTop: "4px" }}>{a.target_path}</div>
                   {a.status === "executed" && (
                     <button
                       type="button"
-                      className="ln-btn ln-btn-sm ln-btn-warm"
+                      className="ln-btn ln-btn-warm ln-btn-sm"
                       style={{ marginTop: "8px" }}
                       onClick={() => handleUndo(a.id)}
                     >
-                      ↶ 1-Click Undo
+                      <RotateCcw size={12} /> Undo
                     </button>
                   )}
                 </div>
@@ -258,132 +295,262 @@ export function AiChatScreen({
 }
 
 /* ============================================================================
-   S11 — Graphify Knowledge Graph Explorer
+   S11 — Interactive Obsidian-Grade Force Graph Explorer
    ============================================================================ */
 export function GraphExplorerScreen({ onNavigate }: { onNavigate: (route: string) => void }) {
   const [graph, setGraph] = useState<any>(null);
-  const [selectedComm, setSelectedComm] = useState<string>("");
+  const [selectedComm, setSelectedComm] = useState("");
   const [pathSrc, setPathSrc] = useState("");
   const [pathDst, setPathDst] = useState("");
   const [highlightIds, setHighlightIds] = useState<Set<string>>(new Set());
+  const [hoverNodeId, setHoverNodeId] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+
+  // Interactive pan, zoom, and draggable node positions
+  const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ kind: "pan" | "node"; nodeId?: string; startX: number; startY: number } | null>(null);
+
+  const computeForceLayout = (nodes: any[], edges: any[]) => {
+    const pos: Record<string, { x: number; y: number }> = {};
+    const vel: Record<string, { x: number; y: number }> = {};
+    nodes.forEach((n, i) => {
+      const a = (2 * Math.PI * i) / Math.max(1, nodes.length);
+      const r = 130 + (i % 3) * 45;
+      pos[n.id] = { x: 420 + Math.cos(a) * r, y: 260 + Math.sin(a) * r };
+      vel[n.id] = { x: 0, y: 0 };
+    });
+
+    for (let iter = 0; iter < 65; iter++) {
+      // Repulsion
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const u = nodes[i].id;
+          const v = nodes[j].id;
+          const dx = pos[v].x - pos[u].x;
+          const dy = pos[v].y - pos[u].y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const force = 2600 / (dist * dist);
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          vel[u].x -= fx;
+          vel[u].y -= fy;
+          vel[v].x += fx;
+          vel[v].y += fy;
+        }
+      }
+      // Spring attraction along edges
+      for (const e of edges) {
+        if (!pos[e.source] || !pos[e.target]) continue;
+        const dx = pos[e.target].x - pos[e.source].x;
+        const dy = pos[e.target].y - pos[e.source].y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = (dist - 110) * 0.04;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        vel[e.source].x += fx;
+        vel[e.source].y += fy;
+        vel[e.target].x -= fx;
+        vel[e.target].y -= fy;
+      }
+      // Gravity toward center + damping
+      for (const n of nodes) {
+        const id = n.id;
+        vel[id].x = (vel[id].x + (420 - pos[id].x) * 0.015) * 0.8;
+        vel[id].y = (vel[id].y + (260 - pos[id].y) * 0.015) * 0.8;
+        pos[id].x += vel[id].x;
+        pos[id].y += vel[id].y;
+      }
+    }
+    return pos;
+  };
 
   const loadGraph = async (comm?: string) => {
     const q = comm !== undefined && comm !== "" ? `?community_id=${comm}` : "";
     const data = await apiJson(`/api/graph${q}`);
     setGraph(data);
+    setPositions(computeForceLayout(data.nodes || [], data.edges || []));
   };
 
   useEffect(() => {
     loadGraph();
   }, []);
 
-  const handleRebuild = async () => {
-    setBusy(true);
-    try {
-      await apiJson("/api/graph/rebuild", { method: "POST" });
-      await loadGraph(selectedComm);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleFindPath = async () => {
-    if (!pathSrc || !pathDst) return;
-    const res = await apiJson<{ path_nodes: any[] }>(
-      `/api/graph/path?source=${encodeURIComponent(pathSrc)}&target=${encodeURIComponent(pathDst)}`
-    );
-    setHighlightIds(new Set((res.path_nodes || []).map((n) => n.id)));
-  };
-
   const nodes = graph?.nodes || [];
   const edges = graph?.edges || [];
-  const palette = ["#2F6FED", "#C85A32", "#1F7A4D", "#8B5CF6", "#B4690E", "#0E7490"];
-  const coords: Record<string, { x: number; y: number }> = {};
-  nodes.forEach((n: any, i: number) => {
-    const angle = (2 * Math.PI * i) / Math.max(1, nodes.length);
-    const radius = Math.min(200, 60 + nodes.length * 8);
-    coords[n.id] = {
-      x: 340 + Math.cos(angle) * radius,
-      y: 230 + Math.sin(angle) * radius,
-    };
-  });
+  const palette = ["#7c6df0", "#3fb97e", "#e0a444", "#6ea8fe", "#e06c53", "#c084fc"];
+
+  const neighborSet = new Set<string>();
+  if (hoverNodeId) {
+    neighborSet.add(hoverNodeId);
+    for (const e of edges) {
+      if (e.source === hoverNodeId) neighborSet.add(e.target);
+      if (e.target === hoverNodeId) neighborSet.add(e.source);
+    }
+  }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px", height: "100%" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: "24px" }}>🕸️ Graphify Knowledge Graph</h1>
-          <span className="ln-meta">
-            {nodes.length} nodes · {edges.length} edges · {graph?.communities?.length || 0} communities
-          </span>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Network size={20} color="var(--accent)" />
+          <strong style={{ fontSize: "18px" }}>Knowledge Graph</strong>
+          <span className="ln-meta">{nodes.length} nodes · {edges.length} edges</span>
         </div>
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
           <select
             className="ln-select"
+            style={{ fontSize: "12px" }}
             value={selectedComm}
             onChange={(e) => {
               setSelectedComm(e.target.value);
               loadGraph(e.target.value);
             }}
           >
-            <option value="">All Communities</option>
+            <option value="">All communities</option>
             {(graph?.communities || []).map((c: any) => (
               <option key={c.id} value={String(c.id)}>{c.label} ({c.size})</option>
             ))}
           </select>
-          <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={handleRebuild}>
-            Rebuild Graph
+          <input className="ln-input" style={{ width: "130px", fontSize: "12px" }} placeholder="Path from..." value={pathSrc} onChange={(e) => setPathSrc(e.target.value)} />
+          <input className="ln-input" style={{ width: "130px", fontSize: "12px" }} placeholder="Path to..." value={pathDst} onChange={(e) => setPathDst(e.target.value)} />
+          <button
+            type="button"
+            className="ln-btn ln-btn-sm"
+            onClick={async () => {
+              if (!pathSrc || !pathDst) return;
+              const res = await apiJson<{ path_nodes: any[] }>(
+                `/api/graph/path?source=${encodeURIComponent(pathSrc)}&target=${encodeURIComponent(pathDst)}`
+              );
+              setHighlightIds(new Set((res.path_nodes || []).map((n) => n.id)));
+            }}
+          >
+            Trace Path
+          </button>
+          <button type="button" className="ln-btn ln-btn-sm" onClick={() => setZoom((z) => Math.min(2.4, z + 0.2))}><ZoomIn size={13} /></button>
+          <button type="button" className="ln-btn ln-btn-sm" onClick={() => setZoom((z) => Math.max(0.4, z - 0.2))}><ZoomOut size={13} /></button>
+          <button
+            type="button"
+            className="ln-btn ln-btn-primary ln-btn-sm"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await apiJson("/api/graph/rebuild", { method: "POST" });
+                await loadGraph(selectedComm);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <RefreshCw size={13} /> Rebuild
           </button>
         </div>
       </div>
 
-      {/* Shortest Path Finder */}
-      <div className="ln-card" style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", padding: "12px" }}>
-        <span className="ln-meta">Path Finder:</span>
-        <input className="ln-input" placeholder="Source node ID or label" value={pathSrc} onChange={(e) => setPathSrc(e.target.value)} />
-        <span>→</span>
-        <input className="ln-input" placeholder="Target node ID or label" value={pathDst} onChange={(e) => setPathDst(e.target.value)} />
-        <button type="button" className="ln-btn ln-btn-sm" onClick={handleFindPath}>Find Shortest Path</button>
-        {highlightIds.size > 0 && (
-          <button type="button" className="ln-btn ln-btn-sm" onClick={() => setHighlightIds(new Set())}>Clear</button>
-        )}
-      </div>
-
-      <div className="ln-card" style={{ padding: "8px" }}>
-        <svg width="100%" viewBox="0 0 680 460" style={{ background: "var(--bg-canvas)", borderRadius: "8px" }}>
-          {edges.map((e: any, idx: number) => {
-            const p1 = coords[e.source];
-            const p2 = coords[e.target];
-            if (!p1 || !p2) return null;
-            const highlighted = highlightIds.has(e.source) && highlightIds.has(e.target);
-            return (
-              <line
-                key={idx}
-                x1={p1.x}
-                y1={p1.y}
-                x2={p2.x}
-                y2={p2.y}
-                stroke={highlighted ? "#C85A32" : "#CBC3B4"}
-                strokeWidth={highlighted ? 3 : 1.3}
-              />
-            );
-          })}
-          {nodes.map((n: any) => {
-            const pt = coords[n.id];
-            if (!pt) return null;
-            const fill = palette[(n.community_id || 0) % palette.length];
-            const isHi = highlightIds.has(n.id);
-            return (
-              <g key={n.id} transform={`translate(${pt.x}, ${pt.y})`} style={{ cursor: "pointer" }} onClick={() => setSelectedNode(n)}>
-                <circle r={isHi ? 14 : 10} fill={fill} stroke="#FFFFFF" strokeWidth="2" />
-                <text y="22" textAnchor="middle" fontSize="11" fill="#1F1D1A">
-                  {String(n.label || n.id).slice(0, 18)}
-                </text>
-              </g>
-            );
-          })}
+      <div
+        style={{
+          flex: 1,
+          minHeight: "520px",
+          border: "1px solid var(--border-subtle)",
+          borderRadius: "10px",
+          background: "var(--code-bg)",
+          overflow: "hidden",
+          cursor: "grab",
+        }}
+        onWheel={(e) => {
+          e.preventDefault();
+          setZoom((z) => Math.max(0.4, Math.min(2.5, z - e.deltaY * 0.001)));
+        }}
+        onMouseDown={(e) => {
+          dragRef.current = { kind: "pan", startX: e.clientX - pan.x, startY: e.clientY - pan.y };
+        }}
+        onMouseMove={(e) => {
+          if (!dragRef.current) return;
+          if (dragRef.current.kind === "pan") {
+            setPan({ x: e.clientX - dragRef.current.startX, y: e.clientY - dragRef.current.startY });
+          } else if (dragRef.current.kind === "node" && dragRef.current.nodeId) {
+            const nid = dragRef.current.nodeId;
+            const dx = (e.clientX - dragRef.current.startX) / zoom;
+            const dy = (e.clientY - dragRef.current.startY) / zoom;
+            dragRef.current.startX = e.clientX;
+            dragRef.current.startY = e.clientY;
+            setPositions((prev) => ({
+              ...prev,
+              [nid]: { x: (prev[nid]?.x || 420) + dx, y: (prev[nid]?.y || 260) + dy },
+            }));
+          }
+        }}
+        onMouseUp={() => {
+          dragRef.current = null;
+        }}
+      >
+        <svg width="100%" height="100%" viewBox="0 0 840 520">
+          <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+            {edges.map((e: any, idx: number) => {
+              const p1 = positions[e.source];
+              const p2 = positions[e.target];
+              if (!p1 || !p2) return null;
+              const isPath = highlightIds.has(e.source) && highlightIds.has(e.target);
+              const isHoverEdge = hoverNodeId && (e.source === hoverNodeId || e.target === hoverNodeId);
+              const dimmed = hoverNodeId && !isHoverEdge;
+              return (
+                <line
+                  key={idx}
+                  x1={p1.x}
+                  y1={p1.y}
+                  x2={p2.x}
+                  y2={p2.y}
+                  stroke={isPath || isHoverEdge ? "var(--accent)" : "var(--border-strong)"}
+                  strokeWidth={isPath || isHoverEdge ? 2.2 : 1.1}
+                  opacity={dimmed ? 0.14 : 0.75}
+                />
+              );
+            })}
+            {nodes.map((n: any) => {
+              const pt = positions[n.id];
+              if (!pt) return null;
+              const fill = palette[(n.community_id || 0) % palette.length];
+              const isDim = hoverNodeId && !neighborSet.has(n.id);
+              const r = Math.min(16, 7 + Math.sqrt(n.degree || 1) * 2.5);
+              return (
+                <g
+                  key={n.id}
+                  transform={`translate(${pt.x}, ${pt.y})`}
+                  opacity={isDim ? 0.18 : 1}
+                  style={{ cursor: "pointer" }}
+                  onMouseEnter={() => setHoverNodeId(n.id)}
+                  onMouseLeave={() => setHoverNodeId(null)}
+                  onMouseDown={(ev) => {
+                    ev.stopPropagation();
+                    dragRef.current = { kind: "node", nodeId: n.id, startX: ev.clientX, startY: ev.clientY };
+                  }}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    setSelectedNode(n);
+                  }}
+                >
+                  <circle
+                    r={r}
+                    fill={fill}
+                    stroke={highlightIds.has(n.id) || hoverNodeId === n.id ? "#ffffff" : "var(--code-bg)"}
+                    strokeWidth={highlightIds.has(n.id) || hoverNodeId === n.id ? 2.4 : 1.5}
+                  />
+                  <text
+                    y={r + 14}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fill="var(--ink-secondary)"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {String(n.label || n.id).slice(0, 20)}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
         </svg>
       </div>
 
@@ -391,22 +558,17 @@ export function GraphExplorerScreen({ onNavigate }: { onNavigate: (route: string
         <aside className="ln-drawer" aria-label="Node Detail Sidebar">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <strong>{selectedNode.label}</strong>
-            <button type="button" className="ln-btn ln-btn-sm" onClick={() => setSelectedNode(null)}>Close</button>
+            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setSelectedNode(null)}>Close</button>
           </div>
-          <div className="ln-meta" style={{ marginTop: "8px" }}>
-            <div>ID: {selectedNode.id}</div>
+          <div className="ln-meta" style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "4px" }}>
             <div>Type: {selectedNode.entity_type}</div>
-            <div>Community: #{selectedNode.community_id} · Degree: {selectedNode.degree}</div>
-            <div>Source: {selectedNode.source_path}</div>
+            <div>Connections: {selectedNode.degree}</div>
+            <div>Community: #{selectedNode.community_id}</div>
+            <div>Path: {selectedNode.source_path}</div>
           </div>
           {selectedNode.entity_type === "page" && (
-            <button
-              type="button"
-              className="ln-btn ln-btn-primary"
-              style={{ marginTop: "12px" }}
-              onClick={() => onNavigate(`/page/${selectedNode.id}`)}
-            >
-              Open Source Page →
+            <button type="button" className="ln-btn ln-btn-primary" style={{ marginTop: "14px" }} onClick={() => onNavigate(`/page/${selectedNode.id}`)}>
+              Open Note
             </button>
           )}
         </aside>
@@ -436,96 +598,98 @@ export function TrashAndHistoryScreen({ onRefreshWorkspace }: { onRefreshWorkspa
     reload();
   }, []);
 
-  const restoreTrash = async (trashId: string) => {
-    await apiJson(`/api/trash/${trashId}/restore`, { method: "POST" });
-    await reload();
-    onRefreshWorkspace();
-  };
-
-  const purgeTrash = async (trashId: string) => {
-    await apiJson(`/api/trash/${trashId}?confirm=true`, { method: "DELETE" });
-    await reload();
-    onRefreshWorkspace();
-  };
-
-  const viewDiff = async (snapId: string) => {
-    const d = await apiJson(`/api/snapshots/${snapId}/diff`);
-    setActiveDiff(d);
-  };
-
-  const restoreSnapshot = async (snapId: string) => {
-    await apiJson(`/api/snapshots/${snapId}/restore`, { method: "POST" });
-    setActiveDiff(null);
-    await reload();
-    onRefreshWorkspace();
-  };
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      <h1 style={{ margin: 0, fontSize: "24px" }}>🗑️ Trash &amp; Snapshot History</h1>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <Trash2 size={20} color="var(--accent)" />
+        <h1 style={{ margin: 0, fontSize: "22px" }}>Trash &amp; Version History</h1>
+      </div>
 
-      <div className="ln-card">
-        <h3 style={{ marginTop: 0 }}>Soft-Deleted Items (.trash/)</h3>
+      <section className="ln-surface">
+        <h3 style={{ marginTop: 0, fontSize: "15px" }}>Soft-Deleted Items (.trash/)</h3>
         {trash.length === 0 ? (
           <p className="ln-meta">Trash is empty.</p>
         ) : (
           trash.map((item) => (
-            <div key={item.trash_id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-hairline)" }}>
+            <div key={item.trash_id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-subtle)" }}>
               <div>
                 <strong>{item.title || item.entity_id}</strong>{" "}
                 <span className="ln-badge ln-badge-info">{item.item_type}</span>
-                <div className="ln-meta">{item.relative_path} · {item.deleted_at}</div>
+                <div className="ln-meta">{item.relative_path}</div>
               </div>
               <div style={{ display: "flex", gap: "6px" }}>
-                <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" onClick={() => restoreTrash(item.trash_id)}>
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-primary ln-btn-sm"
+                  onClick={async () => {
+                    await apiJson(`/api/trash/${item.trash_id}/restore`, { method: "POST" });
+                    await reload();
+                    onRefreshWorkspace();
+                  }}
+                >
                   Restore
                 </button>
-                <button type="button" className="ln-btn ln-btn-sm ln-btn-danger" onClick={() => purgeTrash(item.trash_id)}>
-                  Purge Permanently
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-danger ln-btn-sm"
+                  onClick={async () => {
+                    await apiJson(`/api/trash/${item.trash_id}?confirm=true`, { method: "DELETE" });
+                    await reload();
+                    onRefreshWorkspace();
+                  }}
+                >
+                  Purge
                 </button>
               </div>
             </div>
           ))
         )}
-      </div>
+      </section>
 
-      <div className="ln-card">
-        <h3 style={{ marginTop: 0 }}>Pre-Write Version Snapshots</h3>
+      <section className="ln-surface">
+        <h3 style={{ marginTop: 0, fontSize: "15px" }}>Pre-Write Snapshots</h3>
         {snapshots.length === 0 ? (
-          <p className="ln-meta">No snapshots recorded yet.</p>
+          <p className="ln-meta">No snapshots yet.</p>
         ) : (
           snapshots.map((sn) => (
-            <div key={sn.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-hairline)" }}>
+            <div key={sn.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-subtle)" }}>
               <div>
-                <strong>{sn.target_id}</strong> <span className="ln-meta">({sn.actor} · {sn.reason})</span>
+                <strong>{sn.target_id}</strong> <span className="ln-meta">({sn.actor})</span>
                 <div className="ln-meta">{sn.created_at}</div>
               </div>
               <div style={{ display: "flex", gap: "6px" }}>
-                <button type="button" className="ln-btn ln-btn-sm" onClick={() => viewDiff(sn.id)}>View Diff</button>
-                <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" onClick={() => restoreSnapshot(sn.id)}>
-                  Restore Version
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-sm"
+                  onClick={async () => setActiveDiff(await apiJson(`/api/snapshots/${sn.id}/diff`))}
+                >
+                  Diff
+                </button>
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-primary ln-btn-sm"
+                  onClick={async () => {
+                    await apiJson(`/api/snapshots/${sn.id}/restore`, { method: "POST" });
+                    setActiveDiff(null);
+                    await reload();
+                    onRefreshWorkspace();
+                  }}
+                >
+                  Restore
                 </button>
               </div>
             </div>
           ))
         )}
-      </div>
+      </section>
 
       {activeDiff && (
         <aside className="ln-drawer" aria-label="Snapshot Diff Viewer">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-            <strong>Snapshot Diff ({activeDiff.snapshot_id})</strong>
-            <button type="button" className="ln-btn ln-btn-sm" onClick={() => setActiveDiff(null)}>Close</button>
+            <strong>Unified Diff</strong>
+            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setActiveDiff(null)}>Close</button>
           </div>
-          <button
-            type="button"
-            className="ln-btn ln-btn-primary ln-btn-sm"
-            style={{ marginBottom: "10px" }}
-            onClick={() => restoreSnapshot(activeDiff.snapshot_id)}
-          >
-            Restore This Version
-          </button>
-          <pre className="ln-code-block" style={{ whiteSpace: "pre-wrap", fontSize: "12px" }}>
+          <pre className="ob-code-wrap" style={{ whiteSpace: "pre-wrap", fontSize: "12px" }}>
             {activeDiff.unified_diff || "(Identical to current file)"}
           </pre>
         </aside>
@@ -535,7 +699,7 @@ export function TrashAndHistoryScreen({ onRefreshWorkspace }: { onRefreshWorkspa
 }
 
 /* ============================================================================
-   S09 — Settings, Mounted Folders, Encrypted BYOK Keys & Glossaries
+   S09 — Settings (Vault & Mounts, Encrypted BYOK Keys, Audio & Glossaries)
    ============================================================================ */
 export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () => void }) {
   const [tab, setTab] = useState<"mounts" | "ai" | "audio">("mounts");
@@ -565,95 +729,75 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
     reload();
   }, []);
 
-  const attachMount = async () => {
-    if (!mountLabel.trim() || !mountPath.trim()) return;
-    await apiJson("/api/mounts", {
-      method: "POST",
-      body: JSON.stringify({
-        label: mountLabel.trim(),
-        absolute_path: mountPath.trim(),
-        access_mode: mountMode,
-      }),
-    });
-    setMountLabel("");
-    setMountPath("");
-    setNotice("Mounted local folder successfully.");
-    await reload();
-    onRefreshWorkspace();
-  };
-
-  const saveByokKey = async () => {
-    if (!apiKeyInput.trim()) return;
-    await apiJson("/api/settings/keys", {
-      method: "PUT",
-      body: JSON.stringify({ provider: keyProvider, api_key: apiKeyInput.trim() }),
-    });
-    setApiKeyInput("");
-    setNotice(`Saved encrypted ${keyProvider.toUpperCase()} key to secrets.enc.`);
-    await reload();
-  };
-
-  const updateAutonomy = async (level: string) => {
-    await apiJson("/api/settings", {
-      method: "PUT",
-      body: JSON.stringify({ autonomy_level: level }),
-    });
-    setNotice(`Updated global autonomy policy to ${level}.`);
-    await reload();
-    onRefreshWorkspace();
-  };
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <h1 style={{ margin: 0, fontSize: "24px" }}>⚙️ Workspace Settings</h1>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <Sliders size={20} color="var(--accent)" />
+        <h1 style={{ margin: 0, fontSize: "22px" }}>Settings</h1>
+      </div>
 
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button type="button" className={`ln-btn ${tab === "mounts" ? "ln-btn-primary" : ""}`} onClick={() => setTab("mounts")}>
-          Vault &amp; Mounted Folders
+      <div style={{ display: "flex", gap: "6px" }}>
+        <button type="button" className={`ln-btn ${tab === "mounts" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("mounts")}>
+          <FolderOpen size={14} /> Vault &amp; Mounts
         </button>
-        <button type="button" className={`ln-btn ${tab === "ai" ? "ln-btn-primary" : ""}`} onClick={() => setTab("ai")}>
-          AI &amp; Encrypted BYOK Keys
+        <button type="button" className={`ln-btn ${tab === "ai" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("ai")}>
+          <KeyRound size={14} /> AI &amp; BYOK Keys
         </button>
-        <button type="button" className={`ln-btn ${tab === "audio" ? "ln-btn-primary" : ""}`} onClick={() => setTab("audio")}>
-          Audio &amp; Team Glossaries
+        <button type="button" className={`ln-btn ${tab === "audio" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("audio")}>
+          <Mic size={14} /> Audio &amp; Glossaries
         </button>
       </div>
 
       {notice && <div className="ln-badge ln-badge-ok">{notice}</div>}
 
       {tab === "mounts" && (
-        <div className="ln-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div>
-            <strong>Primary Vault Path:</strong>{" "}
-            <span className="ln-meta">{settings?.config?.vault_path}</span>
+        <div className="ln-surface" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+            <div>
+              <strong>Vault folder:</strong> <span className="ln-meta">{settings?.config?.vault_path}</span>
+            </div>
             <button
               type="button"
               className="ln-btn ln-btn-sm"
-              style={{ marginLeft: "10px" }}
               onClick={async () => {
                 const r = await apiJson("/api/workspace/reindex", { method: "POST" });
-                setNotice(`Rebuilt SQLite FTS5 index (${r.duration_ms}ms).`);
+                setNotice(`Reindexed FTS5 in ${r.duration_ms}ms.`);
                 onRefreshWorkspace();
               }}
             >
-              Rebuild FTS5 Index
+              <RefreshCw size={13} /> Rebuild Index
             </button>
           </div>
 
-          <hr style={{ border: 0, borderTop: "1px solid var(--border-hairline)", width: "100%" }} />
-          <h3 style={{ margin: 0 }}>Zero-Copy Mounted Local Folders</h3>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <input className="ln-input" placeholder="Label (e.g. FY115 Projects)" value={mountLabel} onChange={(e) => setMountLabel(e.target.value)} />
-            <input className="ln-input" style={{ flex: 1, minWidth: "220px" }} placeholder="Absolute Windows folder path (e.g. D:\Projects)" value={mountPath} onChange={(e) => setMountPath(e.target.value)} />
+            <input className="ln-input" placeholder="Folder label" value={mountLabel} onChange={(e) => setMountLabel(e.target.value)} />
+            <input className="ln-input" style={{ flex: 1, minWidth: "220px" }} placeholder="Absolute Windows path (e.g. D:\Work)" value={mountPath} onChange={(e) => setMountPath(e.target.value)} />
             <select className="ln-select" value={mountMode} onChange={(e) => setMountMode(e.target.value as any)}>
-              <option value="read_only">Read-Only (R/O)</option>
-              <option value="read_write">Read/Write (R/W)</option>
+              <option value="read_only">Read-Only</option>
+              <option value="read_write">Read/Write</option>
             </select>
-            <button type="button" className="ln-btn ln-btn-primary" onClick={attachMount}>Attach Folder</button>
+            <button
+              type="button"
+              className="ln-btn ln-btn-primary"
+              onClick={async () => {
+                if (!mountLabel.trim() || !mountPath.trim()) return;
+                await apiJson("/api/mounts", {
+                  method: "POST",
+                  body: JSON.stringify({ label: mountLabel.trim(), absolute_path: mountPath.trim(), access_mode: mountMode }),
+                });
+                setMountLabel("");
+                setMountPath("");
+                setNotice("Attached local folder.");
+                await reload();
+                onRefreshWorkspace();
+              }}
+            >
+              Attach Folder
+            </button>
           </div>
 
           {mounts.map((m) => (
-            <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-hairline)" }}>
+            <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border-subtle)" }}>
               <div>
                 <strong>{m.label}</strong>{" "}
                 <span className={`ln-badge ${m.access_mode === "read_write" ? "ln-badge-ok" : "ln-badge-info"}`}>
@@ -670,7 +814,7 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
                   onRefreshWorkspace();
                 }}
               >
-                Detach (Keep Files)
+                Detach
               </button>
             </div>
           ))}
@@ -678,25 +822,30 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
       )}
 
       {tab === "ai" && (
-        <div className="ln-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <div>
-            <strong>Global OpenJarvis Autonomy Policy: </strong>
+        <div className="ln-surface" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Shield size={16} color="var(--accent)" />
+            <strong>Autonomy level:</strong>
             <select
               className="ln-select"
               value={settings?.config?.autonomy_level || "L3"}
-              onChange={(e) => updateAutonomy(e.target.value)}
+              onChange={async (e) => {
+                await apiJson("/api/settings", { method: "PUT", body: JSON.stringify({ autonomy_level: e.target.value }) });
+                setNotice(`Autonomy policy saved: ${e.target.value}`);
+                await reload();
+                onRefreshWorkspace();
+              }}
             >
-              <option value="L1">L1 — Read-Only Advisor</option>
-              <option value="L2">L2 — Approve Before Write</option>
-              <option value="L3">L3 — Full Auto Chief of Staff (+ 1-Click Undo)</option>
+              <option value="L1">L1 Read-Only</option>
+              <option value="L2">L2 Approve Before Write</option>
+              <option value="L3">L3 Full Auto (1-Click Undo)</option>
             </select>
           </div>
 
-          <h3 style={{ margin: 0 }}>Per-Vault Fernet Encrypted BYOK Keys (secrets.enc)</h3>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {(["gemini", "openai", "anthropic"] as const).map((prov) => (
               <span key={prov} className={`ln-badge ${settings?.keys_status?.[prov] ? "ln-badge-ok" : "ln-badge-warn"}`}>
-                {prov.toUpperCase()}: {settings?.keys_status?.[prov] ? "Configured" : "Not set"}
+                {prov.toUpperCase()}: {settings?.keys_status?.[prov] ? "Encrypted" : "Not set"}
               </span>
             ))}
           </div>
@@ -711,33 +860,37 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
               type="password"
               className="ln-input"
               style={{ flex: 1 }}
-              placeholder="Paste API Key (never stored in plaintext)..."
+              placeholder="Paste BYOK API key (stored in secrets.enc)..."
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
             />
-            <button type="button" className="ln-btn ln-btn-primary" onClick={saveByokKey}>Save Encrypted Key</button>
             <button
               type="button"
-              className="ln-btn"
+              className="ln-btn ln-btn-primary"
               onClick={async () => {
-                const res = await apiJson(`/api/settings/keys/${keyProvider}/test`, { method: "POST" });
-                setNotice(`${keyProvider.toUpperCase()}: ${res.detail}`);
+                if (!apiKeyInput.trim()) return;
+                await apiJson("/api/settings/keys", {
+                  method: "PUT",
+                  body: JSON.stringify({ provider: keyProvider, api_key: apiKeyInput.trim() }),
+                });
+                setApiKeyInput("");
+                setNotice(`Encrypted ${keyProvider.toUpperCase()} key saved.`);
+                await reload();
               }}
             >
-              Test Key
+              Save Key
             </button>
           </div>
         </div>
       )}
 
       {tab === "audio" && (
-        <div className="ln-card" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          <h3 style={{ margin: 0 }}>Switchable Team &amp; Company Glossaries</h3>
+        <div className="ln-surface" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ display: "flex", gap: "8px" }}>
             <input
               className="ln-input"
               style={{ flex: 1 }}
-              placeholder="New glossary name (e.g. New Company Team)"
+              placeholder="New team glossary name..."
               value={newGlossaryName}
               onChange={(e) => setNewGlossaryName(e.target.value)}
             />
@@ -754,15 +907,17 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
                 await reload();
               }}
             >
-              + Create Glossary
+              Create Glossary
             </button>
           </div>
 
           {glossaries.map((g) => (
-            <div key={g.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid var(--border-hairline)" }}>
+            <div key={g.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--border-subtle)" }}>
               <div>
-                <strong>{g.name}</strong>{" "}
-                <span className="ln-meta">({(g.members || []).length} members, {(g.terms || []).length} terms)</span>
+                <strong>{g.name}</strong>
+                <span className="ln-meta" style={{ marginLeft: "8px" }}>
+                  {(g.members || []).length} members · {(g.terms || []).length} terms
+                </span>
               </div>
               <button
                 type="button"
@@ -784,7 +939,7 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
 }
 
 /* ============================================================================
-   S06 & S08 — Roadmap Stubs (/ai/agents & /templates)
+   S06 & S08 — Roadmap Stubs
    ============================================================================ */
 export function RoadmapStubScreen({
   kind,
@@ -795,26 +950,19 @@ export function RoadmapStubScreen({
 }) {
   const isAgents = kind === "agents";
   return (
-    <div className="ln-card" style={{ maxWidth: "640px", margin: "24px auto" }}>
-      <span className="ln-badge ln-badge-warn">{isAgents ? "Coming in Phase 4" : "Coming in Phase 2"}</span>
-      <h1 style={{ fontSize: "24px", marginTop: "12px" }}>
-        {isAgents ? "Custom Agent & Cron Builder" : "Templates & Import/Export Hub"}
+    <div className="ln-surface" style={{ maxWidth: "560px", margin: "32px auto" }}>
+      <span className="ln-badge ln-badge-warn">{isAgents ? "Phase 4 Roadmap" : "Phase 2 Roadmap"}</span>
+      <h1 style={{ fontSize: "22px", marginTop: "12px" }}>
+        {isAgents ? "Custom Agents & Background Automations" : "Templates & Import/Export Hub"}
       </h1>
-      <p style={{ color: "var(--ink-secondary)" }}>
+      <p style={{ color: "var(--ink-secondary)", fontSize: "14px" }}>
         {isAgents
-          ? "Phase 1 MVP already includes the full-permission OpenJarvis Chief of Staff (7 tool groups + L1/L2/L3 autonomy + 1-click Undo). Dedicated multi-agent builders and background cron/folder-watch daemons arrive in Phase 4."
-          : "Phase 1 MVP stores every note as open Markdown (.md) and every table as RFC-4180 CSV (.csv) directly in your local vault. One-click Notion ZIP/XLSX/DOCX/PPTX wizards arrive in Phase 2."}
+          ? "OpenJarvis Chief of Staff is already active in the right panel and AI tab with L1/L2/L3 policies and 1-click Undo. Multi-agent cron builders arrive in Phase 4."
+          : "Every note and table is already stored as plain Markdown and CSV in your local vault. One-click Notion/Office migration wizards arrive in Phase 2."}
       </p>
-      <div style={{ display: "flex", gap: "8px", marginTop: "16px", flexWrap: "wrap" }}>
-        <button type="button" className="ln-btn ln-btn-primary" onClick={() => onNavigate("/ai")}>
-          Open AI Assistant
-        </button>
-        <button type="button" className="ln-btn" onClick={() => onNavigate("/settings")}>
-          Manage Vault &amp; Mounts
-        </button>
-        <button type="button" className="ln-btn" onClick={() => onNavigate("/")}>
-          Back to Home
-        </button>
+      <div style={{ display: "flex", gap: "8px", marginTop: "14px" }}>
+        <button type="button" className="ln-btn ln-btn-primary" onClick={() => onNavigate("/ai")}>Open AI Assistant</button>
+        <button type="button" className="ln-btn" onClick={() => onNavigate("/")}>Back to Home</button>
       </div>
     </div>
   );

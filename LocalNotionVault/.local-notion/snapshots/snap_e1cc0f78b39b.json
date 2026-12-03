@@ -1,0 +1,11 @@
+{
+  "id": "snap_e1cc0f78b39b",
+  "target_type": "page",
+  "target_id": "page_overview",
+  "file_path": "C:\\Users\\User\\.gemini\\antigravity\\playground\\local-notion\\LocalNotionVault\\pages\\project-overview.md",
+  "content_hash": "b9a854623505bdbab6ae1d8903142ea42fafe6c8f26f01dab2db7b68ee3f1b5a",
+  "actor": "user",
+  "reason": "pre_write",
+  "created_at": "2026-12-03T05:56:55Z",
+  "content": "---\nid: page_overview\ntitle: \"Project Overview\"\nicon: \"📘\"\ncover: \"gradient:warm-1\"\ntags: [\"roadmap\", \"m1\"]\nfont: sans\nsmall_text: false\nfull_width: false\nlocked: false\nis_favorite: true\nparent_id: null\norder: 0\ncreated_at: \"2026-12-01T05:00:00Z\"\nupdated_at: \"2026-12-01T05:00:00Z\"\n---\n\n# Project Overview\n\nWelcome to **Local Notion+**, a 100% local folder-first workspace.\n\n<!-- ln:block {\"id\":\"blk_callout_1\",\"type\":\"callout\",\"icon\":\"💡\",\"bg_color\":\"amber\"} -->\n> [!NOTE] 💡\n> All pages, databases, and meeting transcripts live directly on disk in open formats.\n\n## Sprint Checklist\n\n- [x] Reconcile PdM Phase 1 vertical slice\n- [ ] Verify bidirectional Markdown & FTS5 sync\n- Summarize notes from [[weekly-sync]]\n\n```python\ndef vault_health() -> dict[str, str]:\n    return {\"status\": \"ok\", \"storage\": \"local-folder-first\"}\n```\n\n```mermaid\nflowchart LR\n    Vault[\"LocalNotionVault (.md/.csv)\"] --> Watcher[\"Bidirectional Watcher\"]\n    Watcher --> FTS[\"SQLite FTS5 Index\"]\n    FTS --> UI[\"Local Notion+ Web App\"]\n```\n"
+}

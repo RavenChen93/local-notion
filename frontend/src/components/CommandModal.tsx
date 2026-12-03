@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Bot, FilePlus, FileText, Mic, Search, Table2 } from "lucide-react";
 import { apiJson } from "../api";
 
 interface SearchHit {
@@ -22,10 +23,10 @@ interface Props {
 
 const DOC_TYPES = [
   { id: "all", label: "All" },
-  { id: "page", label: "Pages" },
+  { id: "page", label: "Notes" },
   { id: "db_row", label: "Tables" },
   { id: "meeting", label: "Meetings" },
-  { id: "mounted_file", label: "Mounted Docs" },
+  { id: "mounted_file", label: "Mounted" },
 ];
 
 export default function CommandModal({
@@ -81,106 +82,106 @@ export default function CommandModal({
 
   const openHit = (hit: SearchHit) => {
     onClose();
-    if (hit.doc_type === "page") {
-      onNavigate(`/page/${hit.doc_id}`);
-    } else if (hit.doc_type === "meeting") {
-      onNavigate(`/meetings/${hit.doc_id}`);
-    } else if (hit.doc_type === "db_row") {
+    if (hit.doc_type === "page") onNavigate(`/page/${hit.doc_id}`);
+    else if (hit.doc_type === "meeting") onNavigate(`/meetings/${hit.doc_id}`);
+    else if (hit.doc_type === "db_row") {
       const m = hit.source_path.match(/^databases\/([^/]+)\//);
       onNavigate(m ? `/db/${m[1]}` : "/");
-    } else {
-      onNavigate("/settings");
-    }
+    } else onNavigate("/settings");
   };
 
   return (
     <div className="ln-modal-backdrop" onClick={onClose} role="dialog" aria-label="Quick Switcher">
       <div className="ln-modal" onClick={(e) => e.stopPropagation()}>
-        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border-hairline)" }}>
-          <input
-            autoFocus
-            className="ln-input"
-            style={{ width: "100%", fontSize: "15px" }}
-            placeholder="Search pages, tables, meeting transcripts, mounted files..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                onClose();
-              } else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setSelectedIdx((i) => Math.min(i + 1, Math.max(0, results.length - 1)));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setSelectedIdx((i) => Math.max(0, i - 1));
-              } else if (e.key === "Enter" && results[selectedIdx]) {
-                e.preventDefault();
-                openHit(results[selectedIdx]);
-              }
-            }}
-          />
-          <div style={{ display: "flex", gap: "6px", marginTop: "10px", flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border-subtle)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Search size={16} color="var(--ink-muted)" />
+            <input
+              autoFocus
+              className="ob-block-input"
+              style={{ fontSize: "15px" }}
+              placeholder="Find a note, table, transcript, or run a command..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") onClose();
+                else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setSelectedIdx((i) => Math.min(i + 1, Math.max(0, results.length - 1)));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setSelectedIdx((i) => Math.max(0, i - 1));
+                } else if (e.key === "Enter" && results[selectedIdx]) {
+                  e.preventDefault();
+                  openHit(results[selectedIdx]);
+                }
+              }}
+            />
+          </div>
+          <div style={{ display: "flex", gap: "5px", marginTop: "10px", alignItems: "center", flexWrap: "wrap" }}>
             {DOC_TYPES.map((dt) => (
               <button
                 key={dt.id}
                 type="button"
-                className={`ln-btn ln-btn-sm ${docType === dt.id ? "ln-btn-primary" : ""}`}
+                className={`ln-btn ln-btn-sm ${docType === dt.id ? "ln-btn-primary" : "ln-btn-ghost"}`}
                 onClick={() => setDocType(dt.id)}
               >
                 {dt.label}
               </button>
             ))}
-            <label style={{ marginLeft: "auto", fontSize: "12px", display: "flex", alignItems: "center", gap: "4px" }}>
+            <label style={{ marginLeft: "auto", fontSize: "12px", color: "var(--ink-muted)", display: "flex", alignItems: "center", gap: "5px" }}>
               <input
                 type="checkbox"
                 checked={useGraph}
+                style={{ accentColor: "var(--accent)" }}
                 onChange={(e) => setUseGraph(e.target.checked)}
               />
-              GraphRAG Neighbors
+              GraphRAG
             </label>
           </div>
         </div>
 
-        <div style={{ maxHeight: "320px", overflowY: "auto", padding: "8px" }}>
-          {loading && <div style={{ padding: "12px", fontSize: "13px", color: "var(--ink-muted)" }}>Searching FTS5 index...</div>}
+        <div style={{ maxHeight: "340px", overflowY: "auto", padding: "6px" }}>
+          {loading && <div className="ln-meta" style={{ padding: "12px" }}>Searching vault...</div>}
           {!loading && query.trim() && results.length === 0 && (
-            <div style={{ padding: "16px", fontSize: "13px", color: "var(--ink-muted)" }}>
-              No matching documents found for "{query}".
-            </div>
+            <div className="ln-meta" style={{ padding: "14px" }}>No matches for "{query}".</div>
           )}
           {!query.trim() && (
-            <div style={{ padding: "6px 8px", display: "flex", flexDirection: "column", gap: "6px" }}>
-              <div className="ln-section-label">Quick Actions</div>
-              <button type="button" className="ln-nav-item" onClick={() => { onClose(); onQuickCreatePage(); }}>
-                <span>+ New Markdown Page</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+              <button type="button" className="ob-tree-item" onClick={() => { onClose(); onQuickCreatePage(); }}>
+                <span className="ob-tree-item-label"><FilePlus size={14} /> Create new note</span>
               </button>
-              <button type="button" className="ln-nav-item" onClick={() => { onClose(); onQuickCreateDb(); }}>
-                <span>+ New Smart Spreadsheet Table</span>
+              <button type="button" className="ob-tree-item" onClick={() => { onClose(); onQuickCreateDb(); }}>
+                <span className="ob-tree-item-label"><Table2 size={14} /> Create smart table</span>
               </button>
-              <button type="button" className="ln-nav-item" onClick={() => { onClose(); onQuickCreateMeeting(); }}>
-                <span>+ New Meeting Recording / Upload</span>
+              <button type="button" className="ob-tree-item" onClick={() => { onClose(); onQuickCreateMeeting(); }}>
+                <span className="ob-tree-item-label"><Mic size={14} /> Start meeting studio</span>
               </button>
-              <button type="button" className="ln-nav-item" onClick={() => { onClose(); onNavigate("/ai"); }}>
-                <span>Ask OpenJarvis Assistant...</span>
+              <button type="button" className="ob-tree-item" onClick={() => { onClose(); onNavigate("/ai"); }}>
+                <span className="ob-tree-item-label"><Bot size={14} /> Ask OpenJarvis</span>
               </button>
             </div>
           )}
           {results.map((hit, idx) => (
-            <div
+            <button
               key={`${hit.doc_type}:${hit.doc_id}`}
-              className={`ln-nav-item ${idx === selectedIdx ? "active" : ""}`}
-              style={{ flexDirection: "column", alignItems: "flex-start", gap: "2px" }}
+              type="button"
+              className={`ob-tree-item ${idx === selectedIdx ? "active" : ""}`}
+              style={{ flexDirection: "column", alignItems: "flex-start", padding: "8px 10px" }}
               onClick={() => openHit(hit)}
             >
               <div style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center" }}>
-                <strong>{hit.title}</strong>
+                <span className="ob-tree-item-label">
+                  <FileText size={14} />
+                  <strong>{hit.title}</strong>
+                </span>
                 <span className="ln-badge ln-badge-info">
                   {hit.doc_type}
-                  {hit.graph_hops ? ` · ${hit.graph_hops}-hop` : ""}
+                  {hit.graph_hops ? ` · +${hit.graph_hops}` : ""}
                 </span>
               </div>
-              <div style={{ fontSize: "12px", color: "var(--ink-muted)" }}>{hit.source_path}</div>
-            </div>
+              <span className="ln-meta" style={{ paddingLeft: "21px" }}>{hit.source_path}</span>
+            </button>
           ))}
         </div>
       </div>

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "workspace_id": "ws_default",
+  "workspace_name": "Local Notion+",
+  "vault_path": "C:\\Users\\User\\.gemini\\antigravity\\playground\\local-notion\\LocalNotionVault",
+  "autonomy_level": "L3",
+  "active_glossary_id": "gls_default",
+  "glossaries": [
+    {
+      "id": "gls_default",
+      "name": "Core Engineering Team",
+      "members": [
+        {
+          "name": "Alex Chen",
+          "role": "Tech Lead",
+          "aliases": [
+            "亞歷克斯",
+            "Alex"
+          ]
+        },
+        {
+          "name": "Mei Lin",
+          "role": "Product Manager",
+          "aliases": [
+            "美玲",
+            "Mei"
+          ]
+        }
+      ],
+      "terms": [
+        {
+          "term": "OpenJarvis",
+          "aliases": [
+            "Open Jarvis",
+            "賈維斯"
+          ]
+        },
+        {
+          "term": "Graphify",
+          "aliases": [
+            "Graph-ify",
+            "圖譜引擎"
+          ]
+        },
+        {
+          "term": "WASAPI",
+          "aliases": [
+            "Wa-sa-pi",
+            "系統音訊回錄"
+          ]
+        },
+        {
+          "term": "FTS5",
+          "aliases": [
+            "FTS 5",
+            "全文檢索"
+          ]
+        }
+      ],
+      "created_at": "2026-12-01T05:00:00Z"
+    }
+  ],
+  "mounts": [],
+  "ai_routing": {
+    "primary": "ollama",
+    "ollama_base_url": "http://127.0.0.1:11434",
+    "ollama_model": "llama3.2",
+    "byok_provider": "gemini",
+    "byok_model": "gemini-2.5-flash",
+    "fallback_order": [
+      "ollama",
+      "gemini",
+      "openai",
+      "anthropic"
+    ],
+    "mock_mode": false
+  },
+  "audio": {
+    "input_device": "default",
+    "loopback_device": "default",
+    "chunk_seconds": 600
+  },
+  "ui": {
+    "theme": "light",
+    "sidebar_collapsed": false
+  }
+}

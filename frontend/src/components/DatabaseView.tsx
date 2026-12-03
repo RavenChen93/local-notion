@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Columns3, Download, Filter, List, Plus, Table2, X } from "lucide-react";
 import { apiJson, BlockItem, DatabaseRow, DatabaseSchema } from "../api";
 import BlockEditor from "./BlockEditor";
 
@@ -10,20 +11,17 @@ export default function DatabaseView({ dbId }: Props) {
   const [schema, setSchema] = useState<DatabaseSchema | null>(null);
   const [rows, setRows] = useState<DatabaseRow[]>([]);
   const [totalRows, setTotalRows] = useState(0);
-  const [activeViewId, setActiveViewId] = useState<string>("");
+  const [activeViewId, setActiveViewId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Sheets selection & editing state
   const [activeCell, setActiveCell] = useState<{ r: number; c: number }>({ r: 0, c: 0 });
   const [rangeEnd, setRangeEnd] = useState<{ r: number; c: number }>({ r: 0, c: 0 });
   const [editingCell, setEditingCell] = useState<{ r: number; c: number; val: string } | null>(null);
 
-  // Filter quick bar
   const [filterColId, setFilterColId] = useState("");
   const [filterVal, setFilterVal] = useState("");
 
-  // Row detail drawer
   const [openRowId, setOpenRowId] = useState<string | null>(null);
   const [rowPageTitle, setRowPageTitle] = useState("");
   const [rowPageBlocks, setRowPageBlocks] = useState<BlockItem[]>([]);
@@ -114,9 +112,8 @@ export default function DatabaseView({ dbId }: Props) {
     const move = (nr: number, nc: number, extendRange: boolean) => {
       const clampedR = Math.max(0, Math.min(nr, maxR));
       const clampedC = Math.max(0, Math.min(nc, maxC));
-      if (extendRange) {
-        setRangeEnd({ r: clampedR, c: clampedC });
-      } else {
+      if (extendRange) setRangeEnd({ r: clampedR, c: clampedC });
+      else {
         setActiveCell({ r: clampedR, c: clampedC });
         setRangeEnd({ r: clampedR, c: clampedC });
       }
@@ -152,9 +149,7 @@ export default function DatabaseView({ dbId }: Props) {
       const cMax = Math.max(activeCell.c, rangeEnd.c);
       for (let r = rMin; r <= rMax; r++) {
         const patch: Record<string, string> = {};
-        for (let c = cMin; c <= cMax; c++) {
-          patch[columns[c].name] = "";
-        }
+        for (let c = cMin; c <= cMax; c++) patch[columns[c].name] = "";
         await apiJson(`/api/databases/${dbId}/rows/${rows[r].id}`, {
           method: "PATCH",
           body: JSON.stringify({ cells: patch }),
@@ -169,9 +164,7 @@ export default function DatabaseView({ dbId }: Props) {
       const lines: string[] = [];
       for (let r = rMin; r <= rMax; r++) {
         const vals: string[] = [];
-        for (let c = cMin; c <= cMax; c++) {
-          vals.push(rows[r]?.cells[columns[c].name] || "");
-        }
+        for (let c = cMin; c <= cMax; c++) vals.push(rows[r]?.cells[columns[c].name] || "");
         lines.push(vals.join("\t"));
       }
       navigator.clipboard?.writeText(lines.join("\n"));
@@ -188,11 +181,7 @@ export default function DatabaseView({ dbId }: Props) {
     e.preventDefault();
     await apiJson(`/api/databases/${dbId}/paste`, {
       method: "POST",
-      body: JSON.stringify({
-        start_row_index: activeCell.r,
-        start_col_index: activeCell.c,
-        tsv,
-      }),
+      body: JSON.stringify({ start_row_index: activeCell.r, start_col_index: activeCell.c, tsv }),
     });
     await loadDb(activeViewId);
   };
@@ -215,19 +204,14 @@ export default function DatabaseView({ dbId }: Props) {
     await loadDb(activeViewId);
   };
 
-  if (loading && !schema) {
-    return <div className="ln-badge ln-badge-loading">Loading Smart Table...</div>;
-  }
-  if (error || !schema) {
-    return <div className="ln-badge ln-badge-error" role="alert">{error || "Database not found"}</div>;
-  }
+  if (loading && !schema) return <div className="ln-meta">Loading table...</div>;
+  if (error || !schema) return <div className="ln-badge ln-badge-error" role="alert">{error || "Database not found"}</div>;
 
   const rMin = Math.min(activeCell.r, rangeEnd.r);
   const rMax = Math.max(activeCell.r, rangeEnd.r);
   const cMin = Math.min(activeCell.c, rangeEnd.c);
   const cMax = Math.max(activeCell.c, rangeEnd.c);
 
-  // Kanban grouping
   const statusCol =
     schema.columns.find((c) => c.id === activeView?.group_by?.column_id) ||
     schema.columns.find((c) => c.type === "status" || c.type === "select");
@@ -238,98 +222,73 @@ export default function DatabaseView({ dbId }: Props) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "14px" }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: "24px" }}>📊 {schema.name}</h1>
-          <span className="ln-meta">{rows.length} of {totalRows} rows · Hybrid CSV + JSON</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <Table2 size={20} color="var(--accent)" />
+          <h1 style={{ margin: 0, fontSize: "20px" }}>{schema.name}</h1>
+          <span className="ln-meta">{rows.length} of {totalRows} rows</span>
         </div>
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-          <button type="button" className="ln-btn ln-btn-primary" onClick={addBlankRow}>
-            + New Row
+        <div style={{ display: "flex", gap: "6px" }}>
+          <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={addBlankRow}>
+            <Plus size={14} /> New Row
           </button>
-          <a className="ln-btn" href={`/api/databases/${dbId}/export/csv`} download>
-            Export CSV
+          <a className="ln-btn ln-btn-sm" href={`/api/databases/${dbId}/export/csv`} download style={{ textDecoration: "none" }}>
+            <Download size={13} /> CSV
           </a>
         </div>
       </div>
 
-      {/* ViewTabs + FilterBar */}
-      <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginBottom: "14px" }}>
+      <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap", marginBottom: "12px" }}>
         {schema.views.map((v) => (
           <button
             key={v.id}
             type="button"
-            className={`ln-btn ${v.id === activeView?.id ? "ln-btn-primary" : ""}`}
+            className={`ln-btn ln-btn-sm ${v.id === activeView?.id ? "ln-btn-primary" : "ln-btn-ghost"}`}
             onClick={() => {
               setActiveViewId(v.id);
               loadDb(v.id);
             }}
           >
+            {v.type === "board" ? <Columns3 size={13} /> : v.type === "list" ? <List size={13} /> : <Table2 size={13} />}
             {v.name} ({v.type})
           </button>
         ))}
 
         <div style={{ marginLeft: "auto", display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-          <select
-            className="ln-select"
-            style={{ fontSize: "12px", padding: "4px 8px" }}
-            value={filterColId}
-            onChange={(e) => setFilterColId(e.target.value)}
-          >
+          <select className="ln-select" style={{ fontSize: "12px", padding: "3px 6px" }} value={filterColId} onChange={(e) => setFilterColId(e.target.value)}>
             <option value="">Filter column...</option>
-            {schema.columns.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
+            {schema.columns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input
-            className="ln-input"
-            style={{ fontSize: "12px", padding: "4px 8px", width: "140px" }}
-            placeholder="Contains..."
-            value={filterVal}
-            onChange={(e) => setFilterVal(e.target.value)}
-          />
+          <input className="ln-input" style={{ fontSize: "12px", padding: "3px 8px", width: "130px" }} placeholder="Contains..." value={filterVal} onChange={(e) => setFilterVal(e.target.value)} />
           <button type="button" className="ln-btn ln-btn-sm" onClick={() => applyFilter(false)}>
-            Filter
+            <Filter size={12} /> Filter
           </button>
           {(activeView?.filter_group?.conditions?.length || 0) > 0 && (
-            <button type="button" className="ln-btn ln-btn-sm" onClick={() => applyFilter(true)}>
-              Clear Filters
-            </button>
+            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => applyFilter(true)}>Clear</button>
           )}
         </div>
       </div>
 
       {rows.length === 0 ? (
-        <div className="ln-card" style={{ textAlign: "center", color: "var(--ink-secondary)" }}>
-          {totalRows > 0 ? (
-            <div>
-              <p>No rows match the active view filters.</p>
-              <button type="button" className="ln-btn" onClick={() => applyFilter(true)}>
-                Clear Filters
-              </button>
-            </div>
-          ) : (
-            <p>Database is empty. Click "+ New Row" or paste cells from Excel / Google Sheets (`Ctrl+V`).</p>
-          )}
+        <div className="ln-surface" style={{ textAlign: "center", color: "var(--ink-muted)" }}>
+          {totalRows > 0 ? "No rows match active filters." : "Empty table. Click New Row or paste from Excel/Sheets (Ctrl+V)."}
         </div>
       ) : activeView?.type === "board" ? (
         <div className="ln-kanban">
           {kanbanBuckets.map((bucket) => (
             <div key={bucket} className="ln-kanban-col">
-              <div style={{ fontWeight: 700, fontSize: "13px", display: "flex", justifyContent: "space-between" }}>
+              <div style={{ fontWeight: 600, fontSize: "13px", display: "flex", justifyContent: "space-between", padding: "2px 4px" }}>
                 <span>{bucket}</span>
-                <span className="ln-badge ln-badge-info">
+                <span className="ln-meta">
                   {rows.filter((r) => (statusCol ? (r.cells[statusCol.name] || "Todo") === bucket : true)).length}
                 </span>
               </div>
               {rows
                 .filter((r) => (statusCol ? (r.cells[statusCol.name] || "Todo") === bucket : true))
                 .map((r) => (
-                  <div key={r.id} className="ln-card" style={{ padding: "12px" }}>
-                    <div style={{ fontWeight: 600, cursor: "pointer" }} onClick={() => openRowDetail(r.id)}>
-                      {r.title}
-                    </div>
-                    <div className="ln-meta" style={{ marginTop: "6px" }}>{r.id}</div>
+                  <div key={r.id} className="ln-surface" style={{ padding: "10px 12px" }}>
+                    <div style={{ fontWeight: 500, cursor: "pointer" }} onClick={() => openRowDetail(r.id)}>{r.title}</div>
+                    <div className="ln-meta" style={{ marginTop: "4px" }}>{r.id}</div>
                     {statusCol && (
                       <select
                         className="ln-select"
@@ -343,9 +302,7 @@ export default function DatabaseView({ dbId }: Props) {
                           await loadDb(activeViewId);
                         }}
                       >
-                        {kanbanBuckets.map((b) => (
-                          <option key={b} value={b}>{b}</option>
-                        ))}
+                        {kanbanBuckets.map((b) => <option key={b} value={b}>{b}</option>)}
                       </select>
                     )}
                   </div>
@@ -354,23 +311,18 @@ export default function DatabaseView({ dbId }: Props) {
           ))}
         </div>
       ) : activeView?.type === "list" ? (
-        <div className="ln-card" style={{ padding: "8px 16px" }}>
+        <div style={{ borderTop: "1px solid var(--border-subtle)" }}>
           {rows.map((r) => (
             <div
               key={r.id}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid var(--border-hairline)", cursor: "pointer" }}
+              className="ob-tree-item"
+              style={{ padding: "10px 8px", borderBottom: "1px solid var(--border-subtle)", borderRadius: 0 }}
               onClick={() => openRowDetail(r.id)}
             >
-              <div>
-                <strong>{r.title}</strong> <span className="ln-meta">({r.id})</span>
-              </div>
+              <span><strong>{r.title}</strong> <span className="ln-meta">{r.id}</span></span>
               <div style={{ display: "flex", gap: "6px" }}>
                 {columns.slice(1, 4).map((c) =>
-                  r.cells[c.name] ? (
-                    <span key={c.id} className="ln-badge ln-badge-info">
-                      {c.name}: {r.cells[c.name]}
-                    </span>
-                  ) : null
+                  r.cells[c.name] ? <span key={c.id} className="ln-badge ln-badge-info">{r.cells[c.name]}</span> : null
                 )}
               </div>
             </div>
@@ -388,13 +340,13 @@ export default function DatabaseView({ dbId }: Props) {
           <table className="ln-grid-table">
             <thead>
               <tr>
-                <th style={{ width: "90px" }}>ID</th>
+                <th style={{ width: "86px" }}>ID</th>
                 {columns.map((col) => (
                   <th key={col.id} style={{ minWidth: `${col.width || 130}px` }}>
-                    {col.name} <span className="ln-meta">({col.type})</span>
+                    {col.name}
                   </th>
                 ))}
-                <th style={{ width: "80px" }}>Page</th>
+                <th style={{ width: "68px" }}>Note</th>
               </tr>
             </thead>
             <tbody>
@@ -413,9 +365,8 @@ export default function DatabaseView({ dbId }: Props) {
                         role="gridcell"
                         className={`ln-grid-cell ${inRange ? "in-range" : ""} ${isActive ? "active-cell" : ""}`}
                         onClick={(e) => {
-                          if (e.shiftKey) {
-                            setRangeEnd({ r: rIdx, c: cIdx });
-                          } else {
+                          if (e.shiftKey) setRangeEnd({ r: rIdx, c: cIdx });
+                          else {
                             setActiveCell({ r: rIdx, c: cIdx });
                             setRangeEnd({ r: rIdx, c: cIdx });
                           }
@@ -425,8 +376,8 @@ export default function DatabaseView({ dbId }: Props) {
                         {isEditing ? (
                           <input
                             autoFocus
-                            className="ln-input"
-                            style={{ width: "100%", padding: "2px 4px", fontSize: "13px" }}
+                            className="ob-block-input"
+                            style={{ fontSize: "13px" }}
                             value={editingCell.val}
                             onChange={(e) => setEditingCell({ ...editingCell, val: e.target.value })}
                             onBlur={commitCellEdit}
@@ -443,6 +394,7 @@ export default function DatabaseView({ dbId }: Props) {
                         ) : col.type === "checkbox" ? (
                           <input
                             type="checkbox"
+                            style={{ accentColor: "var(--accent)" }}
                             checked={val.toLowerCase() === "true"}
                             onChange={async (e) => {
                               await apiJson(`/api/databases/${dbId}/rows/${row.id}`, {
@@ -461,7 +413,7 @@ export default function DatabaseView({ dbId }: Props) {
                     );
                   })}
                   <td className="ln-grid-cell">
-                    <button type="button" className="ln-btn ln-btn-sm" onClick={() => openRowDetail(row.id)}>
+                    <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => openRowDetail(row.id)}>
                       Open
                     </button>
                   </td>
@@ -477,20 +429,11 @@ export default function DatabaseView({ dbId }: Props) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
             <span className="ln-meta">{openRowId}</span>
             <div style={{ display: "flex", gap: "6px" }}>
-              <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" onClick={saveRowDetail}>
-                Save Row Note
-              </button>
-              <button type="button" className="ln-btn ln-btn-sm" onClick={() => setOpenRowId(null)}>
-                Close
-              </button>
+              <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={saveRowDetail}>Save</button>
+              <button type="button" className="ob-icon-btn" onClick={() => setOpenRowId(null)}><X size={15} /></button>
             </div>
           </div>
-          <input
-            className="ln-input"
-            style={{ width: "100%", fontSize: "18px", fontWeight: 700, marginBottom: "12px" }}
-            value={rowPageTitle}
-            onChange={(e) => setRowPageTitle(e.target.value)}
-          />
+          <input className="ob-title-input" style={{ fontSize: "22px" }} value={rowPageTitle} onChange={(e) => setRowPageTitle(e.target.value)} />
           <BlockEditor blocks={rowPageBlocks} onChange={setRowPageBlocks} />
         </aside>
       )}

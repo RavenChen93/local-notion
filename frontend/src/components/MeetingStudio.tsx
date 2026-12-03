@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Lock, Mic, Send, Sparkles, Square, Upload, Users } from "lucide-react";
 import { apiJson } from "../api";
 
 interface Props {
@@ -41,159 +42,40 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
     loadMeeting();
   }, [meetingId]);
 
-  const handleStartRec = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiJson(`/api/meetings/${meetingId}/record/start`, {
-        method: "POST",
-        body: JSON.stringify({ mode: recordingMode }),
-      });
-      setIsRecording(true);
-      await loadMeeting();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Audio capture failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleStopRec = async () => {
-    setBusy(true);
-    try {
-      await apiJson(`/api/meetings/${meetingId}/record/stop`, { method: "POST" });
-      setIsRecording(false);
-      await loadMeeting();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to stop recording");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleUpload = async (file: File) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      await apiJson(`/api/meetings/${meetingId}/upload`, { method: "POST", body: fd });
-      await loadMeeting();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Audio upload failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleTranscribe = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiJson(`/api/meetings/${meetingId}/transcribe`, {
-        method: "POST",
-        body: JSON.stringify({ glossary_id: activeGlossaryId || undefined }),
-      });
-      await loadMeeting();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Transcription failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSummarize = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
-      await loadMeeting();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Summary failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleBatchRename = async () => {
-    if (!renameFrom.trim() || !renameTo.trim()) return;
-    setBusy(true);
-    try {
-      await apiJson(`/api/meetings/${meetingId}/speakers/rename`, {
-        method: "POST",
-        body: JSON.stringify({ from_name: renameFrom.trim(), to_name: renameTo.trim() }),
-      });
-      setRenameFrom("");
-      setRenameTo("");
-      await loadMeeting();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handlePushTasks = async () => {
-    if (!targetDbId) return;
-    setBusy(true);
-    try {
-      const res = await apiJson<{ created_row_ids: string[]; database_id: string }>(
-        `/api/meetings/${meetingId}/action-items/push`,
-        {
-          method: "POST",
-          body: JSON.stringify({ database_id: targetDbId }),
-        }
-      );
-      setPushMessage(`Pushed ${res.created_row_ids.length} action items to ${res.database_id}`);
-      await loadMeeting();
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (!meeting && !error) {
-    return <div className="ln-badge ln-badge-loading">Loading Meeting Studio...</div>;
-  }
+  if (!meeting && !error) return <div className="ln-meta">Loading meeting studio...</div>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: "24px" }}>🎙️ {meeting?.title || meetingId}</h1>
-          <div className="ln-meta">
-            Date: {meeting?.date} · Status: {meeting?.status} · Duration: {meeting?.duration_sec || 0}s
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Mic size={20} color="var(--accent-warm)" />
+            <h1 style={{ margin: 0, fontSize: "22px" }}>{meeting?.title || meetingId}</h1>
+          </div>
+          <div className="ln-meta" style={{ marginTop: "2px" }}>
+            {meeting?.date} · {meeting?.status} · {meeting?.duration_sec || 0}s
           </div>
         </div>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <select
-            className="ln-select"
-            value={activeGlossaryId}
-            onChange={(e) => setActiveGlossaryId(e.target.value)}
-            aria-label="Team Glossary"
-          >
-            <option value="">No Glossary</option>
-            {glossaries.map((g) => (
-              <option key={g.id} value={g.id}>Glossary: {g.name}</option>
-            ))}
-          </select>
-        </div>
+        <select className="ln-select" value={activeGlossaryId} onChange={(e) => setActiveGlossaryId(e.target.value)} aria-label="Team Glossary">
+          <option value="">No Glossary</option>
+          {glossaries.map((g) => <option key={g.id} value={g.id}>Glossary: {g.name}</option>)}
+        </select>
       </div>
 
       {error && (
         <div className="ln-badge ln-badge-error" role="alert">
-          {error} — <button type="button" className="ln-btn ln-btn-sm" onClick={() => onNavigate("/settings")}>Configure in Settings</button>
+          {error}{" "}
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => onNavigate("/settings")}>
+            Open Settings
+          </button>
         </div>
       )}
 
-      {/* Recorder & File Upload Bar */}
-      <div className="ln-card" style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
-        <select
-          className="ln-select"
-          value={recordingMode}
-          disabled={isRecording || meeting?.has_audio}
-          onChange={(e) => setRecordingMode(e.target.value)}
-        >
+      <div className="ln-surface" style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+        <select className="ln-select" value={recordingMode} disabled={isRecording || meeting?.has_audio} onChange={(e) => setRecordingMode(e.target.value)}>
           <option value="wasapi_loopback">WASAPI System Audio + Mic</option>
           <option value="mic">Microphone Only</option>
-          <option value="both">Dual Channel Mix</option>
+          <option value="both">Dual Channel</option>
         </select>
 
         {!isRecording ? (
@@ -201,147 +83,199 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
             type="button"
             className="ln-btn ln-btn-warm"
             disabled={busy || meeting?.has_audio}
-            onClick={handleStartRec}
+            onClick={async () => {
+              setBusy(true);
+              setError(null);
+              try {
+                await apiJson(`/api/meetings/${meetingId}/record/start`, {
+                  method: "POST",
+                  body: JSON.stringify({ mode: recordingMode }),
+                });
+                setIsRecording(true);
+                await loadMeeting();
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Audio capture failed");
+              } finally {
+                setBusy(false);
+              }
+            }}
           >
-            ● Start Recording
+            <Mic size={14} /> Record
           </button>
         ) : (
-          <button type="button" className="ln-btn ln-btn-danger" disabled={busy} onClick={handleStopRec}>
-            ■ Stop &amp; Lock WAV
+          <button
+            type="button"
+            className="ln-btn ln-btn-danger"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await apiJson(`/api/meetings/${meetingId}/record/stop`, { method: "POST" });
+                setIsRecording(false);
+                await loadMeeting();
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Square size={14} /> Stop &amp; Lock WAV
           </button>
         )}
 
         <label className="ln-btn">
-          Upload Audio (.wav/.mp3/.m4a/.ogg)
+          <Upload size={14} /> Upload Audio
           <input
             type="file"
             accept=".wav,.mp3,.m4a,.ogg"
             hidden
             disabled={busy || meeting?.has_audio}
-            onChange={(e) => {
+            onChange={async (e) => {
               const f = e.target.files?.[0];
-              if (f) handleUpload(f);
+              if (!f) return;
+              setBusy(true);
+              try {
+                const fd = new FormData();
+                fd.append("file", f);
+                await apiJson(`/api/meetings/${meetingId}/upload`, { method: "POST", body: fd });
+                await loadMeeting();
+              } finally {
+                setBusy(false);
+              }
             }}
           />
         </label>
 
-        <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={handleTranscribe}>
-          Run Speaker Diarization
+        <button
+          type="button"
+          className="ln-btn ln-btn-primary"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await apiJson(`/api/meetings/${meetingId}/transcribe`, {
+                method: "POST",
+                body: JSON.stringify({ glossary_id: activeGlossaryId || undefined }),
+              });
+              await loadMeeting();
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Sparkles size={14} /> Diarize Transcript
         </button>
-        <button type="button" className="ln-btn" disabled={busy} onClick={handleSummarize}>
-          Generate Summary &amp; Tasks
+
+        <button
+          type="button"
+          className="ln-btn"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
+              await loadMeeting();
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Summarize
         </button>
       </div>
 
       {meeting?.has_audio && (
-        <div className="ln-card" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        <div className="ln-surface" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <audio controls src={`/api/meetings/${meetingId}/audio`} style={{ flex: 1, minWidth: "240px" }} />
-          <span className="ln-badge ln-badge-ok">🔒 audio.wav Read-Only</span>
+          <span className="ln-badge ln-badge-ok"><Lock size={11} /> audio.wav read-only</span>
         </div>
       )}
 
-      {/* Summary & Action Items Push */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-        <div className="ln-card">
-          <h3 style={{ marginTop: 0 }}>Meeting Summary</h3>
-          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0 }}>
-            {meeting?.summary_md || "Run transcription or summary to populate key points."}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+        <div className="ln-surface">
+          <h3 style={{ marginTop: 0, fontSize: "14.5px" }}>Summary</h3>
+          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0, fontSize: "13.5px", color: "var(--ink-secondary)" }}>
+            {meeting?.summary_md || "Run transcription or summarize to generate highlights."}
           </pre>
         </div>
 
-        <div className="ln-card">
-          <h3 style={{ marginTop: 0 }}>Action Items → Smart Table</h3>
-          {(meeting?.action_items || []).length === 0 ? (
-            <p style={{ color: "var(--ink-muted)", fontSize: "13px" }}>No action items extracted yet.</p>
-          ) : (
-            <ul style={{ paddingLeft: "18px", margin: "0 0 12px" }}>
-              {meeting.action_items.map((item: any) => (
-                <li key={item.id} style={{ fontSize: "14px", marginBottom: "4px" }}>
-                  <strong>{item.title}</strong>
-                  {item.assignee ? ` (@${item.assignee})` : ""}
-                  {item.due_date ? ` · ${item.due_date}` : ""}
-                  {item.exported_row_id && (
-                    <span className="ln-badge ln-badge-ok" style={{ marginLeft: "6px" }}>
-                      {item.exported_row_id}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-            <select
-              className="ln-select"
-              value={targetDbId}
-              onChange={(e) => setTargetDbId(e.target.value)}
-            >
-              <option value="">Select target table...</option>
-              {databases.map((db) => (
-                <option key={db.id} value={db.id}>{db.name}</option>
-              ))}
+        <div className="ln-surface">
+          <h3 style={{ marginTop: 0, fontSize: "14.5px" }}>Action Items</h3>
+          {(meeting?.action_items || []).map((item: any) => (
+            <div key={item.id} style={{ fontSize: "13.5px", padding: "4px 0" }}>
+              <strong>{item.title}</strong>
+              {item.assignee ? ` (@${item.assignee})` : ""}
+              {item.exported_row_id && <span className="ln-badge ln-badge-ok" style={{ marginLeft: "6px" }}>{item.exported_row_id}</span>}
+            </div>
+          ))}
+          <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
+            <select className="ln-select" style={{ flex: 1 }} value={targetDbId} onChange={(e) => setTargetDbId(e.target.value)}>
+              <option value="">Target table...</option>
+              {databases.map((db) => <option key={db.id} value={db.id}>{db.name}</option>)}
             </select>
             <button
               type="button"
-              className="ln-btn ln-btn-primary"
+              className="ln-btn ln-btn-primary ln-btn-sm"
               disabled={!targetDbId || !(meeting?.action_items || []).length || busy}
-              onClick={handlePushTasks}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const res = await apiJson<{ created_row_ids: string[]; database_id: string }>(
+                    `/api/meetings/${meetingId}/action-items/push`,
+                    { method: "POST", body: JSON.stringify({ database_id: targetDbId }) }
+                  );
+                  setPushMessage(`Pushed ${res.created_row_ids.length} tasks`);
+                  await loadMeeting();
+                } finally {
+                  setBusy(false);
+                }
+              }}
             >
-              Send Action Items to Table
+              <Send size={13} /> Push to Table
             </button>
           </div>
-          {pushMessage && (
-            <div style={{ marginTop: "8px" }}>
-              <span className="ln-badge ln-badge-ok">{pushMessage}</span>{" "}
-              <button type="button" className="ln-btn ln-btn-sm" onClick={() => onNavigate(`/db/${targetDbId}`)}>
-                Open Table →
-              </button>
-            </div>
-          )}
+          {pushMessage && <div className="ln-badge ln-badge-ok" style={{ marginTop: "8px" }}>{pushMessage}</div>}
         </div>
       </div>
 
-      {/* Batch Speaker Rename + Diarized Transcript */}
-      <div className="ln-card">
+      <div className="ln-surface">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
-          <h3 style={{ margin: 0 }}>Speaker-Diarized Transcript</h3>
-          <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-            <input
-              className="ln-input"
-              style={{ fontSize: "12px", width: "130px" }}
-              placeholder="From (e.g. Speaker A)"
-              value={renameFrom}
-              onChange={(e) => setRenameFrom(e.target.value)}
-            />
-            <input
-              className="ln-input"
-              style={{ fontSize: "12px", width: "130px" }}
-              placeholder="To (Real Name)"
-              value={renameTo}
-              onChange={(e) => setRenameTo(e.target.value)}
-            />
-            <button type="button" className="ln-btn ln-btn-sm" onClick={handleBatchRename}>
-              Batch Rename Speaker
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <Users size={15} color="var(--accent)" />
+            <strong>Diarized Transcript</strong>
+          </div>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+            <input className="ln-input" style={{ fontSize: "12px", width: "120px" }} placeholder="From speaker" value={renameFrom} onChange={(e) => setRenameFrom(e.target.value)} />
+            <input className="ln-input" style={{ fontSize: "12px", width: "120px" }} placeholder="Real name" value={renameTo} onChange={(e) => setRenameTo(e.target.value)} />
+            <button
+              type="button"
+              className="ln-btn ln-btn-sm"
+              onClick={async () => {
+                if (!renameFrom.trim() || !renameTo.trim()) return;
+                await apiJson(`/api/meetings/${meetingId}/speakers/rename`, {
+                  method: "POST",
+                  body: JSON.stringify({ from_name: renameFrom.trim(), to_name: renameTo.trim() }),
+                });
+                setRenameFrom("");
+                setRenameTo("");
+                await loadMeeting();
+              }}
+            >
+              Batch Rename
             </button>
           </div>
         </div>
 
-        {(meeting?.segments || []).length === 0 ? (
-          <p style={{ color: "var(--ink-muted)" }}>No transcript segments yet.</p>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            {meeting.segments.map((seg: any) => (
-              <div key={seg.id} style={{ padding: "8px 10px", background: "var(--bg-canvas)", borderRadius: "8px" }}>
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "2px" }}>
-                  <span className="ln-badge ln-badge-info" onClick={() => setRenameFrom(seg.speaker)} style={{ cursor: "pointer" }}>
-                    {seg.speaker}
-                  </span>
-                  <span className="ln-meta">{seg.start_sec}s – {seg.end_sec}s</span>
-                </div>
-                <div>{seg.text}</div>
-              </div>
-            ))}
+        {(meeting?.segments || []).map((seg: any) => (
+          <div key={seg.id} style={{ padding: "8px 0", borderTop: "1px solid var(--border-subtle)" }}>
+            <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "2px" }}>
+              <span className="ln-badge ln-badge-info" style={{ cursor: "pointer" }} onClick={() => setRenameFrom(seg.speaker)}>
+                {seg.speaker}
+              </span>
+              <span className="ln-meta">{seg.start_sec}s – {seg.end_sec}s</span>
+            </div>
+            <div style={{ fontSize: "14px" }}>{seg.text}</div>
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

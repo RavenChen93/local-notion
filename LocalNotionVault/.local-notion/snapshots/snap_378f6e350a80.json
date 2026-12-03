@@ -1,0 +1,11 @@
+{
+  "id": "snap_378f6e350a80",
+  "target_type": "page",
+  "target_id": "page_weekly_sync",
+  "file_path": "C:\\Users\\User\\.gemini\\antigravity\\playground\\local-notion\\LocalNotionVault\\pages\\weekly-sync.md",
+  "content_hash": "cb9c9ae4e1788bf70f9bb7382b6a66b563c18eb0deb8a2e051c50c95286ba97c",
+  "actor": "user",
+  "reason": "pre_write",
+  "created_at": "2026-12-03T05:56:06Z",
+  "content": "---\nid: page_weekly_sync\ntitle: Weekly Sync Notes\nicon: 🗓️\ncover: null\ntags: [meetings, sync]\nfont: sans\nsmall_text: false\nfull_width: false\nlocked: false\nis_favorite: false\nparent_id: page_overview\norder: 1\ncreated_at: '2026-12-01T05:10:00Z'\nupdated_at: '2026-12-03T05:56:02Z'\n---\n\n<!-- ln:block {\"id\":\"blk_4fa7d25c10\",\"type\":\"paragraph\"} -->\nFollow-up linked from [@Project Overview](ln://page/page_overview).\n\n<!-- ln:block {\"id\":\"blk_5242ad25e6\",\"type\":\"bulleted_list\"} -->\n- Discussed WASAPI loopback recording pipeline\n<!-- ln:block {\"id\":\"blk_1e0761a2e4\",\"type\":\"bulleted_list\"} -->\n- Confirmed Graphify knowledge graph community detection\n<!-- ln:block {\"id\":\"blk_a01eb7ce72\",\"type\":\"bulleted_list\"} -->\n- Assigned action items to `project_tasks`\n"
+}

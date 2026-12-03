@@ -1,4 +1,17 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import {
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  FileText,
+  Lightbulb,
+  Plus,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { apiJson, BlockItem, InlineRun, PageSummary } from "../api";
 
 export const BLOCK_TYPE_OPTIONS = [
@@ -6,16 +19,16 @@ export const BLOCK_TYPE_OPTIONS = [
   { type: "heading_1", label: "Heading 1" },
   { type: "heading_2", label: "Heading 2" },
   { type: "heading_3", label: "Heading 3" },
-  { type: "toggle_heading_1", label: "Toggle H1" },
-  { type: "toggle_heading_2", label: "Toggle H2" },
-  { type: "toggle_heading_3", label: "Toggle H3" },
+  { type: "toggle_heading_1", label: "Toggle Heading 1" },
+  { type: "toggle_heading_2", label: "Toggle Heading 2" },
+  { type: "toggle_heading_3", label: "Toggle Heading 3" },
   { type: "bulleted_list", label: "Bulleted List" },
   { type: "numbered_list", label: "Numbered List" },
-  { type: "to_do", label: "To-do Checkbox" },
-  { type: "toggle", label: "Toggle Block" },
-  { type: "quote", label: "Quote" },
+  { type: "to_do", label: "To-do Checklist" },
+  { type: "toggle", label: "Collapsible Toggle" },
+  { type: "quote", label: "Blockquote" },
   { type: "callout", label: "Callout" },
-  { type: "divider", label: "Divider" },
+  { type: "divider", label: "Horizontal Divider" },
   { type: "code", label: "Code Block" },
   { type: "mermaid", label: "Mermaid Diagram" },
   { type: "image", label: "Image" },
@@ -71,7 +84,9 @@ function MermaidPreview({ source }: { source: string }) {
   for (const rawLine of source.split("\n")) {
     const line = rawLine.trim();
     if (!line || line.startsWith("flowchart") || line.startsWith("graph")) continue;
-    const m = line.match(/([A-Za-z0-9_]+)(?:\["?([^"\]]+)"?\])?\s*--?>+\s*([A-Za-z0-9_]+)(?:\["?([^"\]]+)"?\])?/);
+    const m = line.match(
+      /([A-Za-z0-9_]+)(?:\["?([^"\]]+)"?\])?\s*--?>+\s*([A-Za-z0-9_]+)(?:\["?([^"\]]+)"?\])?/
+    );
     if (m) {
       const [, a, la, b, lb] = m;
       if (la) labels[a] = la;
@@ -82,23 +97,48 @@ function MermaidPreview({ source }: { source: string }) {
   const nodeIds = Array.from(new Set(edges.flatMap((e) => [e.from, e.to])));
   if (nodeIds.length === 0) {
     return (
-      <div className="ln-meta" style={{ padding: "12px", background: "var(--bg-canvas)", borderRadius: "6px" }}>
+      <div className="ln-meta" style={{ padding: "12px", background: "var(--code-bg)", borderRadius: "6px" }}>
         Mermaid diagram ({source.split("\n").length} lines)
       </div>
     );
   }
   const width = Math.max(320, nodeIds.length * 150);
   return (
-    <svg width="100%" viewBox={`0 0 ${width} 90`} style={{ background: "var(--bg-canvas)", borderRadius: "6px", border: "1px solid var(--border-hairline)" }}>
+    <svg
+      width="100%"
+      viewBox={`0 0 ${width} 92`}
+      style={{
+        background: "var(--code-bg)",
+        borderRadius: "6px",
+        border: "1px solid var(--border-subtle)",
+      }}
+    >
       {edges.map((e, i) => {
         const x1 = nodeIds.indexOf(e.from) * 145 + 115;
         const x2 = nodeIds.indexOf(e.to) * 145 + 20;
-        return <line key={i} x1={x1} y1={45} x2={x2} y2={45} stroke="#5C564E" strokeWidth="2" />;
+        return (
+          <line
+            key={i}
+            x1={x1}
+            y1={46}
+            x2={x2}
+            y2={46}
+            stroke="var(--ink-muted)"
+            strokeWidth="1.8"
+          />
+        );
       })}
       {nodeIds.map((nid, idx) => (
-        <g key={nid} transform={`translate(${idx * 145 + 15}, 22)`}>
-          <rect width="105" height="46" rx="8" fill="#FFFFFF" stroke="#2F6FED" strokeWidth="1.5" />
-          <text x="52" y="27" textAnchor="middle" fontSize="11" fill="#1F1D1A">
+        <g key={nid} transform={`translate(${idx * 145 + 15}, 23)`}>
+          <rect
+            width="105"
+            height="46"
+            rx="7"
+            fill="var(--bg-surface)"
+            stroke="var(--accent)"
+            strokeWidth="1.4"
+          />
+          <text x="52" y="27" textAnchor="middle" fontSize="11" fill="var(--ink-primary)">
             {(labels[nid] || nid).slice(0, 14)}
           </text>
         </g>
@@ -127,20 +167,24 @@ export default function BlockEditor({
   const [slashIndex, setSlashIndex] = useState<number | null>(null);
   const [slashFilter, setSlashFilter] = useState("");
   const [inlineAiIdx, setInlineAiIdx] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const safeBlocks = blocks.length > 0 ? blocks : [makeBlock("paragraph", "")];
 
   const updateAt = (idx: number, updater: (b: BlockItem) => BlockItem) => {
     if (locked) return;
-    const next = safeBlocks.map((b, i) => (i === idx ? updater(b) : b));
-    onChange(next);
+    onChange(safeBlocks.map((b, i) => (i === idx ? updater(b) : b)));
   };
 
   const insertAfter = (idx: number, newBlock: BlockItem) => {
     if (locked) return;
     const next = [...safeBlocks.slice(0, idx + 1), newBlock, ...safeBlocks.slice(idx + 1)];
     onChange(next);
+    setTimeout(() => {
+      inputRefs.current[newBlock.id]?.focus();
+    }, 10);
   };
 
   const removeAt = (idx: number) => {
@@ -149,7 +193,11 @@ export default function BlockEditor({
       onChange([makeBlock("paragraph", "")]);
       return;
     }
+    const prevId = safeBlocks[Math.max(0, idx - 1)]?.id;
     onChange(safeBlocks.filter((_, i) => i !== idx));
+    if (prevId) {
+      setTimeout(() => inputRefs.current[prevId]?.focus(), 10);
+    }
   };
 
   const handleMarkdownShortcut = (idx: number, rawVal: string): boolean => {
@@ -165,11 +213,15 @@ export default function BlockEditor({
       ["```", "code"],
     ];
     for (const [prefix, targetType] of shortcuts) {
-      if (rawVal === prefix || (prefix !== "---" && prefix !== "```" && rawVal.startsWith(prefix) && safeBlocks[idx].type === "paragraph" && rawVal.length === prefix.length)) {
-        updateAt(idx, (b) => ({
-          ...makeBlock(targetType, ""),
-          id: b.id,
-        }));
+      if (
+        rawVal === prefix ||
+        (prefix !== "---" &&
+          prefix !== "```" &&
+          rawVal.startsWith(prefix) &&
+          safeBlocks[idx].type === "paragraph" &&
+          rawVal.length === prefix.length)
+      ) {
+        updateAt(idx, (b) => ({ ...makeBlock(targetType, ""), id: b.id }));
         return true;
       }
     }
@@ -219,7 +271,11 @@ export default function BlockEditor({
     }
   };
 
-  const handleUploadMedia = async (idx: number, file: File, targetType: "image" | "file" | "audio" | "video") => {
+  const handleUploadMedia = async (
+    idx: number,
+    file: File,
+    targetType: "image" | "file" | "audio" | "video"
+  ) => {
     const fd = new FormData();
     fd.append("file", file);
     const uploaded = await apiJson<{ url: string; name: string; mime: string; size: number }>(
@@ -246,60 +302,64 @@ export default function BlockEditor({
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
       {safeBlocks.map((block, idx) => {
         const textVal = runsToText(block.content);
+        const marks = block.content[0]?.marks || [];
+        const isBold = marks.some((m) => m.type === "bold");
+        const isItalic = marks.some((m) => m.type === "italic");
+        const isCodeMark = marks.some((m) => m.type === "code");
         const fontSize =
           block.type === "heading_1" || block.type === "toggle_heading_1"
             ? "24px"
             : block.type === "heading_2" || block.type === "toggle_heading_2"
-            ? "20px"
+            ? "19px"
             : block.type === "heading_3" || block.type === "toggle_heading_3"
-            ? "17px"
+            ? "16.5px"
             : "inherit";
 
         return (
-          <div key={block.id} className="ln-block-row">
+          <div key={block.id} id={`blk-${block.id}`} className="ob-block-line">
             {!locked && (
-              <div className="ln-block-gutter">
+              <div className="ob-block-gutter">
                 <button
                   type="button"
-                  className="ln-btn ln-btn-sm"
-                  title="Change Block Type (/)"
+                  className="ob-icon-btn"
+                  title="Change block type (/)"
                   onClick={() => {
                     setSlashIndex(slashIndex === idx ? null : idx);
                     setSlashFilter("");
                   }}
                 >
-                  +
+                  <Plus size={14} />
                 </button>
                 <button
                   type="button"
-                  className="ln-btn ln-btn-sm"
-                  title="Inline Formatting & AI"
+                  className="ob-icon-btn"
+                  title="Formatting & AI"
                   onClick={() => setInlineAiIdx(inlineAiIdx === idx ? null : idx)}
                 >
-                  ✨
+                  <Sparkles size={13} />
                 </button>
               </div>
             )}
 
             <div style={{ flex: 1, minWidth: 0 }}>
               {block.type === "divider" ? (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 0" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 0" }}>
                   <hr style={{ flex: 1, border: 0, borderTop: "1px solid var(--border-strong)" }} />
                   {!locked && (
-                    <button type="button" className="ln-btn ln-btn-sm" onClick={() => removeAt(idx)}>
-                      ×
+                    <button type="button" className="ob-icon-btn" onClick={() => removeAt(idx)}>
+                      <Trash2 size={13} />
                     </button>
                   )}
                 </div>
               ) : block.type === "code" ? (
-                <div className="ln-code-block">
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", gap: "8px" }}>
+                <div className="ob-code-wrap" style={{ margin: "6px 0" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                     <input
-                      className="ln-input"
-                      style={{ padding: "2px 6px", fontSize: "12px", width: "110px" }}
+                      className="ob-block-input"
+                      style={{ fontSize: "11.5px", color: "var(--ink-muted)", width: "120px" }}
                       value={block.props.language || "python"}
                       disabled={locked}
                       onChange={(e) =>
@@ -308,15 +368,26 @@ export default function BlockEditor({
                     />
                     <button
                       type="button"
-                      className="ln-btn ln-btn-sm"
-                      onClick={() => navigator.clipboard?.writeText(textVal)}
+                      className="ln-btn ln-btn-ghost ln-btn-sm"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(textVal);
+                        setCopiedId(block.id);
+                        setTimeout(() => setCopiedId(null), 1500);
+                      }}
                     >
-                      Copy
+                      {copiedId === block.id ? <Check size={13} /> : <Copy size={13} />}
+                      {copiedId === block.id ? "Copied" : "Copy"}
                     </button>
                   </div>
                   <textarea
-                    className="ln-block-input"
-                    style={{ color: "#FBF9F5", fontFamily: "var(--font-mono)", fontSize: "13px", whiteSpace: block.props.wrap === false ? "pre" : "pre-wrap" }}
+                    className="ob-block-input"
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "13px",
+                      lineHeight: 1.55,
+                      resize: "vertical",
+                      whiteSpace: block.props.wrap === false ? "pre" : "pre-wrap",
+                    }}
                     rows={Math.max(3, textVal.split("\n").length)}
                     disabled={locked}
                     value={textVal}
@@ -324,15 +395,15 @@ export default function BlockEditor({
                   />
                 </div>
               ) : block.type === "mermaid" ? (
-                <div className="ln-card" style={{ padding: "12px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+                <div className="ln-surface" style={{ padding: "12px", margin: "6px 0" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                     <span className="ln-meta">Mermaid Diagram</span>
                     <div style={{ display: "flex", gap: "4px" }}>
                       {(["split", "diagram", "code"] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
-                          className={`ln-btn ln-btn-sm ${(block.props.view_mode || "split") === m ? "ln-btn-primary" : ""}`}
+                          className={`ln-btn ln-btn-sm ${(block.props.view_mode || "split") === m ? "ln-btn-primary" : "ln-btn-ghost"}`}
                           onClick={() => updateAt(idx, (b) => ({ ...b, props: { ...b.props, view_mode: m } }))}
                         >
                           {m}
@@ -340,15 +411,21 @@ export default function BlockEditor({
                       ))}
                     </div>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: (block.props.view_mode || "split") === "split" ? "1fr 1fr" : "1fr", gap: "10px" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: (block.props.view_mode || "split") === "split" ? "1fr 1fr" : "1fr",
+                      gap: "10px",
+                    }}
+                  >
                     {(block.props.view_mode || "split") !== "diagram" && (
                       <textarea
                         className="ln-textarea"
-                        style={{ fontFamily: "var(--font-mono)", fontSize: "12px", width: "100%" }}
+                        style={{ fontFamily: "var(--font-mono)", fontSize: "12px", width: "100%", background: "var(--code-bg)" }}
                         rows={4}
                         disabled={locked}
                         value={textVal}
-                        placeholder={"flowchart LR\n  A[Capture] --> B[Vault]"}
+                        placeholder={"flowchart LR\n  A[Audio] --> B[Table]"}
                         onChange={(e) => updateAt(idx, (b) => ({ ...b, content: textToRuns(e.target.value) }))}
                       />
                     )}
@@ -356,20 +433,20 @@ export default function BlockEditor({
                   </div>
                 </div>
               ) : block.type === "image" || block.type === "file" || block.type === "audio" || block.type === "video" ? (
-                <div className="ln-card" style={{ padding: "12px" }}>
+                <div className="ln-surface" style={{ padding: "10px 12px", margin: "6px 0" }}>
                   <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                     <span className="ln-badge ln-badge-info">{block.type}</span>
                     <input
-                      className="ln-input"
-                      style={{ flex: 1 }}
-                      placeholder="Local attachment URL or path..."
+                      className="ob-block-input"
+                      style={{ flex: 1, fontSize: "13px" }}
+                      placeholder="Attachment path or URL..."
                       disabled={locked}
                       value={block.props.src || ""}
                       onChange={(e) => updateAt(idx, (b) => ({ ...b, props: { ...b.props, src: e.target.value } }))}
                     />
                     {!locked && (
                       <label className="ln-btn ln-btn-sm">
-                        Upload
+                        <Upload size={13} /> Upload
                         <input
                           type="file"
                           hidden
@@ -395,38 +472,45 @@ export default function BlockEditor({
                     <video controls src={block.props.src} style={{ maxWidth: "100%", marginTop: "8px" }} />
                   )}
                   {block.type === "file" && block.props.src && (
-                    <div style={{ marginTop: "8px" }}>
-                      <a href={block.props.src} target="_blank" rel="noreferrer">
-                        📎 {block.props.name || block.props.src}
-                      </a>
-                    </div>
+                    <a
+                      href={block.props.src}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "8px", color: "var(--accent)", fontSize: "13px" }}
+                    >
+                      <FileText size={14} /> {block.props.name || block.props.src}
+                    </a>
                   )}
                 </div>
               ) : (
                 <div
-                  className={block.type === "callout" ? "ln-callout" : undefined}
-                  style={{
-                    borderLeft: block.type === "quote" ? "3px solid var(--border-strong)" : undefined,
-                    paddingLeft: block.type === "quote" ? "12px" : undefined,
-                  }}
+                  className={
+                    block.type === "callout"
+                      ? "ob-callout"
+                      : block.type === "quote"
+                      ? "ob-quote"
+                      : undefined
+                  }
+                  style={{ marginTop: block.type.includes("heading") ? "14px" : undefined }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     {block.type === "to_do" && (
                       <input
                         type="checkbox"
                         checked={Boolean(block.props.checked)}
                         disabled={locked}
+                        style={{ accentColor: "var(--accent)", width: "15px", height: "15px", cursor: "pointer" }}
                         onChange={(e) =>
                           updateAt(idx, (b) => ({ ...b, props: { ...b.props, checked: e.target.checked } }))
                         }
                       />
                     )}
-                    {block.type === "bulleted_list" && <span>•</span>}
+                    {block.type === "bulleted_list" && <span style={{ color: "var(--ink-muted)" }}>•</span>}
                     {block.type === "numbered_list" && <span className="ln-meta">{idx + 1}.</span>}
                     {block.type.startsWith("toggle") && (
                       <button
                         type="button"
-                        className="ln-btn ln-btn-sm"
+                        className="ob-icon-btn"
                         onClick={() =>
                           updateAt(idx, (b) => ({
                             ...b,
@@ -434,21 +518,26 @@ export default function BlockEditor({
                           }))
                         }
                       >
-                        {block.props.collapsed ? "▸" : "▾"}
+                        {block.props.collapsed ? <ChevronRight size={15} /> : <ChevronDown size={15} />}
                       </button>
                     )}
-                    {block.type === "callout" && <span>{block.props.icon || "💡"}</span>}
+                    {block.type === "callout" && <Lightbulb size={15} color="var(--accent)" />}
 
                     <input
-                      className="ln-block-input"
+                      ref={(el) => {
+                        inputRefs.current[block.id] = el;
+                      }}
+                      className="ob-block-input"
                       style={{
                         fontSize,
-                        fontWeight: block.type.includes("heading") ? 700 : 400,
-                        textDecoration:
-                          block.type === "to_do" && block.props.checked ? "line-through" : undefined,
+                        fontWeight: block.type.includes("heading") || isBold ? 600 : 400,
+                        fontStyle: isItalic ? "italic" : undefined,
+                        fontFamily: isCodeMark ? "var(--font-mono)" : undefined,
+                        color: block.type === "to_do" && block.props.checked ? "var(--ink-muted)" : undefined,
+                        textDecoration: block.type === "to_do" && block.props.checked ? "line-through" : undefined,
                       }}
                       disabled={locked}
-                      placeholder={idx === 0 ? "Type '/' for commands, or write Markdown..." : ""}
+                      placeholder={idx === 0 ? "Start writing, or type '/' for commands..." : ""}
                       value={textVal}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -473,6 +562,18 @@ export default function BlockEditor({
                           } else {
                             removeAt(idx);
                           }
+                        } else if (e.key === "ArrowUp" && idx > 0) {
+                          const prev = safeBlocks[idx - 1];
+                          if (prev && inputRefs.current[prev.id]) {
+                            e.preventDefault();
+                            inputRefs.current[prev.id]?.focus();
+                          }
+                        } else if (e.key === "ArrowDown" && idx < safeBlocks.length - 1) {
+                          const nxt = safeBlocks[idx + 1];
+                          if (nxt && inputRefs.current[nxt.id]) {
+                            e.preventDefault();
+                            inputRefs.current[nxt.id]?.focus();
+                          }
                         } else if (e.ctrlKey && e.key.toLowerCase() === "b") {
                           e.preventDefault();
                           toggleInlineMark(idx, "bold");
@@ -484,7 +585,6 @@ export default function BlockEditor({
                     />
                   </div>
 
-                  {/* Render inline page mentions as clickable chips */}
                   {block.content.some((r) => r.type === "page_mention" || r.type === "date_mention") && (
                     <div style={{ display: "flex", gap: "6px", marginTop: "4px", flexWrap: "wrap" }}>
                       {block.content.map((r, ri) =>
@@ -496,11 +596,11 @@ export default function BlockEditor({
                             style={{ border: "none", cursor: "pointer" }}
                             onClick={() => r.page_id && onNavigate?.(`/page/${r.page_id}`)}
                           >
-                            @{r.title}
+                            [[{r.title}]]
                           </button>
                         ) : r.type === "date_mention" ? (
                           <span key={ri} className="ln-badge ln-badge-warn">
-                            📅 {r.date}
+                            <Calendar size={11} /> {r.date}
                           </span>
                         ) : null
                       )}
@@ -508,9 +608,9 @@ export default function BlockEditor({
                   )}
 
                   {block.type.startsWith("toggle") && !block.props.collapsed && block.children?.length > 0 && (
-                    <div style={{ paddingLeft: "20px", marginTop: "6px", borderLeft: "2px solid var(--border-hairline)" }}>
+                    <div style={{ paddingLeft: "22px", marginTop: "6px", borderLeft: "2px solid var(--border-subtle)" }}>
                       {block.children.map((ch) => (
-                        <div key={ch.id} style={{ fontSize: "14px", padding: "2px 0" }}>
+                        <div key={ch.id} style={{ fontSize: "14px", color: "var(--ink-secondary)", padding: "2px 0" }}>
                           {runsToText(ch.content)}
                         </div>
                       ))}
@@ -520,12 +620,12 @@ export default function BlockEditor({
               )}
 
               {slashIndex === idx && (
-                <div className="ln-slash-menu" role="listbox" aria-label="Slash Commands">
+                <div className="ob-popover" role="listbox" aria-label="Slash Commands">
                   {filteredSlash.map((opt) => (
                     <button
                       key={opt.type}
                       type="button"
-                      className="ln-nav-item"
+                      className="ob-tree-item"
                       onClick={() => {
                         updateAt(idx, (b) => ({
                           ...makeBlock(opt.type, textVal.startsWith("/") ? "" : textVal),
@@ -542,16 +642,15 @@ export default function BlockEditor({
               )}
 
               {inlineAiIdx === idx && (
-                <div className="ln-slash-menu" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "bold")}>Bold</button>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "italic")}>Italic</button>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "underline")}>Underline</button>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "strikethrough")}>Strike</button>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "code")}>Code</button>
-                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => toggleInlineMark(idx, "bg_color", { value: "yellow" })}>Highlight</button>
+                <div className="ob-popover" style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => toggleInlineMark(idx, "bold")}>Bold</button>
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => toggleInlineMark(idx, "italic")}>Italic</button>
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => toggleInlineMark(idx, "underline")}>Underline</button>
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => toggleInlineMark(idx, "strikethrough")}>Strike</button>
+                  <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => toggleInlineMark(idx, "code")}>Code</button>
                   <button
                     type="button"
-                    className="ln-btn ln-btn-sm"
+                    className="ln-btn ln-btn-ghost ln-btn-sm"
                     onClick={() =>
                       appendMention(idx, {
                         type: "date_mention",
@@ -560,12 +659,12 @@ export default function BlockEditor({
                       })
                     }
                   >
-                    +@Date
+                    + Date
                   </button>
                   {allPages[0] && (
                     <button
                       type="button"
-                      className="ln-btn ln-btn-sm"
+                      className="ln-btn ln-btn-ghost ln-btn-sm"
                       onClick={() =>
                         appendMention(idx, {
                           type: "page_mention",
@@ -574,19 +673,19 @@ export default function BlockEditor({
                         })
                       }
                     >
-                      +@{allPages[0].title.slice(0, 12)}
+                      + [[{allPages[0].title.slice(0, 14)}]]
                     </button>
                   )}
                   {pageId && (
                     <>
-                      <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" disabled={aiBusy} onClick={() => runInlineAi(idx, "rewrite")}>
-                        AI Rewrite
+                      <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" disabled={aiBusy} onClick={() => runInlineAi(idx, "rewrite")}>
+                        Rewrite
                       </button>
-                      <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" disabled={aiBusy} onClick={() => runInlineAi(idx, "summarize")}>
-                        AI Summarize
+                      <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" disabled={aiBusy} onClick={() => runInlineAi(idx, "summarize")}>
+                        Summarize
                       </button>
-                      <button type="button" className="ln-btn ln-btn-sm ln-btn-primary" disabled={aiBusy} onClick={() => runInlineAi(idx, "mermaid")}>
-                        AI Mermaid
+                      <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" disabled={aiBusy} onClick={() => runInlineAi(idx, "mermaid")}>
+                        Mermaid
                       </button>
                     </>
                   )}

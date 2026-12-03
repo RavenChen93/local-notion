@@ -1,0 +1,303 @@
+{
+  "directed": false,
+  "nodes": [
+    {
+      "id": "pages_project_overview",
+      "label": "project-overview.md",
+      "entity_type": "concept",
+      "community_id": 1,
+      "degree": 2,
+      "source_path": "pages/project-overview.md"
+    },
+    {
+      "id": "pages_project_overview_project_overview",
+      "label": "Project Overview",
+      "entity_type": "concept",
+      "community_id": 1,
+      "degree": 3,
+      "source_path": "pages/project-overview.md"
+    },
+    {
+      "id": "pages_project_overview_sprint_checklist",
+      "label": "Sprint Checklist",
+      "entity_type": "concept",
+      "community_id": 1,
+      "degree": 1,
+      "source_path": "pages/project-overview.md"
+    },
+    {
+      "id": "pages_weekly_sync",
+      "label": "weekly-sync.md",
+      "entity_type": "concept",
+      "community_id": 1,
+      "degree": 1,
+      "source_path": "pages/weekly-sync.md"
+    },
+    {
+      "id": "page_weekly_sync",
+      "label": "Weekly Sync Notes",
+      "entity_type": "page",
+      "community_id": 2,
+      "degree": 2,
+      "source_path": "pages/weekly-sync.md"
+    },
+    {
+      "id": "project_tasks",
+      "label": "Project Tasks",
+      "entity_type": "database",
+      "community_id": 0,
+      "degree": 3,
+      "source_path": "databases/project_tasks/_schema.json"
+    },
+    {
+      "id": "databases_project_tasks_rows_task_001",
+      "label": "Design storage sync contract",
+      "entity_type": "db_row",
+      "community_id": 0,
+      "degree": 1,
+      "source_path": "databases/project_tasks/rows/TASK-001.md"
+    },
+    {
+      "id": "databases_project_tasks_rows_task_002",
+      "label": "Implement SQLite FTS5 & watchdog sync",
+      "entity_type": "db_row",
+      "community_id": 0,
+      "degree": 1,
+      "source_path": "databases/project_tasks/rows/TASK-002.md"
+    },
+    {
+      "id": "TASK-003",
+      "label": "Configure team glossary for meeting studio",
+      "entity_type": "db_row",
+      "community_id": 0,
+      "degree": 1,
+      "source_path": "databases/project_tasks/data.csv"
+    },
+    {
+      "id": "page_overview",
+      "label": "Project Overview",
+      "entity_type": "page",
+      "community_id": 2,
+      "degree": 1,
+      "source_path": "pages/project-overview.md"
+    },
+    {
+      "id": "TASK-001",
+      "label": "Design storage sync contract",
+      "entity_type": "db_row",
+      "community_id": 3,
+      "degree": 0,
+      "source_path": "databases/project_tasks/rows/TASK-001.md"
+    },
+    {
+      "id": "TASK-002",
+      "label": "Implement SQLite FTS5 & watchdog sync",
+      "entity_type": "db_row",
+      "community_id": 4,
+      "degree": 0,
+      "source_path": "databases/project_tasks/rows/TASK-002.md"
+    }
+  ],
+  "links": [
+    {
+      "source": "pages_project_overview",
+      "target": "pages_project_overview_project_overview",
+      "relation_type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview",
+      "target": "pages_weekly_sync",
+      "relation_type": "references",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview_project_overview",
+      "target": "page_weekly_sync",
+      "relation_type": "parent_of",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview_project_overview",
+      "target": "pages_project_overview_sprint_checklist",
+      "relation_type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "page_weekly_sync",
+      "target": "page_overview",
+      "relation_type": "mentions",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "TASK-003",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "databases_project_tasks_rows_task_001",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "databases_project_tasks_rows_task_002",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    }
+  ],
+  "edges": [
+    {
+      "source": "pages_project_overview",
+      "target": "pages_project_overview_project_overview",
+      "relation_type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview",
+      "target": "pages_weekly_sync",
+      "relation_type": "references",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview_project_overview",
+      "target": "page_weekly_sync",
+      "relation_type": "parent_of",
+      "weight": 1.0
+    },
+    {
+      "source": "pages_project_overview_project_overview",
+      "target": "pages_project_overview_sprint_checklist",
+      "relation_type": "contains",
+      "weight": 1.0
+    },
+    {
+      "source": "page_weekly_sync",
+      "target": "page_overview",
+      "relation_type": "mentions",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "TASK-003",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "databases_project_tasks_rows_task_001",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    },
+    {
+      "source": "project_tasks",
+      "target": "databases_project_tasks_rows_task_002",
+      "relation_type": "contains_row",
+      "weight": 1.0
+    }
+  ],
+  "communities": [
+    {
+      "id": 0,
+      "label": "Community 0: Configure team glossary for meeting studio",
+      "size": 4,
+      "members": [
+        "TASK-003",
+        "databases_project_tasks_rows_task_001",
+        "databases_project_tasks_rows_task_002",
+        "project_tasks"
+      ]
+    },
+    {
+      "id": 1,
+      "label": "Community 1: project-overview.md",
+      "size": 4,
+      "members": [
+        "pages_project_overview",
+        "pages_project_overview_project_overview",
+        "pages_project_overview_sprint_checklist",
+        "pages_weekly_sync"
+      ]
+    },
+    {
+      "id": 2,
+      "label": "Community 2: Project Overview",
+      "size": 2,
+      "members": [
+        "page_overview",
+        "page_weekly_sync"
+      ]
+    },
+    {
+      "id": 3,
+      "label": "Community 3: Design storage sync contract",
+      "size": 1,
+      "members": [
+        "TASK-001"
+      ]
+    },
+    {
+      "id": 4,
+      "label": "Community 4: Implement SQLite FTS5 & watchdog sync",
+      "size": 1,
+      "members": [
+        "TASK-002"
+      ]
+    }
+  ],
+  "god_nodes": [
+    {
+      "id": "pages_project_overview_project_overview",
+      "label": "Project Overview",
+      "degree": 3
+    },
+    {
+      "id": "project_tasks",
+      "label": "Project Tasks",
+      "degree": 3
+    },
+    {
+      "id": "page_weekly_sync",
+      "label": "Weekly Sync Notes",
+      "degree": 2
+    },
+    {
+      "id": "pages_project_overview_sprint_checklist",
+      "label": "Sprint Checklist",
+      "degree": 1
+    },
+    {
+      "id": "databases_project_tasks_rows_task_001",
+      "label": "Design storage sync contract",
+      "degree": 1
+    },
+    {
+      "id": "databases_project_tasks_rows_task_002",
+      "label": "Implement SQLite FTS5 & watchdog sync",
+      "degree": 1
+    },
+    {
+      "id": "TASK-003",
+      "label": "Configure team glossary for meeting studio",
+      "degree": 1
+    },
+    {
+      "id": "page_overview",
+      "label": "Project Overview",
+      "degree": 1
+    },
+    {
+      "id": "TASK-001",
+      "label": "Design storage sync contract",
+      "degree": 0
+    },
+    {
+      "id": "TASK-002",
+      "label": "Implement SQLite FTS5 & watchdog sync",
+      "degree": 0
+    }
+  ],
+  "last_built_at": "2026-12-03T05:56:20Z"
+}

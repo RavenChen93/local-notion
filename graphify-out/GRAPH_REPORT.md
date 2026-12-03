@@ -1,4 +1,4 @@
-# Graph Report - local-notion  (2026-12-01)
+# Graph Report - local-notion  (2026-12-03)
 
 ## Corpus Check
 - 77 files · ~68,966 words
@@ -6,12 +6,12 @@
 - Unclassified: 7 file(s) not represented in the graph (top: .csv 3, (none) 2, .ini 2)
 
 ## Summary
-- 1211 nodes · 3619 edges · 63 communities (52 shown, 11 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 266 edges (avg confidence: 0.91)
+- 1211 nodes · 3609 edges · 65 communities (51 shown, 14 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 255 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `51fec7a2`
+- Built from commit: `33686d3c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,14 +47,12 @@
 - StorageError
 - apiJson
 - time
-- safety.py
+- vault.py
 - E2EServer
 - create_app
-- test_scaffold.py
 - WebSocketHub
 - App
 - test_tier1_f1_workspace.py
-- app.py
 - Local Storage, Bidirectional Sync, OpenJarvis/Graphify & API Contract (`Local Notion+`)
 - BlockEditor
 - test_tier1_f3_databases.py
@@ -76,6 +74,8 @@
 - 模組 B｜資料庫系統 × Google Sheets 試算表引擎（Hybrid DB + Sheets）
 - 7. `MountedFolder` Security, Path-Traversal Jail & 7 Document Extractors
 - 9.1 OpenJarvis 1.0.4 Integration
+- AudioRecorderManager
+- .broadcast_async
 
 ## God Nodes (most connected - your core abstractions)
 1. `ValidationError` - 61 edges
@@ -84,9 +84,9 @@
 4. `DatabaseStore` - 49 edges
 5. `NotFoundError` - 45 edges
 6. `VaultStore` - 45 edges
-7. `MeetingService` - 44 edges
+7. `MeetingService` - 43 edges
 8. `E2EServer` - 43 edges
-9. `MountManager` - 42 edges
+9. `MountManager` - 41 edges
 10. `_svc()` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -94,33 +94,25 @@
   CHANGELOG.md → backend/local_notion/storage/mounts.py
 - `10.5 Mounted Folders (`/api/mounts`)` --references--> `MountedFolder`  [INFERRED]
   docs/storage-sync-contract.md → backend/local_notion/storage/mounts.py
+- `v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成` --references--> `PageSnapshot`  [INFERRED]
+  CHANGELOG.md → backend/local_notion/storage/safety.py
+- `v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成` --references--> `WriteTokenRegistry`  [INFERRED]
+  CHANGELOG.md → backend/local_notion/storage/watcher.py
 - `1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities)` --references--> `MountedFolder`  [INFERRED]
   docs/pdm-phase1-scope.md → backend/local_notion/storage/mounts.py
-- `3. Phase 1 Vertical Slices Summary (5 Modules, 32 Features)` --references--> `MountedFolder`  [INFERRED]
-  docs/pdm-phase1-scope.md → backend/local_notion/storage/mounts.py
-- `7. `MountedFolder` Security, Path-Traversal Jail & 7 Document Extractors` --references--> `MountedFolder`  [INFERRED]
-  docs/storage-sync-contract.md → backend/local_notion/storage/mounts.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (63 total, 11 thin omitted)
+## Communities (65 total, 14 thin omitted)
 
 ### Community 0 - "Personal Notion+ 完整功能分析拆解報告"
 Cohesion: 0.20
 Nodes (10): A1. 基礎文字與清單區塊, A2. 技術、圖表與進階區塊, A3. 媒體、檔案與外部嵌入（Media & Embeds）, A4. 頁面外觀與多欄排版, Personal Notion+ 完整功能分析拆解報告, 建議分階段建置路線圖（Phased Build Plan）, 模組 A｜區塊編輯器與排版系統（Block Editor & Layout）, 模組 C｜會議錄音與分講者逐字稿工作坊（超越 Notion AI Meeting Notes） (+2 more)
 
-### Community 1 - "fts_index.py"
-Cohesion: 0.12
-Nodes (4): DatabaseSummary, _get_vault_lock(), PageFrontmatter, should_ignore_path()
-
 ### Community 2 - "conftest.py"
 Cohesion: 0.11
 Nodes (14): _allocate_free_port(), fresh_server(), _http_to_ws_url(), live_server(), m1_server(), _managed_server(), _read_log_tail(), seeded_mount_dir() (+6 more)
-
-### Community 3 - "start.py"
-Cohesion: 0.29
-Nodes (3): test_start_py_cli_parsing_and_help(), main(), parse_args()
 
 ### Community 4 - "package.json"
 Cohesion: 0.08
@@ -148,7 +140,7 @@ Nodes (19): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, l
 
 ### Community 10 - "SafetyManager"
 Cohesion: 0.05
-Nodes (35): ensure_vault_structure(), ConflictError, MountReadOnlyError, NotFoundError, PathSecurityError, sanitize_fts_query(), _assert_not_sensitive(), _decode_text_bytes() (+27 more)
+Nodes (36): ensure_vault_structure(), ConfirmationRequiredError, ConflictError, MountReadOnlyError, NotFoundError, PathSecurityError, sanitize_fts_query(), _assert_not_sensitive() (+28 more)
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.14
@@ -195,16 +187,16 @@ Cohesion: 0.16
 Nodes (36): activate_glossary(), ai_chat(), create_glossary(), create_meeting(), decide_ai_approval(), delete_byok_key(), delete_glossary(), get_ai_status() (+28 more)
 
 ### Community 27 - "ValidationError"
-Cohesion: 0.11
-Nodes (10): DatabasesSheetsTool, GraphifyKgTool, LocalFsTool, MeetingsAudioTool, SchedulerCronTool, ShellPythonTool, WorkspaceNotesTool, WorkspaceToolBase (+2 more)
+Cohesion: 0.12
+Nodes (9): DatabasesSheetsTool, GraphifyKgTool, LocalFsTool, MeetingsAudioTool, SchedulerCronTool, ShellPythonTool, WorkspaceNotesTool, WorkspaceToolBase (+1 more)
 
 ### Community 29 - "App.tsx"
 Cohesion: 0.16
 Nodes (20): 10.2 Pages (`/api/pages`), 10.3 Databases (`/api/databases`), BlockItem, DatabaseRow, DatabaseSchema, DbColumn, DbView, HealthStatus (+12 more)
 
 ### Community 30 - "StorageError"
-Cohesion: 0.13
-Nodes (8): AudioRecorderManager, list_audio_devices(), lock_audio_readonly(), measure_wav_duration(), normalize_audio_to_wav(), plan_audio_chunks(), write_synthetic_wav(), StorageError
+Cohesion: 0.14
+Nodes (8): lock_audio_readonly(), measure_wav_duration(), normalize_audio_to_wav(), plan_audio_chunks(), write_synthetic_wav(), StorageError, _clear_readonly(), _move_tree_safe()
 
 ### Community 31 - "apiJson"
 Cohesion: 0.24
@@ -214,13 +206,17 @@ Nodes (20): apiJson(), AiChatScreen(), handleDecision(), handleUndo(), loadStatu
 Cohesion: 0.27
 Nodes (8): collect_ws_events(), wait_until(), ws_events_session(), test_app_write_suppresses_echo_no_external_ws_event(), test_watcher_ignores_tmp_and_office_lock_files(), test_ws_events_external_file_created_indexes_and_broadcasts(), test_ws_events_external_file_deleted_unindexes_page(), test_ws_events_external_file_modified_creates_snapshot_and_updates()
 
-### Community 33 - "safety.py"
-Cohesion: 0.19
-Nodes (4): _clear_readonly(), _move_tree_safe(), compute_file_sha256(), compute_sha256()
+### Community 33 - "vault.py"
+Cohesion: 0.14
+Nodes (6): DatabaseSummary, _get_vault_lock(), PageFrontmatter, compute_file_sha256(), compute_sha256(), should_ignore_path()
 
 ### Community 34 - "E2EServer"
 Cohesion: 0.21
 Nodes (8): api_client(), E2EServer, m1_client(), test_delete_page_moves_to_trash_with_manifest(), test_page_edit_creates_snapshot_and_unified_diff(), test_purge_trash_with_confirm_true_removes_permanently(), test_restore_from_trash_recreates_file_and_index(), test_snapshot_restore_reverts_content_and_creates_safety_snapshot()
+
+### Community 37 - "WebSocketHub"
+Cohesion: 0.24
+Nodes (3): AppServices, _build_services(), WebSocketHub
 
 ### Community 38 - "App"
 Cohesion: 0.17
@@ -299,8 +295,8 @@ Cohesion: 0.33
 Nodes (6): Local Notion+ (Personal Workspace), 專案文件, 快速啟動（Windows 本機 Web App）, 自動化測試指令, 開發輔助工具與已驗證核心引擎, 開發進度（Phase 1 MVP ✅ 已完成）
 
 ### Community 58 - "AppSettings"
-Cohesion: 0.40
-Nodes (4): AppSettings, test_ensure_vault_structure_creates_canonical_dirs(), test_health_endpoint_and_spa_fallback(), test_sqlite_fts5_support()
+Cohesion: 0.33
+Nodes (5): AppSettings, test_ensure_vault_structure_creates_canonical_dirs(), test_health_endpoint_and_spa_fallback(), test_sqlite_fts5_support(), test_start_py_cli_parsing_and_help()
 
 ### Community 59 - "模組 B｜資料庫系統 × Google Sheets 試算表引擎（Hybrid DB + Sheets）"
 Cohesion: 0.40
@@ -315,22 +311,22 @@ Cohesion: 0.67
 Nodes (3): 9.1 OpenJarvis 1.0.4 Integration, 9.2 Graphify 0.9.124 Integration, 9. Official `openjarvis 1.0.4` & `graphifyy 0.9.124` Integration Contracts
 
 ## Knowledge Gaps
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PageSnapshot` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `safety.py`, `SafetyManager`, `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構`, `Changelog`, `9.1 OpenJarvis 1.0.4 Integration`?**
-  _High betweenness centrality (0.205) - this node is a cross-community bridge._
+- **Why does `PageSnapshot` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `SafetyManager`, `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構`, `Changelog`, `StorageError`, `9.1 OpenJarvis 1.0.4 Integration`?**
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `ValidationError` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
   _`ValidationError` has 15 INFERRED edges - model-reasoned connections that need verification._
-- **Should `fts_index.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
-- **Why does `1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities)` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `SafetyManager`, `App.tsx`?**
-  _High betweenness centrality (0.198) - this node is a cross-community bridge._
-- **Are the 14 inferred relationships involving `SafetyManager` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
-  _`SafetyManager` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **Should `conftest.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10804597701149425 - nodes in this community are weakly interconnected._
+- **Why does `1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities)` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `SafetyManager`, `App.tsx`?**
+  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+- **Are the 14 inferred relationships involving `SafetyManager` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
+  _`SafetyManager` has 14 INFERRED edges - model-reasoned connections that need verification._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.0784313725490196 - nodes in this community are weakly interconnected._
 - **Why does `DatabaseRow` connect `App.tsx` to `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)`?**
-  _High betweenness centrality (0.196) - this node is a cross-community bridge._
+  _High betweenness centrality (0.158) - this node is a cross-community bridge._

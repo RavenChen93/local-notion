@@ -1,0 +1,70 @@
+{
+  "id": "project_tasks",
+  "page_id": "pg_project_tasks",
+  "name": "Project Tasks",
+  "default_view_id": "vw_table",
+  "row_detail_mode": "side_drawer",
+  "columns": [
+    {"id": "col_title", "name": "Title", "type": "text", "width": 260, "config": {}},
+    {
+      "id": "col_status",
+      "name": "Status",
+      "type": "status",
+      "width": 140,
+      "config": {
+        "groups": {
+          "todo": [{"id": "opt_todo", "name": "Todo", "color": "gray"}],
+          "in_progress": [{"id": "opt_prog", "name": "In Progress", "color": "blue"}],
+          "complete": [{"id": "opt_done", "name": "Done", "color": "green"}]
+        }
+      }
+    },
+    {
+      "id": "col_priority",
+      "name": "Priority",
+      "type": "select",
+      "width": 120,
+      "config": {
+        "options": [
+          {"id": "pri_high", "name": "High", "color": "red"},
+          {"id": "pri_med", "name": "Medium", "color": "amber"},
+          {"id": "pri_low", "name": "Low", "color": "gray"}
+        ]
+      }
+    },
+    {"id": "col_due", "name": "Due Date", "type": "date", "width": 130, "config": {}},
+    {"id": "col_progress", "name": "Progress", "type": "number", "width": 120, "config": {"format": "percent", "precision": 0}},
+    {"id": "col_done", "name": "Done", "type": "checkbox", "width": 90, "config": {}}
+  ],
+  "views": [
+    {
+      "id": "vw_table",
+      "name": "Table",
+      "type": "table",
+      "filter_group": {"op": "and", "conditions": []},
+      "sorts": [{"column_id": "col_due", "direction": "asc"}],
+      "group_by": null,
+      "hidden_columns": []
+    },
+    {
+      "id": "vw_board",
+      "name": "Board",
+      "type": "board",
+      "filter_group": {"op": "and", "conditions": []},
+      "sorts": [],
+      "group_by": {"column_id": "col_status", "hide_empty": false, "collapsed": []},
+      "hidden_columns": []
+    },
+    {
+      "id": "vw_list",
+      "name": "List",
+      "type": "list",
+      "filter_group": {"op": "and", "conditions": []},
+      "sorts": [],
+      "group_by": null,
+      "hidden_columns": []
+    }
+  ],
+  "created_at": "2026-12-01T05:00:00Z",
+  "updated_at": "2026-12-01T05:00:00Z"
+}

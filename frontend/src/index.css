@@ -1,33 +1,78 @@
-:root {
-  /* Warm Local-First Paper & Ink Tokens */
-  --bg-canvas: #FBF9F5;
-  --bg-surface: #FFFFFF;
-  --bg-sidebar: #F3EFE6;
-  --bg-hover: #EAE4D7;
-  --bg-selected: #E6EEF9;
+:root,
+[data-theme="dark"] {
+  --bg-ribbon: #18181b;
+  --bg-tabbar: #161618;
+  --bg-sidebar: #1e1e22;
+  --bg-editor: #1e1e1e;
+  --bg-surface: #252529;
+  --bg-elevated: #2c2c32;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(124, 109, 240, 0.16);
+  --bg-selected-cell: rgba(124, 109, 240, 0.18);
 
-  --ink-primary: #1F1D1A;
-  --ink-secondary: #5C564E;
-  --ink-muted: #8C857B;
+  --ink-primary: #dcddde;
+  --ink-secondary: #a1a6b0;
+  --ink-muted: #6e737d;
 
-  --border-hairline: #E5DFD3;
-  --border-strong: #CBC3B4;
+  --border-subtle: #2a2a30;
+  --border-strong: #3a3a44;
 
-  --accent-primary: #2F6FED;
-  --accent-warm: #C85A32;
+  --accent: #7c6df0;
+  --accent-hover: #8f82f5;
+  --accent-ink: #ffffff;
+  --accent-warm: #e06c53;
 
-  --success: #1F7A4D;
-  --success-bg: #E7F4ED;
-  --warning: #B4690E;
-  --warning-bg: #FDF3E1;
-  --danger: #C93B3B;
-  --danger-bg: #FBEAEA;
-  --info: #2563EB;
-  --info-bg: #EFF6FF;
+  --success: #3fb97e;
+  --success-bg: rgba(63, 185, 126, 0.14);
+  --warning: #e0a444;
+  --warning-bg: rgba(224, 164, 68, 0.14);
+  --danger: #e55b5b;
+  --danger-bg: rgba(229, 91, 91, 0.15);
+  --info: #6ea8fe;
+  --info-bg: rgba(110, 168, 254, 0.14);
 
-  --font-sans: "Inter", "Noto Sans TC", "Microsoft JhengHei UI", system-ui, sans-serif;
+  --code-bg: #161619;
+  --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.48);
+
+  --font-sans: "Inter", "Noto Sans TC", "Microsoft JhengHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Newsreader", "Noto Serif TC", Georgia, serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg-ribbon: #f0f1f4;
+  --bg-tabbar: #eaecf0;
+  --bg-sidebar: #f6f7f9;
+  --bg-editor: #ffffff;
+  --bg-surface: #f8f9fb;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-active: rgba(108, 92, 231, 0.11);
+  --bg-selected-cell: rgba(108, 92, 231, 0.12);
+
+  --ink-primary: #1f2328;
+  --ink-secondary: #57606a;
+  --ink-muted: #8b949e;
+
+  --border-subtle: #e5e7eb;
+  --border-strong: #d0d5dd;
+
+  --accent: #6c5ce7;
+  --accent-hover: #5a4bd1;
+  --accent-ink: #ffffff;
+  --accent-warm: #d9534f;
+
+  --success: #1a7f4b;
+  --success-bg: #e7f6ee;
+  --warning: #a66208;
+  --warning-bg: #fdf3e1;
+  --danger: #cf222e;
+  --danger-bg: #ffebe9;
+  --info: #2563eb;
+  --info-bg: #eff6ff;
+
+  --code-bg: #f4f5f7;
+  --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.14);
 }
 
 *,
@@ -36,13 +81,18 @@
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  height: 100%;
   margin: 0;
-  background-color: var(--bg-canvas);
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-editor);
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -51,160 +101,359 @@ input,
 select,
 textarea {
   font-family: inherit;
+  color: inherit;
 }
 
-.ln-shell {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 100vh;
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 140, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 140, 0.45);
 }
 
-.ln-shell.sidebar-collapsed {
-  grid-template-columns: 0px 1fr;
-}
-
-.ln-sidebar {
-  background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border-hairline);
-  padding: 14px 12px;
+/* ============================================================================
+   Obsidian 4-Zone Desktop Shell
+   ============================================================================ */
+.ob-app {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  overflow-y: auto;
-  max-height: 100vh;
-  position: sticky;
-  top: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
 }
 
-.ln-shell.sidebar-collapsed .ln-sidebar {
-  display: none;
-}
-
-.ln-brand {
+.ob-workspace {
   display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 1. Left Icon Ribbon (44px) */
+.ob-ribbon {
+  width: 44px;
+  flex-shrink: 0;
+  background-color: var(--bg-ribbon);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--ink-primary);
-  padding: 2px 4px;
+  padding: 10px 0;
+  user-select: none;
 }
 
-.ln-brand-left {
+.ob-ribbon-group {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.ln-brand-mark {
+.ob-ribbon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background-color: var(--accent-warm);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.ln-section-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  padding: 4px 8px 2px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.ln-nav-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ln-nav-item {
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  color: var(--ink-secondary);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  user-select: none;
-  border: none;
-  background: transparent;
-  width: 100%;
-  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
-.ln-nav-item:hover {
+.ob-ribbon-btn:hover {
   background-color: var(--bg-hover);
   color: var(--ink-primary);
 }
 
-.ln-nav-item.active {
-  background-color: var(--bg-selected);
-  color: var(--accent-primary);
-  font-weight: 600;
+.ob-ribbon-btn.active {
+  background-color: var(--bg-active);
+  color: var(--accent);
 }
 
-.ln-viewport {
+/* 2. Left File Explorer Sidebar (248px) */
+.ob-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 100vh;
+  min-height: 0;
+  user-select: none;
 }
 
-.ln-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background-color: rgba(251, 249, 245, 0.92);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--border-hairline);
-  padding: 8px 20px;
+.ob-sidebar-header {
+  height: 38px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
 }
 
-.ln-main {
-  padding: 28px 40px 64px;
-  max-width: 860px;
+.ob-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 6px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ob-tree-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ob-tree-item {
   width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ob-tree-item:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.ob-tree-item.active {
+  background-color: var(--bg-active);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.ob-tree-item-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ob-icon-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+/* 3. Center Pane (Tab Bar + Frameless Canvas) */
+.ob-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-editor);
+  min-height: 0;
+}
+
+.ob-tabbar {
+  height: 38px;
+  flex-shrink: 0;
+  background-color: var(--bg-tabbar);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 8px;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.ob-tab {
+  height: 32px;
+  max-width: 200px;
+  padding: 0 10px;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ob-tab:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.ob-tab.active {
+  background-color: var(--bg-editor);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.ob-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-view-header {
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.ob-canvas-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 36px 48px 96px;
+}
+
+.ob-canvas-scroll.full-bleed {
+  padding: 20px 24px 48px;
+}
+
+.ob-reading-col {
+  max-width: 740px;
   margin: 0 auto;
+  width: 100%;
 }
 
-.ln-main.full-width {
+.ob-reading-col.full-width {
   max-width: 100%;
-  padding: 20px 28px 64px;
 }
 
-.ln-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  padding: 20px;
+/* 4. Right Collapsible Inspector Panel (320px) */
+.ob-right-panel {
+  width: 320px;
+  flex-shrink: 0;
+  background-color: var(--bg-sidebar);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
+.ob-right-tabs {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ob-right-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.ob-right-tab:hover {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
+.ob-right-tab.active {
+  background-color: var(--bg-active);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.ob-right-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 5. Bottom Status Bar (26px) */
+.ob-statusbar {
+  height: 26px;
+  flex-shrink: 0;
+  background-color: var(--bg-ribbon);
+  border-top: 1px solid var(--border-subtle);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  user-select: none;
+}
+
+.ob-status-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ============================================================================
+   Shared Controls (Crisp, Quiet, Desktop-Native)
+   ============================================================================ */
 .ln-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
@@ -212,25 +461,27 @@ textarea {
   background-color: var(--bg-surface);
   color: var(--ink-primary);
   cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .ln-btn:hover:not(:disabled) {
-  background-color: var(--bg-hover);
+  background-color: var(--bg-elevated);
 }
 
 .ln-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .ln-btn-primary {
-  background-color: var(--accent-primary);
-  border-color: var(--accent-primary);
-  color: #ffffff;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .ln-btn-primary:hover:not(:disabled) {
-  background-color: #2359c9;
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .ln-btn-warm {
@@ -245,6 +496,17 @@ textarea {
   color: var(--danger);
 }
 
+.ln-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-secondary);
+}
+
+.ln-btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  color: var(--ink-primary);
+}
+
 .ln-btn-sm {
   padding: 3px 8px;
   font-size: 12px;
@@ -253,161 +515,181 @@ textarea {
 .ln-input,
 .ln-select,
 .ln-textarea {
-  padding: 7px 10px;
+  padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--ink-primary);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .ln-input:focus,
 .ln-select:focus,
 .ln-textarea:focus {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: -1px;
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ln-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 16px;
 }
 
 .ln-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .ln-badge-ok {
   background-color: var(--success-bg);
   color: var(--success);
 }
-
 .ln-badge-loading,
 .ln-badge-warn {
   background-color: var(--warning-bg);
   color: var(--warning);
 }
-
 .ln-badge-error {
   background-color: var(--danger-bg);
   color: var(--danger);
 }
-
 .ln-badge-info {
   background-color: var(--info-bg);
   color: var(--info);
 }
 
 .ln-meta {
-  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
 }
 
-/* Page & Block Editor (S02) */
-.ln-page-cover {
-  height: 120px;
-  border-radius: 10px;
-  margin-bottom: 16px;
-  background: linear-gradient(120deg, #E8D5B7 0%, #C85A32 100%);
-  background-size: cover;
-  background-position: center;
-}
-
-.ln-page-title-input {
+/* ============================================================================
+   Frameless Obsidian Live-Preview Editor
+   ============================================================================ */
+.ob-title-input {
   width: 100%;
   border: none;
   background: transparent;
   font-size: 32px;
-  line-height: 1.25;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
-  resize: none;
-  overflow-wrap: anywhere;
-  padding: 4px 0;
+  padding: 0;
+  margin: 0 0 12px;
 }
 
-.ln-page-title-input:focus {
+.ob-title-input:focus {
   outline: none;
 }
 
-.ln-block-row {
+.ob-properties {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 0;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.ob-block-line {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 3px 0;
-  border-radius: 6px;
+  gap: 6px;
+  padding: 2px 0;
+  border-radius: 4px;
 }
 
-.ln-block-row:hover .ln-block-gutter {
-  opacity: 1;
-}
-
-.ln-block-gutter {
-  opacity: 0.25;
+.ob-block-gutter {
+  width: 40px;
+  margin-left: -46px;
+  padding-top: 3px;
   display: flex;
+  justify-content: flex-end;
   gap: 2px;
-  padding-top: 4px;
+  opacity: 0;
+  transition: opacity 120ms ease;
   flex-shrink: 0;
 }
 
-.ln-block-input {
+.ob-block-line:hover .ob-block-gutter,
+.ob-block-line:focus-within .ob-block-gutter {
+  opacity: 1;
+}
+
+.ob-block-input {
   width: 100%;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  border: none;
   background: transparent;
   color: var(--ink-primary);
-  padding: 4px 6px;
+  padding: 2px 0;
   font-size: inherit;
-  line-height: 1.55;
-  resize: vertical;
-}
-
-.ln-block-input:focus {
+  line-height: 1.65;
   outline: none;
-  border-color: var(--border-hairline);
-  background-color: var(--bg-surface);
 }
 
-.ln-callout {
-  background-color: var(--warning-bg);
-  border-left: 4px solid var(--warning);
-  border-radius: 8px;
-  padding: 12px 14px;
+.ob-block-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.ob-callout {
+  background-color: var(--bg-active);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px 14px;
   width: 100%;
 }
 
-.ln-code-block {
-  background-color: #1F1D1A;
-  color: #FBF9F5;
+.ob-quote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 14px;
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+.ob-code-wrap {
+  background-color: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
   font-family: var(--font-mono);
   font-size: 13px;
-  border-radius: 8px;
-  padding: 12px;
-  width: 100%;
 }
 
-.ln-slash-menu {
+.ob-popover {
   position: relative;
-  z-index: 20;
-  background-color: var(--bg-surface);
+  z-index: 25;
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(31, 29, 26, 0.12);
+  box-shadow: var(--shadow-pop);
   padding: 6px;
+  margin-top: 4px;
   max-height: 260px;
   overflow-y: auto;
-  margin-top: 4px;
 }
 
-/* Spreadsheet Grid (S03) */
+/* ============================================================================
+   Spreadsheet Grid & Kanban (S03)
+   ============================================================================ */
 .ln-grid-wrap {
-  overflow-x: auto;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
+  background-color: var(--bg-editor);
 }
 
 .ln-grid-table {
@@ -422,8 +704,8 @@ textarea {
   z-index: 5;
   background-color: var(--bg-sidebar);
   border-bottom: 1px solid var(--border-strong);
-  border-right: 1px solid var(--border-hairline);
-  padding: 8px 10px;
+  border-right: 1px solid var(--border-subtle);
+  padding: 7px 10px;
   text-align: left;
   font-weight: 600;
   color: var(--ink-secondary);
@@ -431,8 +713,8 @@ textarea {
 }
 
 .ln-grid-cell {
-  border-bottom: 1px solid var(--border-hairline);
-  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
   padding: 6px 10px;
   min-width: 110px;
   cursor: cell;
@@ -441,18 +723,17 @@ textarea {
 }
 
 .ln-grid-cell.in-range {
-  background-color: var(--bg-selected);
+  background-color: var(--bg-selected-cell);
 }
 
 .ln-grid-cell.active-cell {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
-  background-color: #F4F8FF;
 }
 
 .ln-kanban {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   overflow-x: auto;
   padding-bottom: 12px;
 }
@@ -460,33 +741,36 @@ textarea {
 .ln-kanban-col {
   min-width: 260px;
   background-color: var(--bg-sidebar);
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* Modal & Right Drawer */
+/* ============================================================================
+   Command Palette Modal & Right Drawer
+   ============================================================================ */
 .ln-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background-color: rgba(31, 29, 26, 0.36);
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 64px 16px;
+  padding: 72px 16px;
 }
 
 .ln-modal {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: 10px;
   width: 100%;
-  max-width: 640px;
-  box-shadow: 0 18px 40px rgba(31, 29, 26, 0.2);
+  max-width: 600px;
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
 
@@ -494,52 +778,41 @@ textarea {
   position: fixed;
   top: 0;
   right: 0;
-  bottom: 0;
-  width: 400px;
+  bottom: 26px;
+  width: 420px;
   max-width: 100vw;
   z-index: 30;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-sidebar);
   border-left: 1px solid var(--border-strong);
-  box-shadow: -8px 0 28px rgba(31, 29, 26, 0.12);
-  padding: 20px;
+  box-shadow: var(--shadow-pop);
+  padding: 18px;
   overflow-y: auto;
 }
 
 .ln-toast {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 36px;
+  right: 16px;
   z-index: 50;
-  background-color: var(--ink-primary);
-  color: #ffffff;
-  padding: 10px 16px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  color: var(--ink-primary);
+  padding: 8px 14px;
   border-radius: 8px;
   font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  box-shadow: var(--shadow-pop);
 }
 
-@media (max-width: 767px) {
-  .ln-shell {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .ob-right-panel {
+    display: none;
   }
-
-  .ln-sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 260px;
-    z-index: 30;
+  .ob-canvas-scroll {
+    padding: 20px 18px 64px;
   }
-
-  .ln-main,
-  .ln-main.full-width {
-    padding: 16px;
-  }
-
-  .ln-drawer {
-    width: 100vw;
+  .ob-block-gutter {
+    margin-left: 0;
+    width: auto;
+    opacity: 0.7;
   }
 }
