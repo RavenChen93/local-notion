@@ -1,8 +1,8 @@
 {
   "CHANGELOG.md": {
-    "mtime": 1796292392.4771576,
-    "seen": 1796292405.881475,
-    "ast_hash": "8b2ff553e74c4b044f3a10883ad26c59",
+    "mtime": 1796293647.6206856,
+    "seen": 1796293716.9933484,
+    "ast_hash": "e4cc29aa99f9e32649f3ad7782b896c7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796292157.5762079,
-    "seen": 1796292405.8814356,
-    "ast_hash": "87482fef639589bbe6b0b570c47a0df0",
+    "mtime": 1796293644.8857503,
+    "seen": 1796293716.9933023,
+    "ast_hash": "e1c97741d6c34084757a47ae1403cecf",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "frontend/src/index.css": {
-    "mtime": 1796292066.524269,
-    "seen": 1796292405.881448,
-    "ast_hash": "6e39b3999a3654bf2e1da0f06b1bb246",
+    "mtime": 1796293554.0199225,
+    "seen": 1796293716.9933188,
+    "ast_hash": "67f5a6c06d0393092d1af4950df59bd3",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/BlockEditor.tsx": {
-    "mtime": 1796291925.905926,
-    "seen": 1796292405.88144,
-    "ast_hash": "16f6de155d665d901f3dd5ed7e719173",
+    "mtime": 1796293589.985278,
+    "seen": 1796293716.9933093,
+    "ast_hash": "b6c7588fbeeeddcef25c28dfba0ae3e0",
     "semantic_hash": ""
   },
   "frontend/src/components/CommandModal.tsx": {
@@ -474,15 +474,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabaseView.tsx": {
-    "mtime": 1796291987.9446466,
-    "seen": 1796292405.881442,
-    "ast_hash": "9e36fd34bcda44e8863a4c5801a24b0b",
+    "mtime": 1796293594.5134451,
+    "seen": 1796293716.993312,
+    "ast_hash": "abe0148c8d883325214b23fa154b85fa",
     "semantic_hash": ""
   },
   "frontend/src/components/MeetingStudio.tsx": {
-    "mtime": 1796291223.187937,
-    "seen": 1796291280.5509665,
-    "ast_hash": "f6bd87311e96c232774c0ba98a967ba7",
+    "mtime": 1796293599.1455479,
+    "seen": 1796293716.993313,
+    "ast_hash": "7e61a06497d89344442e577696043721",
     "semantic_hash": ""
   },
   "frontend/src/components/tiptapCodec.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796292391.4222672,
-    "seen": 1796292405.8814785,
-    "ast_hash": "9698c0a9e98497519080ae0d67f53147",
+    "mtime": 1796293646.3006985,
+    "seen": 1796293716.9933522,
+    "ast_hash": "ea04aba0e4058280f2fe2d74a1d24ed0",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/Tables.test.tsx": {

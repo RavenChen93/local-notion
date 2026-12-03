@@ -1174,22 +1174,30 @@ export default function BlockEditor({
   }, [editor, pageId, blocks]);
 
   const updateBubbleMenu = useCallback((ed: any) => {
-    if (!containerRef.current || !ed || ed.state.selection.empty || !ed.isEditable) {
+    if (!containerRef.current || !ed || !ed.isEditable) {
+      setBubblePos(null);
+      return;
+    }
+    const sel = ed.state.selection;
+    // Ignore empty selections and atom NodeSelections (e.g. TOC / Mermaid / Math focus on load)
+    if (sel.empty || sel.node) {
+      setBubblePos(null);
+      return;
+    }
+    const selectedText = ed.state.doc.textBetween(sel.from, sel.to, " ").trim();
+    if (!selectedText) {
       setBubblePos(null);
       return;
     }
     try {
-      const { from, to } = ed.state.selection;
+      const { from, to } = sel;
       const start = ed.view.coordsAtPos(from);
       const end = ed.view.coordsAtPos(to);
       const rect = containerRef.current.getBoundingClientRect();
       const midX = (start.left + end.right) / 2 - rect.left;
       const top = Math.max(4, start.top - rect.top - 44);
-      const halfBar = 205;
-      const clampedLeft =
-        rect.width <= halfBar * 2
-          ? rect.width / 2
-          : Math.max(halfBar, Math.min(midX, rect.width - halfBar));
+      const barWidth = 390;
+      const clampedLeft = Math.max(4, Math.min(midX - barWidth / 2, Math.max(4, rect.width - barWidth - 4)));
       setBubblePos({ top, left: clampedLeft });
     } catch {
       setBubblePos(null);

@@ -910,19 +910,20 @@ export default function DatabaseView({ dbId }: Props) {
           const todayStr = new Date().toISOString().slice(0, 10);
           return (
             <div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <strong style={{ fontSize: "15px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <strong style={{ fontSize: "15px", whiteSpace: "nowrap" }}>
                     {calCursor.year} 年 {calCursor.month + 1} 月
                   </strong>
                   <span className="ln-meta">
-                    {dateCol ? `依據欄位「${dateCol.name}」· 拖曳卡片至日期格即可改期` : "（請新增日期欄位以啟用拖曳改期）"}
+                    {dateCol ? `依據「${dateCol.name}」· 拖曳卡片可改期` : "（請新增日期欄位以啟用拖曳改期）"}
                   </span>
                 </div>
-                <div style={{ display: "flex", gap: "4px" }}>
+                <div style={{ display: "flex", gap: "4px", flexShrink: 0 }}>
                   <button
                     type="button"
                     className="ln-btn ln-btn-sm"
+                    style={{ whiteSpace: "nowrap" }}
                     onClick={() =>
                       setCalCursor((c) => (c.month === 0 ? { year: c.year - 1, month: 11 } : { year: c.year, month: c.month - 1 }))
                     }
@@ -932,6 +933,7 @@ export default function DatabaseView({ dbId }: Props) {
                   <button
                     type="button"
                     className="ln-btn ln-btn-sm"
+                    style={{ whiteSpace: "nowrap" }}
                     onClick={() => {
                       const n = new Date();
                       setCalCursor({ year: n.getFullYear(), month: n.getMonth() });
@@ -942,6 +944,7 @@ export default function DatabaseView({ dbId }: Props) {
                   <button
                     type="button"
                     className="ln-btn ln-btn-sm"
+                    style={{ whiteSpace: "nowrap" }}
                     onClick={() =>
                       setCalCursor((c) => (c.month === 11 ? { year: c.year + 1, month: 0 } : { year: c.year, month: c.month + 1 }))
                     }
@@ -950,7 +953,8 @@ export default function DatabaseView({ dbId }: Props) {
                   </button>
                 </div>
               </div>
-              <div className="ln-cal-grid">
+              <div className="ln-cal-scroll">
+                <div className="ln-cal-grid">
                 {["日", "一", "二", "三", "四", "五", "六"].map((w) => (
                   <div key={w} className="ln-cal-weekday">
                     週{w}
@@ -990,6 +994,7 @@ export default function DatabaseView({ dbId }: Props) {
                     </div>
                   );
                 })}
+                </div>
               </div>
             </div>
           );
@@ -1066,7 +1071,7 @@ export default function DatabaseView({ dbId }: Props) {
           <table className="ln-grid-table">
             <thead>
               <tr>
-                <th className={freezeFirstCol ? "ln-db-sticky-id" : ""} style={{ width: "84px", minWidth: "84px" }}>ID</th>
+                <th className={freezeFirstCol ? "ln-db-sticky-id" : ""} style={{ width: "96px", minWidth: "96px", maxWidth: "96px" }}>ID</th>
                 {columns.map((col, cIdx) => {
                   const sortSpec = (activeView?.sorts || []).find((s) => s.column_id === col.id);
                   const isSticky = freezeFirstCol && cIdx === 0;

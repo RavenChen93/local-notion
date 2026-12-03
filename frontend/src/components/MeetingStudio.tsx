@@ -30,6 +30,66 @@ function fmtTime(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
+function renderSummaryMarkdown(md: string) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const nodes: React.ReactNode[] = [];
+  let bullets: string[] = [];
+
+  const flushBullets = (keyPrefix: number) => {
+    if (bullets.length === 0) return;
+    nodes.push(
+      <ul key={`ul-${keyPrefix}`} style={{ margin: "6px 0 10px", paddingLeft: "20px", lineHeight: 1.75 }}>
+        {bullets.map((b, i) => (
+          <li key={i} style={{ margin: "3px 0" }}>
+            {b}
+          </li>
+        ))}
+      </ul>
+    );
+    bullets = [];
+  };
+
+  lines.forEach((raw, idx) => {
+    const line = raw.trim();
+    if (!line) {
+      flushBullets(idx);
+      return;
+    }
+    if (/^[-*+]\s+/.test(line)) {
+      bullets.push(line.replace(/^[-*+]\s+/, ""));
+      return;
+    }
+    flushBullets(idx);
+    if (line.startsWith("### ")) {
+      nodes.push(
+        <h4 key={`h3-${idx}`} style={{ margin: "12px 0 4px", fontSize: "14.5px", fontWeight: 600 }}>
+          {line.slice(4)}
+        </h4>
+      );
+    } else if (line.startsWith("## ")) {
+      nodes.push(
+        <h3 key={`h2-${idx}`} style={{ margin: "12px 0 6px", fontSize: "16px", fontWeight: 600 }}>
+          {line.slice(3)}
+        </h3>
+      );
+    } else if (line.startsWith("# ")) {
+      nodes.push(
+        <h2 key={`h1-${idx}`} style={{ margin: "12px 0 6px", fontSize: "18px", fontWeight: 700 }}>
+          {line.slice(2)}
+        </h2>
+      );
+    } else {
+      nodes.push(
+        <p key={`p-${idx}`} style={{ margin: "4px 0", lineHeight: 1.75 }}>
+          {line}
+        </p>
+      );
+    }
+  });
+  flushBullets(lines.length);
+  return nodes;
+}
+
 export default function MeetingStudio({ meetingId, databases, onNavigate }: Props) {
   const [meeting, setMeeting] = useState<any>(null);
   const [glossaries, setGlossaries] = useState<any[]>([]);
@@ -324,8 +384,8 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
           <section>
             <div className="mtg-section-label">會議重點</div>
             {meeting?.summary_md ? (
-              <div style={{ whiteSpace: "pre-wrap", fontSize: "15px", lineHeight: 1.75, color: "var(--ink-primary)" }}>
-                {meeting.summary_md}
+              <div style={{ fontSize: "15px", color: "var(--ink-primary)" }}>
+                {renderSummaryMarkdown(meeting.summary_md)}
               </div>
             ) : (
               <div style={{ fontSize: "14px", color: "var(--ink-muted)", padding: "8px 0" }}>
@@ -351,13 +411,19 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
               <div>
                 {actionItems.map((item: any) => (
                   <div key={item.id} className="mtg-action-item">
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <CheckCircle2 size={15} color={item.exported_row_id ? "#2b6a45" : "var(--ink-muted)"} />
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0, flexWrap: "wrap" }}>
+                      <CheckCircle2 size={15} style={{ flexShrink: 0 }} color={item.exported_row_id ? "#2b6a45" : "var(--ink-muted)"} />
                       <span>{item.title}</span>
-                      {item.assignee && <span className="ln-tag-pill ln-tag-gray">@{item.assignee}</span>}
+                      {item.assignee && (
+                        <span className="ln-tag-pill ln-tag-gray" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+                          @{item.assignee}
+                        </span>
+                      )}
                     </div>
                     {item.exported_row_id && (
-                      <span className="ln-badge ln-badge-ok">已入表 {item.exported_row_id}</span>
+                      <span className="ln-badge ln-badge-ok" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+                        已入表 {item.exported_row_id}
+                      </span>
                     )}
                   </div>
                 ))}

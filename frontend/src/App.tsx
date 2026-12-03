@@ -479,6 +479,11 @@ export default function App() {
   }, [refreshWorkspace]);
 
   useEffect(() => {
+    const main = document.querySelector(".ob-canvas-scroll");
+    if (main) main.scrollTop = 0;
+  }, [route]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
