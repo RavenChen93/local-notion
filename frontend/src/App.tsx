@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bot,
   ChevronDown,
@@ -154,6 +154,7 @@ function PageEditorScreen({
   const [error, setError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [snapshots, setSnapshots] = useState<any[]>([]);
+  const saveTimerRef = useRef<number | null>(null);
 
   const loadPage = useCallback(async () => {
     setError(null);
@@ -162,7 +163,7 @@ function PageEditorScreen({
       setPage(p);
       onActivePageLoaded(p);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load note");
+      setError(err instanceof Error ? err.message : "無法載入筆記");
       onActivePageLoaded(null);
     }
   }, [pageId, onActivePageLoaded]);
@@ -170,25 +171,40 @@ function PageEditorScreen({
   useEffect(() => {
     setHistoryOpen(false);
     loadPage();
-    return () => onActivePageLoaded(null);
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      onActivePageLoaded(null);
+    };
   }, [loadPage, onActivePageLoaded]);
 
-  const persistUpdate = async (patch: Record<string, any>) => {
-    if (!page) return;
+  const persistUpdate = useCallback(
+    async (targetId: string, patch: Record<string, any>, silent = false) => {
+      setSaving(true);
+      try {
+        const updated = await apiJson<PageDetail>(`/api/pages/${targetId}`, {
+          method: "PUT",
+          body: JSON.stringify(patch),
+        });
+        if (!silent) {
+          setPage(updated);
+        }
+        onActivePageLoaded(updated);
+        onWorkspaceChanged();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "儲存失敗");
+      } finally {
+        setSaving(false);
+      }
+    },
+    [onActivePageLoaded, onWorkspaceChanged]
+  );
+
+  const scheduleBlockSave = (targetId: string, nextBlocks: BlockItem[]) => {
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     setSaving(true);
-    try {
-      const updated = await apiJson<PageDetail>(`/api/pages/${page.id}`, {
-        method: "PUT",
-        body: JSON.stringify(patch),
-      });
-      setPage(updated);
-      onActivePageLoaded(updated);
-      onWorkspaceChanged();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save note");
-    } finally {
-      setSaving(false);
-    }
+    saveTimerRef.current = window.setTimeout(() => {
+      persistUpdate(targetId, { blocks: nextBlocks, create_snapshot: false }, true);
+    }, 550);
   };
 
   if (error && !page) return <div className="ln-badge ln-badge-error" role="alert">{error}</div>;
@@ -203,16 +219,16 @@ function PageEditorScreen({
 
   return (
     <div style={{ fontFamily, fontSize: page.small_text ? "13.5px" : "15px" }}>
-      {/* Subtle top action row (Obsidian minimal header) */}
+      {/* Subtle top action row (MUJI minimal header) */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
         <span className="ln-meta">
-          {page.file_path} {saving ? "· Saving..." : ""}
+          {page.file_path} {saving ? "· 自動儲存中..." : "· 已同步"}
         </span>
         <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
           <button
             type="button"
             className="ob-icon-btn"
-            title="Properties"
+            title="頁面屬性（字體 / 寬版）"
             onClick={() => setShowProps((v) => !v)}
           >
             <ChevronDown size={15} />
@@ -220,23 +236,23 @@ function PageEditorScreen({
           <button
             type="button"
             className="ob-icon-btn"
-            title="Toggle favorite"
-            onClick={() => persistUpdate({ is_favorite: !page.is_favorite, create_snapshot: false })}
+            title="加入 / 取消星號收藏"
+            onClick={() => persistUpdate(page.id, { is_favorite: !page.is_favorite, create_snapshot: false })}
           >
             <Star size={14} fill={page.is_favorite ? "var(--warning)" : "none"} color={page.is_favorite ? "var(--warning)" : "currentColor"} />
           </button>
           <button
             type="button"
             className="ob-icon-btn"
-            title={page.locked ? "Unlock note" : "Lock note"}
-            onClick={() => persistUpdate({ locked: !page.locked, create_snapshot: false })}
+            title={page.locked ? "解除鎖定" : "鎖定頁面防止誤改"}
+            onClick={() => persistUpdate(page.id, { locked: !page.locked, create_snapshot: false })}
           >
             {page.locked ? <Lock size={14} color="var(--warning)" /> : <Unlock size={14} />}
           </button>
           <button
             type="button"
             className="ob-icon-btn"
-            title="Snapshot history"
+            title="歷史版本快照"
             onClick={async () => {
               setHistoryOpen(true);
               const sn = await apiJson<{ items: any[] }>(`/api/snapshots?target_id=${encodeURIComponent(pageId)}`);
@@ -248,11 +264,11 @@ function PageEditorScreen({
           <button
             type="button"
             className="ob-icon-btn"
-            title="Move to trash"
+            title="移至垃圾桶"
             onClick={async () => {
               await apiJson(`/api/pages/${page.id}`, { method: "DELETE" });
               onWorkspaceChanged();
-              onNavigate("/", "Home");
+              onNavigate("/", "首頁");
             }}
           >
             <Trash2 size={14} />
@@ -260,38 +276,39 @@ function PageEditorScreen({
         </div>
       </div>
 
-      {/* Obsidian-style frameless title */}
+      {/* Frameless Notion/Obsidian title */}
       <input
         className="ob-title-input"
         value={page.title}
         disabled={page.locked}
+        placeholder="無標題筆記"
         onChange={(e) => setPage({ ...page, title: e.target.value })}
-        onBlur={() => persistUpdate({ title: page.title })}
+        onBlur={() => persistUpdate(page.id, { title: page.title })}
       />
 
-      {/* Collapsible Obsidian Properties Bar */}
+      {/* Collapsible Properties Bar */}
       {showProps && (
         <div className="ob-properties">
-          <span>Font:</span>
+          <span>字體：</span>
           <select
             className="ln-select"
             style={{ fontSize: "12px", padding: "2px 6px" }}
             value={page.font}
             disabled={page.locked}
-            onChange={(e) => persistUpdate({ font: e.target.value, create_snapshot: false })}
+            onChange={(e) => persistUpdate(page.id, { font: e.target.value, create_snapshot: false })}
           >
-            <option value="sans">Sans</option>
-            <option value="serif">Serif</option>
-            <option value="mono">Mono</option>
+            <option value="sans">無襯線黑體 (Sans)</option>
+            <option value="serif">明體襯線 (Serif)</option>
+            <option value="mono">等寬字體 (Mono)</option>
           </select>
           <label style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
             <input
               type="checkbox"
               checked={page.full_width}
               disabled={page.locked}
-              onChange={(e) => persistUpdate({ full_width: e.target.checked, create_snapshot: false })}
+              onChange={(e) => persistUpdate(page.id, { full_width: e.target.checked, create_snapshot: false })}
             />
-            Full width
+            滿版寬度
           </label>
           {page.tags?.length > 0 && (
             <div style={{ display: "flex", gap: "4px" }}>
@@ -305,19 +322,19 @@ function PageEditorScreen({
 
       {page.locked && (
         <div className="ln-badge ln-badge-warn" style={{ marginBottom: "14px" }}>
-          Locked against edits. Click the lock icon above to unlock.
+          此筆記已鎖定。點擊右上角鎖頭圖示即可解除鎖定。
         </div>
       )}
 
       <BlockEditor
         pageId={page.id}
         blocks={page.blocks}
-        locked={page.locked}
+        readOnly={page.locked}
         allPages={allPages}
         onNavigate={onNavigate}
         onChange={(nextBlocks: BlockItem[]) => {
-          setPage({ ...page, blocks: nextBlocks });
-          persistUpdate({ blocks: nextBlocks });
+          setPage((prev) => (prev ? { ...prev, blocks: nextBlocks } : prev));
+          scheduleBlockSave(page.id, nextBlocks);
         }}
       />
 
@@ -611,7 +628,7 @@ export default function App() {
             <div className="ob-sidebar-body">
               {workspace && workspace.sidebar.favorites.length > 0 && (
                 <div>
-                  <div className="ob-tree-section-head"><span>Starred</span></div>
+                  <div className="ob-tree-section-head"><span>星號收藏</span></div>
                   {workspace.sidebar.favorites.map((p) => (
                     <button
                       key={p.id}
@@ -630,8 +647,8 @@ export default function App() {
 
               <div>
                 <div className="ob-tree-section-head">
-                  <span>Vault Notes</span>
-                  <button type="button" className="ob-icon-btn" onClick={() => createNewPage(null)}><Plus size={13} /></button>
+                  <span>筆記頁面</span>
+                  <button type="button" className="ob-icon-btn" title="新增筆記" onClick={() => createNewPage(null)}><Plus size={13} /></button>
                 </div>
                 {(workspace?.sidebar.pages_tree || []).map((node) => (
                   <PageTreeItem
@@ -646,8 +663,8 @@ export default function App() {
 
               <div>
                 <div className="ob-tree-section-head">
-                  <span>Smart Tables</span>
-                  <button type="button" className="ob-icon-btn" onClick={createNewDatabase}><Plus size={13} /></button>
+                  <span>智慧表格</span>
+                  <button type="button" className="ob-icon-btn" title="新增智慧表格" onClick={createNewDatabase}><Plus size={13} /></button>
                 </div>
                 {(workspace?.sidebar.databases || []).map((db) => (
                   <button
@@ -667,8 +684,8 @@ export default function App() {
 
               <div>
                 <div className="ob-tree-section-head">
-                  <span>Meetings</span>
-                  <button type="button" className="ob-icon-btn" onClick={createNewMeeting}><Plus size={13} /></button>
+                  <span>會議紀錄</span>
+                  <button type="button" className="ob-icon-btn" title="新增會議錄音" onClick={createNewMeeting}><Plus size={13} /></button>
                 </div>
                 {(workspace?.sidebar.meetings || []).map((m) => (
                   <button
@@ -687,8 +704,8 @@ export default function App() {
 
               <div>
                 <div className="ob-tree-section-head">
-                  <span>Mounted Folders</span>
-                  <button type="button" className="ob-icon-btn" onClick={() => navigate("/settings", "Settings")}><Plus size={13} /></button>
+                  <span>掛載資料夾</span>
+                  <button type="button" className="ob-icon-btn" title="管理掛載資料夾" onClick={() => navigate("/settings", "設定")}><Plus size={13} /></button>
                 </div>
                 {(workspace?.sidebar.mounts || []).map((mnt) => (
                   <button
@@ -879,14 +896,14 @@ export default function App() {
                 className={`ob-right-tab ${rightTab === "outline" ? "active" : ""}`}
                 onClick={() => setRightTab("outline")}
               >
-                <ListTree size={14} /> Outline
+                <ListTree size={14} /> 大綱
               </button>
               <button
                 type="button"
                 className={`ob-right-tab ${rightTab === "backlinks" ? "active" : ""}`}
                 onClick={() => setRightTab("backlinks")}
               >
-                <Link2 size={14} /> Links
+                <Link2 size={14} /> 雙向連結
               </button>
               <button
                 type="button"
@@ -900,7 +917,7 @@ export default function App() {
             <div className="ob-right-body">
               {rightTab === "outline" ? (
                 outlineHeadings.length === 0 ? (
-                  <div className="ln-meta">Open a note with headings to see its live outline.</div>
+                  <div className="ln-meta">在筆記中使用 # / ## / ### 建立標題後，這裡會即時顯示目錄大綱。</div>
                 ) : (
                   outlineHeadings.map((h) => (
                     <button
@@ -910,15 +927,20 @@ export default function App() {
                       style={{
                         paddingLeft: h.type.endsWith("3") ? "24px" : h.type.endsWith("2") ? "14px" : "6px",
                       }}
-                      onClick={() => document.getElementById(`blk-${h.id}`)?.scrollIntoView({ behavior: "smooth" })}
+                      onClick={() => {
+                        const text = runsToText(h.content);
+                        const headings = Array.from(document.querySelectorAll(".ProseMirror h1, .ProseMirror h2, .ProseMirror h3"));
+                        const target = headings.find((el) => el.textContent?.trim() === text.trim());
+                        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }}
                     >
-                      <span className="ob-tree-item-label">{runsToText(h.content) || "Heading"}</span>
+                      <span className="ob-tree-item-label">{runsToText(h.content) || "未命名標題"}</span>
                     </button>
                   ))
                 )
               ) : rightTab === "backlinks" ? (
                 !activePage || activePage.backlinks.length === 0 ? (
-                  <div className="ln-meta">No backlinks pointing to this note yet. Use [[Note Title]] to link notes.</div>
+                  <div className="ln-meta">目前還沒有其他筆記連到這裡。在筆記輸入 [[筆記名稱]] 即可建立雙向連結。</div>
                 ) : (
                   activePage.backlinks.map((b) => (
                     <button
