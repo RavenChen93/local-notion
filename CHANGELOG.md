@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1 (2026-12-03) — Obsidian 四區工作區、MUJI 無印配色與 Notion 級 TipTap 編輯器升級
+- **Obsidian 四區桌面介面（`943b500`）**：導入 `lucide-react` 精細圖示、44px 左側 Icon Ribbon、可收折檔案總管、多頁籤 Tab Bar、右側常駐檢視器（大綱 / 雙向連結 / OpenJarvis）、互動式力導向縮放拖曳知識圖譜，與 26px 底部狀態列。
+- **MUJI 無印風格配色（`6c3ea7f`）**：預設為溫潤「無印生成（MUJI Light，`#FAF8F4` 紙色＋`#7F0019` 臙脂紅強調＋大地色系）」並支援「深墨木（MUJI Dark）」一鍵切換與 `localStorage` 記憶。
+- **Notion 級 TipTap 富文本編輯器（`ebaacfe`）**：導入 TipTap v3（`@tiptap/react`、`StarterKit`、`TaskList/TaskItem`、`Highlight`、`Placeholder`）與無損雙向轉換器（`tiptapCodec.ts`），支援單畫布跨行選字、即時 Markdown 快捷語法（`# ` / `- ` / `1. ` / `[] ` / `> ` / `` ``` `` / `---`）、選字浮動格式＋AI 工具列、Notion `/` 指令選單、左側邊距懸停拖曳排序、550ms 平滑自動存檔與主介面繁體中文化。
+- **Git 衛生清理**：將本機測試工作區 `LocalNotionVault/` 加入 `.gitignore` 並移出版本追蹤。
+
 ## v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成
 - **M2 地端儲存與雙向同步**：完成 20 種區塊與 11 種行內樣式 `.md` 雙向編解碼、原子寫入＋`WriteTokenRegistry` 回聲抑制、SQLite WAL + FTS5 全文檢索、外部本機資料夾零複製掛載（路徑越界防護、唯讀強制與 7 種文件文字抽取）、`.trash/` 軟刪除與 `PageSnapshot` 差異檢視還原。
 - **M3 區塊編輯器與混合試算表（`S01–S03`, `S07`）**：完成 Warm Paper & Ink React 前端、`/` 斜線指令、Mermaid 分割即時預覽、Google Sheets 鍵盤格選與 TSV/CSV 雙向貼上、Table / Board / List 多視圖、複合篩選與 `Ctrl+K` 全域搜尋。
