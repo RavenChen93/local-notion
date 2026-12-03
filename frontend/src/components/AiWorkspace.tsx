@@ -380,7 +380,7 @@ export function GraphExplorerScreen({ onNavigate }: { onNavigate: (route: string
 
   const nodes = graph?.nodes || [];
   const edges = graph?.edges || [];
-  const palette = ["#7c6df0", "#3fb97e", "#e0a444", "#6ea8fe", "#e06c53", "#c084fc"];
+  const palette = ["#7f0019", "#4b6b4f", "#9a6b2f", "#4a6572", "#9e5a3c", "#6e5d7a"];
 
   const neighborSet = new Set<string>();
   if (hoverNodeId) {

@@ -358,7 +358,14 @@ function PageEditorScreen({
 export default function App() {
   const [healthState, setHealthState] = useState<LoadState>({ kind: "loading" });
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      const saved = window.localStorage.getItem("local-notion-theme");
+      return saved === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
   const [route, setRoute] = useState<string>(() => window.location.pathname || "/");
   const [tabs, setTabs] = useState<OpenTab[]>([{ route: window.location.pathname || "/", label: "Home" }]);
   const [leftOpen, setLeftOpen] = useState(true);
@@ -371,6 +378,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      window.localStorage.setItem("local-notion-theme", theme);
+    } catch {
+      // ignore
+    }
   }, [theme]);
 
   const navigate = useCallback((nextRoute: string, label?: string) => {
@@ -941,7 +953,14 @@ export default function App() {
         <div className="ob-status-group">
           {activePage && <span>{activePage.word_count} words</span>}
           {workspace && <span>OpenJarvis {workspace.autonomy_level}</span>}
-          <span>{theme === "dark" ? "Dark" : "Light"}</span>
+          <button
+            type="button"
+            style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "inherit" }}
+            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            title="Switch MUJI Light / Warm Sumi Dark"
+          >
+            {theme === "light" ? "MUJI Light" : "MUJI Dark"}
+          </button>
         </div>
       </footer>
 

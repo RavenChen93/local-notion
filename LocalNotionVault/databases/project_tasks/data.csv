@@ -1,4 +1,0 @@
-id,Title,Status,Priority,Due Date,Progress,Done
-TASK-001,Design storage sync contract,Done,High,2026-12-01,100,true
-TASK-002,Implement SQLite FTS5 & watchdog sync,In Progress,High,2026-12-05,50,false
-TASK-003,Configure team glossary for meeting studio,Todo,Medium,2026-12-08,0,false

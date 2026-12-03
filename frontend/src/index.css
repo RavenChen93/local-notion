@@ -1,78 +1,80 @@
 :root,
-[data-theme="dark"] {
-  --bg-ribbon: #18181b;
-  --bg-tabbar: #161618;
-  --bg-sidebar: #1e1e22;
-  --bg-editor: #1e1e1e;
-  --bg-surface: #252529;
-  --bg-elevated: #2c2c32;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-active: rgba(124, 109, 240, 0.16);
-  --bg-selected-cell: rgba(124, 109, 240, 0.18);
+[data-theme="light"] {
+  /* MUJI Light — 生成紙 (Kinari Paper) & 臙脂紅 (Enji) */
+  --bg-ribbon: #eae6de;
+  --bg-tabbar: #ede9e1;
+  --bg-sidebar: #f2efe9;
+  --bg-editor: #faf8f4;
+  --bg-surface: #f4f1eb;
+  --bg-elevated: #fdfbf7;
+  --bg-hover: rgba(60, 52, 42, 0.055);
+  --bg-active: rgba(127, 0, 25, 0.08);
+  --bg-selected-cell: rgba(127, 0, 25, 0.1);
 
-  --ink-primary: #dcddde;
-  --ink-secondary: #a1a6b0;
-  --ink-muted: #6e737d;
+  --ink-primary: #2b2926;
+  --ink-secondary: #5f5a52;
+  --ink-muted: #918b82;
 
-  --border-subtle: #2a2a30;
-  --border-strong: #3a3a44;
+  --border-subtle: #e2ddd3;
+  --border-strong: #cfc8bc;
 
-  --accent: #7c6df0;
-  --accent-hover: #8f82f5;
-  --accent-ink: #ffffff;
-  --accent-warm: #e06c53;
+  --accent: #7f0019;
+  --accent-hover: #680014;
+  --accent-ink: #faf8f4;
+  --accent-warm: #9e5a3c;
 
-  --success: #3fb97e;
-  --success-bg: rgba(63, 185, 126, 0.14);
-  --warning: #e0a444;
-  --warning-bg: rgba(224, 164, 68, 0.14);
-  --danger: #e55b5b;
-  --danger-bg: rgba(229, 91, 91, 0.15);
-  --info: #6ea8fe;
-  --info-bg: rgba(110, 168, 254, 0.14);
+  --success: #4b6b4f;
+  --success-bg: #ebf1eb;
+  --warning: #9a6b2f;
+  --warning-bg: #f7efe2;
+  --danger: #9e2a2b;
+  --danger-bg: #f8e8e8;
+  --info: #4a6572;
+  --info-bg: #ebf0f2;
 
-  --code-bg: #161619;
-  --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.48);
+  --code-bg: #f0ece4;
+  --shadow-pop: 0 10px 28px rgba(43, 41, 38, 0.11);
 
   --font-sans: "Inter", "Noto Sans TC", "Microsoft JhengHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Newsreader", "Noto Serif TC", Georgia, serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 }
 
-[data-theme="light"] {
-  --bg-ribbon: #f0f1f4;
-  --bg-tabbar: #eaecf0;
-  --bg-sidebar: #f6f7f9;
-  --bg-editor: #ffffff;
-  --bg-surface: #f8f9fb;
-  --bg-elevated: #ffffff;
-  --bg-hover: rgba(0, 0, 0, 0.045);
-  --bg-active: rgba(108, 92, 231, 0.11);
-  --bg-selected-cell: rgba(108, 92, 231, 0.12);
+[data-theme="dark"] {
+  /* MUJI Dark — 深墨木 (Warm Sumi Charcoal) */
+  --bg-ribbon: #191816;
+  --bg-tabbar: #171614;
+  --bg-sidebar: #1f1e1b;
+  --bg-editor: #22211e;
+  --bg-surface: #2a2824;
+  --bg-elevated: #312f2a;
+  --bg-hover: rgba(242, 236, 224, 0.06);
+  --bg-active: rgba(184, 74, 82, 0.18);
+  --bg-selected-cell: rgba(184, 74, 82, 0.22);
 
-  --ink-primary: #1f2328;
-  --ink-secondary: #57606a;
-  --ink-muted: #8b949e;
+  --ink-primary: #e6e2d8;
+  --ink-secondary: #aba498;
+  --ink-muted: #787268;
 
-  --border-subtle: #e5e7eb;
-  --border-strong: #d0d5dd;
+  --border-subtle: #33302b;
+  --border-strong: #45413a;
 
-  --accent: #6c5ce7;
-  --accent-hover: #5a4bd1;
-  --accent-ink: #ffffff;
-  --accent-warm: #d9534f;
+  --accent: #b84a52;
+  --accent-hover: #ca5b63;
+  --accent-ink: #faf8f4;
+  --accent-warm: #c9855f;
 
-  --success: #1a7f4b;
-  --success-bg: #e7f6ee;
-  --warning: #a66208;
-  --warning-bg: #fdf3e1;
-  --danger: #cf222e;
-  --danger-bg: #ffebe9;
-  --info: #2563eb;
-  --info-bg: #eff6ff;
+  --success: #6f9c74;
+  --success-bg: rgba(111, 156, 116, 0.15);
+  --warning: #cfa059;
+  --warning-bg: rgba(207, 160, 89, 0.15);
+  --danger: #d46a6a;
+  --danger-bg: rgba(212, 106, 106, 0.16);
+  --info: #7fa0b0;
+  --info-bg: rgba(127, 160, 176, 0.15);
 
-  --code-bg: #f4f5f7;
-  --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --code-bg: #1b1a17;
+  --shadow-pop: 0 12px 34px rgba(0, 0, 0, 0.48);
 }
 
 *,
@@ -113,11 +115,11 @@ textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 140, 0.25);
+  background: rgba(120, 112, 100, 0.26);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 140, 0.45);
+  background: rgba(120, 112, 100, 0.45);
 }
 
 /* ============================================================================

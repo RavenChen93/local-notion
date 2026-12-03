@@ -17,6 +17,7 @@ build/
 *.sqlite3
 data/
 recordings/
+LocalNotionVault/
 
 # OS & Editor
 .DS_Store
