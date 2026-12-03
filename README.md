@@ -17,9 +17,34 @@
 - **Graphify (`graphifyy 0.9.124`)**：已安裝於 `.venv` 並整合 Antigravity 規則與 Git Hooks，每次 commit 自動同步 `graphify-out/` 知識圖譜。
 - **OpenJarvis (`openjarvis 1.0.4`)**：已於 `.venv` 驗證安裝成功（`.\.venv\Scripts\jarvis`），確定採**路線 A（官方 OpenJarvis 引擎直連）**作為 Local Notion+ 的 AI 大腦、排程（`operators` / `scheduler`）、加密金鑰庫（`vault`）與 MCP 工具宿主。
 
-## 開發進度（Replica 流程）
-- [x] `/replica-recon` — 完成拆解藍圖、功能矩陣與細部功能分析
-- [ ] `/replica-architect` — 技術棧、資料庫 Schema 與分階段架構設計
-- [ ] `/replica-brand` & `/replica-design` — 命名、設計系統與元件規範
-- [ ] `/replica-build` — 前端畫面分階段實作
-- [ ] `/replica-backend` — 本機資料庫、錄音與 OpenJarvis AI 引擎整合
+## 快速啟動（Windows 本機 Web App）
+
+```powershell
+# 一般模式啟動（自動建立或載入 ./LocalNotionVault 並開啟 http://127.0.0.1:8765）
+.\.venv\Scripts\python start.py
+
+# 指定本機工作區資料夾啟動
+.\.venv\Scripts\python start.py --vault D:\LocalNotionVault
+
+# 無需雲端 API Key 之離線決定性展示／驗證模式
+.\.venv\Scripts\python start.py --mock-ai
+```
+
+## 自動化測試指令
+```powershell
+# 後端單元與儲存同步測試
+.\.venv\Scripts\python -m pytest backend -q
+
+# 前端元件與試算表互動測試 + 正式編譯
+cd frontend; npm.cmd test; npm.cmd run build
+
+# 全套黑箱端到端驗收測試（自動啟停真實 start.py 伺服器）
+.\.venv\Scripts\python -m pytest tests/e2e -q
+```
+
+## 開發進度（Phase 1 MVP ✅ 已完成）
+- [x] **M1｜規格對齊與架構骨架** — PdM 垂直切片、雙向儲存同步契約、UI/UX 設計系統、`start.py`
+- [x] **M2｜100% Local Vault 儲存與雙向同步** — 20 種區塊＋11 種行內樣式 `.md` 雙向編解碼、SQLite FTS5、`watchdog` 回聲抑制同步、7 格式外部掛載資料夾（`R/W` & `R/O`）、`.trash/`＋快照＋Undo
+- [x] **M3｜區塊編輯器與 Google Sheets 手感表格** — `/` 斜線選單、Mermaid 即時預覽、鍵盤格選、Excel TSV 貼上、Table / Board / List 三視圖與列詳細頁抽屜
+- [x] **M4｜會議錄音與分講者逐字稿工作坊** — WASAPI Loopback / 音檔上傳、`ffmpeg` 正規化＋唯讀鎖定、可切換團隊詞庫、批次改講者、摘要與待辦一鍵入表
+- [x] **M5｜官方 OpenJarvis 1.0.4 與 Graphify 0.9.124 整合** — 7 大工具群組、`L1/L2/L3` 自主授權、Fernet 加密 BYOK 金鑰、GraphRAG 引用與互動知識圖譜視圖

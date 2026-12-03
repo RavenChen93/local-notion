@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成
+- **M2 地端儲存與雙向同步**：完成 20 種區塊與 11 種行內樣式 `.md` 雙向編解碼、原子寫入＋`WriteTokenRegistry` 回聲抑制、SQLite WAL + FTS5 全文檢索、外部本機資料夾零複製掛載（路徑越界防護、唯讀強制與 7 種文件文字抽取）、`.trash/` 軟刪除與 `PageSnapshot` 差異檢視還原。
+- **M3 區塊編輯器與混合試算表（`S01–S03`, `S07`）**：完成 Warm Paper & Ink React 前端、`/` 斜線指令、Mermaid 分割即時預覽、Google Sheets 鍵盤格選與 TSV/CSV 雙向貼上、Table / Board / List 多視圖、複合篩選與 `Ctrl+K` 全域搜尋。
+- **M4 會議工作坊與團隊詞庫（`S04`）**：完成 WASAPI Loopback／麥克風錄音與音檔上傳、`ffmpeg` 16kHz 單聲道正規化＋`audio.wav` 唯讀鎖定、HTTP `Range` 串流、團隊詞庫套用、批次替換講者與待辦一鍵推入表格。
+- **M5 官方 OpenJarvis 1.0.4 與 Graphify 0.9.124 整合（`S05`, `S09–S11`）**：整合 `TraceStore`、`ApprovalStore`、7 大工具權限群組、`L1/L2/L3` 自主模式＋一鍵 Undo、每工作區獨立 Fernet 加密 BYOK 金鑰（`secrets.enc`），以及 Graphify 知識圖譜重建、最短路徑與 GraphRAG 搜尋增強。
+
 ## v0.1.3 (2026-12-01)
 - 驗證並確定 **路線 A**：於 `.venv` 成功安裝 GitHub 官方 **`openjarvis 1.0.4`**（Windows + Python 3.13 零編譯通過，`jarvis` CLI 與 `serve` / `agents` / `operators` / `vault` / `memory` / `telemetry` / MCP 橋接全數可用）。
 - 更新 `docs/openjarvis-and-local-vault.md` 與 `README.md` 鎖定官方 OpenJarvis 整合路線。

@@ -1,13 +1,13 @@
-"""OpenJarvis 1.0.4 AI integration package (M1 scaffold, expanded in M3)."""
+"""OpenJarvis AI Engine, Tools, and Chief of Staff Coordinator."""
 
-from .agent import AutonomyLevel, LocalNotionAgentRunner
-from .engine import MockInferenceEngine, VaultSecretsManager
-from .tools import TOOL_GROUPS_PHASE1
+from .agent import OpenJarvisAssistant
+from .engine import EngineRouter, MockInferenceEngine, VaultSecretsManager
+from .tools import AutonomyToolRegistry
 
 __all__ = [
-    "AutonomyLevel",
-    "LocalNotionAgentRunner",
+    "AutonomyToolRegistry",
+    "EngineRouter",
     "MockInferenceEngine",
-    "TOOL_GROUPS_PHASE1",
+    "OpenJarvisAssistant",
     "VaultSecretsManager",
 ]

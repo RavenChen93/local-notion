@@ -1,4 +1,4 @@
-"""Graphify 0.9.124 Knowledge Graph & GraphRAG integration package."""
+"""Graphify Knowledge Graph & GraphRAG service package."""
 
 from .graphify_service import GraphifyService
 
