@@ -1978,3 +1978,200 @@ textarea {
   background-color: var(--bg-hover);
 }
 
+
+
+/* ============================================================================
+   Phase 2: Advanced Editor Blocks, Calendar & Gallery Views
+   ============================================================================ */
+.tt-p2-card {
+  margin: 0.7em 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.tt-p2-inline-card {
+  margin: 0.55em 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+}
+
+.tt-p2-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tt-math-preview {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  overflow-x: auto;
+}
+
+.tt-toc-link {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  text-align: left;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tt-toc-link:hover {
+  background-color: var(--bg-hover);
+  color: var(--accent);
+}
+
+.tt-synced-card {
+  border-left: 3px solid var(--accent);
+}
+
+.tt-synced-textarea {
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+}
+
+.tt-columns-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.tt-column-box {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+}
+
+/* Calendar View */
+.ln-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+}
+
+.ln-cal-weekday {
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-strong);
+  border-right: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.ln-cal-day {
+  min-height: 92px;
+  padding: 6px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ln-cal-day.empty {
+  background-color: var(--bg-surface);
+  opacity: 0.45;
+}
+
+.ln-cal-day.today {
+  background-color: rgba(127, 0, 25, 0.04);
+}
+
+.ln-cal-daynum {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ln-cal-day.today .ln-cal-daynum {
+  color: var(--accent);
+}
+
+.ln-cal-event {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 2.5px solid var(--accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: grab;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ln-cal-event:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Gallery View */
+.ln-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.ln-gallery-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background-color: var(--bg-elevated);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.ln-gallery-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.ln-gallery-cover {
+  padding: 10px 12px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ln-gallery-body {
+  padding: 12px;
+}

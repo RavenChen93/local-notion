@@ -2,9 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Columns3,
   Download,
   Filter,
+  LayoutGrid,
   List,
   Pin,
   Plus,
@@ -157,8 +161,12 @@ export default function DatabaseView({ dbId }: Props) {
   const [filterColId, setFilterColId] = useState("");
   const [filterVal, setFilterVal] = useState("");
 
-  // Kanban drag state
+  // Kanban & Calendar drag state
   const [dragRowId, setDragRowId] = useState<string | null>(null);
+  const [calCursor, setCalCursor] = useState<{ year: number; month: number }>(() => {
+    const d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
 
   // Row detail drawer
   const [openRowId, setOpenRowId] = useState<string | null>(null);
@@ -373,6 +381,31 @@ export default function DatabaseView({ dbId }: Props) {
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "新增欄位失敗");
     }
+  };
+
+  const ensureAndSwitchView = async (vtype: "calendar" | "gallery", label: string) => {
+    if (!schema) return;
+    const existing = schema.views.find((v) => v.type === vtype);
+    if (existing) {
+      setActiveViewId(existing.id);
+      await loadDb(existing.id);
+      return;
+    }
+    const newView = {
+      id: `vw_${vtype}`,
+      name: label,
+      type: vtype,
+      filter_group: { op: "and" as const, conditions: [] },
+      sorts: [],
+      group_by: null,
+      hidden_columns: [],
+    };
+    await apiJson(`/api/databases/${dbId}/schema`, {
+      method: "PUT",
+      body: JSON.stringify({ views: [...schema.views, newView] }),
+    });
+    setActiveViewId(newView.id);
+    await loadDb(newView.id);
   };
 
   const toggleColumnSort = async (colId: string) => {
@@ -603,11 +636,19 @@ export default function DatabaseView({ dbId }: Props) {
           </button>
           <a
             className="ln-btn ln-btn-sm"
+            href={`/api/export/database/${dbId}?format=xlsx`}
+            download
+            style={{ textDecoration: "none" }}
+          >
+            <Download size={13} /> Excel
+          </a>
+          <a
+            className="ln-btn ln-btn-sm"
             href={`/api/databases/${dbId}/export/csv`}
             download
             style={{ textDecoration: "none" }}
           >
-            <Download size={13} /> 匯出 CSV
+            <Download size={13} /> CSV
           </a>
         </div>
       </div>
@@ -698,10 +739,30 @@ export default function DatabaseView({ dbId }: Props) {
               loadDb(v.id);
             }}
           >
-            {v.type === "board" ? <Columns3 size={13} /> : v.type === "list" ? <List size={13} /> : <Table2 size={13} />}
+            {v.type === "board" ? (
+              <Columns3 size={13} />
+            ) : v.type === "list" ? (
+              <List size={13} />
+            ) : v.type === "calendar" ? (
+              <CalendarDays size={13} />
+            ) : v.type === "gallery" ? (
+              <LayoutGrid size={13} />
+            ) : (
+              <Table2 size={13} />
+            )}
             {v.name} ({v.type})
           </button>
         ))}
+        {!schema.views.some((v) => v.type === "calendar") && (
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("calendar", "行事曆")}>
+            <CalendarDays size={13} /> + 行事曆
+          </button>
+        )}
+        {!schema.views.some((v) => v.type === "gallery") && (
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("gallery", "畫廊")}>
+            <LayoutGrid size={13} /> + 畫廊
+          </button>
+        )}
 
         <div style={{ marginLeft: "auto", display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
           <select
@@ -736,7 +797,7 @@ export default function DatabaseView({ dbId }: Props) {
       </div>
 
       {/* Google Sheets Formula Bar (Table View Only) */}
-      {activeView?.type !== "board" && activeView?.type !== "list" && rows.length > 0 && (
+      {activeView?.type === "table" && rows.length > 0 && (
         <div className="ln-formula-bar">
           <span className="ln-formula-fx">fx</span>
           <span className="ln-meta" style={{ minWidth: "96px", whiteSpace: "nowrap" }}>
@@ -831,6 +892,141 @@ export default function DatabaseView({ dbId }: Props) {
                     )}
                   </div>
                 ))}
+            </div>
+          ))}
+        </div>
+      ) : activeView?.type === "calendar" ? (
+        (() => {
+          const dateCol = schema.columns.find((c) => c.type === "date");
+          const firstDay = new Date(calCursor.year, calCursor.month, 1);
+          const startWeekday = firstDay.getDay();
+          const daysInMonth = new Date(calCursor.year, calCursor.month + 1, 0).getDate();
+          const cells: Array<{ dateStr: string | null; dayNum: number | null }> = [];
+          for (let i = 0; i < startWeekday; i++) cells.push({ dateStr: null, dayNum: null });
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${calCursor.year}-${String(calCursor.month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            cells.push({ dateStr: ds, dayNum: d });
+          }
+          const todayStr = new Date().toISOString().slice(0, 10);
+          return (
+            <div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <strong style={{ fontSize: "15px" }}>
+                    {calCursor.year} 年 {calCursor.month + 1} 月
+                  </strong>
+                  <span className="ln-meta">
+                    {dateCol ? `依據欄位「${dateCol.name}」· 拖曳卡片至日期格即可改期` : "（請新增日期欄位以啟用拖曳改期）"}
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: "4px" }}>
+                  <button
+                    type="button"
+                    className="ln-btn ln-btn-sm"
+                    onClick={() =>
+                      setCalCursor((c) => (c.month === 0 ? { year: c.year - 1, month: 11 } : { year: c.year, month: c.month - 1 }))
+                    }
+                  >
+                    <ChevronLeft size={13} /> 上個月
+                  </button>
+                  <button
+                    type="button"
+                    className="ln-btn ln-btn-sm"
+                    onClick={() => {
+                      const n = new Date();
+                      setCalCursor({ year: n.getFullYear(), month: n.getMonth() });
+                    }}
+                  >
+                    本月
+                  </button>
+                  <button
+                    type="button"
+                    className="ln-btn ln-btn-sm"
+                    onClick={() =>
+                      setCalCursor((c) => (c.month === 11 ? { year: c.year + 1, month: 0 } : { year: c.year, month: c.month + 1 }))
+                    }
+                  >
+                    下個月 <ChevronRight size={13} />
+                  </button>
+                </div>
+              </div>
+              <div className="ln-cal-grid">
+                {["日", "一", "二", "三", "四", "五", "六"].map((w) => (
+                  <div key={w} className="ln-cal-weekday">
+                    週{w}
+                  </div>
+                ))}
+                {cells.map((cell, idx) => {
+                  const dayRows = cell.dateStr && dateCol
+                    ? rows.filter((r) => (r.cells[dateCol.name] || "").slice(0, 10) === cell.dateStr)
+                    : [];
+                  return (
+                    <div
+                      key={idx}
+                      className={`ln-cal-day ${cell.dateStr === todayStr ? "today" : ""} ${!cell.dateStr ? "empty" : ""}`}
+                      onDragOver={(e) => cell.dateStr && e.preventDefault()}
+                      onDrop={async (e) => {
+                        e.preventDefault();
+                        if (!dragRowId || !cell.dateStr || !dateCol) return;
+                        const rid = dragRowId;
+                        setDragRowId(null);
+                        await patchCell(rid, dateCol.name, cell.dateStr);
+                      }}
+                    >
+                      {cell.dayNum && <div className="ln-cal-daynum">{cell.dayNum}</div>}
+                      {dayRows.map((r) => (
+                        <div
+                          key={r.id}
+                          className="ln-cal-event"
+                          draggable
+                          onDragStart={() => setDragRowId(r.id)}
+                          onDragEnd={() => setDragRowId(null)}
+                          onClick={() => openRowDetail(r.id)}
+                          title="點擊展開詳情，或拖曳至其他日期改期"
+                        >
+                          {r.title}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()
+      ) : activeView?.type === "gallery" ? (
+        <div className="ln-gallery-grid">
+          {rows.map((r) => (
+            <div key={r.id} className="ln-gallery-card" onClick={() => openRowDetail(r.id)}>
+              <div className="ln-gallery-cover">
+                <span className="ln-meta">{r.id}</span>
+                {statusCol && r.cells[statusCol.name] && (
+                  <span className={`ln-tag-pill ${tagClassForValue(statusCol, r.cells[statusCol.name])}`}>
+                    {r.cells[statusCol.name]}
+                  </span>
+                )}
+              </div>
+              <div className="ln-gallery-body">
+                <div style={{ fontWeight: 600, fontSize: "14.5px", marginBottom: "8px" }}>{r.title}</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  {columns.slice(1, 5).map((col) => {
+                    const rawVal = r.cells[col.name] || "";
+                    const val =
+                      col.type === "formula"
+                        ? evaluateFormula(String(col.config?.expression || ""), r, rows)
+                        : rawVal.startsWith("=")
+                        ? evaluateFormula(rawVal, r, rows)
+                        : rawVal;
+                    if (!val) return null;
+                    return (
+                      <div key={col.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", gap: "6px" }}>
+                        <span className="ln-meta">{col.name}</span>
+                        <span style={{ fontWeight: 500 }}>{val}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           ))}
         </div>

@@ -28,6 +28,7 @@ from ..storage.vault import VaultStore
 from ..storage.watcher import VaultWatcher, WriteTokenRegistry, compute_file_sha256
 from .routes_ai_meetings import router as ai_meetings_router
 from .routes_health import router as health_router
+from .routes_phase2 import router as phase2_router
 from .routes_workspace import router as workspace_router
 from .ws_hub import WebSocketHub
 
@@ -245,6 +246,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(workspace_router)
     app.include_router(ai_meetings_router)
+    app.include_router(phase2_router)
 
     @app.websocket("/ws/events")
     async def ws_events_endpoint(ws: WebSocket) -> None:

@@ -63,7 +63,7 @@ export interface DbColumn {
 export interface DbView {
   id: string;
   name: string;
-  type: "table" | "board" | "list";
+  type: "table" | "board" | "list" | "calendar" | "gallery";
   filter_group: { op: "and" | "or"; conditions: any[] };
   sorts: Array<{ column_id: string; direction: "asc" | "desc" }>;
   group_by: { column_id: string; hide_empty?: boolean; collapsed?: string[] } | null;

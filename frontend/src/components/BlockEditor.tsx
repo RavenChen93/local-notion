@@ -24,15 +24,19 @@ import {
   ArrowDown,
   ArrowUp,
   Bold,
+  Bookmark,
   Check,
   CheckSquare,
   ChevronDown,
   ChevronRight,
   Code,
   Code2,
+  Columns2,
   Combine,
   Copy,
+  Database,
   FileText,
+  Globe,
   GripVertical,
   Heading1,
   Heading2,
@@ -43,11 +47,15 @@ import {
   Link2,
   List,
   ListOrdered,
+  ListTree,
   Minus,
   Network,
   Pilcrow,
+  Play,
   Plus,
   Quote,
+  RefreshCw,
+  Sigma,
   Sparkles,
   Split,
   Strikethrough,
@@ -79,6 +87,7 @@ const CODE_LANGUAGES: Array<{ id: string; label: string }> = [
 ];
 import mermaid from "mermaid";
 import { apiJson, BlockItem, PageSummary } from "../api";
+import { PHASE2_EXTENSIONS } from "./phase2Blocks";
 import { blocksToTiptapDoc, runsToText, tiptapDocToBlocks } from "./tiptapCodec";
 
 export { runsToText };
@@ -928,6 +937,80 @@ const SLASH_COMMANDS: SlashCommand[] = [
         .run(),
   },
   {
+    id: "math",
+    label: "LaTeX 數學公式",
+    desc: "KaTeX 即時渲染數學方程式",
+    keywords: "math latex katex equation 數學 公式",
+    icon: Sigma,
+    run: (ed) => ed.chain().focus().insertContent({ type: "mathBlock", attrs: { latex: "E = mc^2" } }).run(),
+  },
+  {
+    id: "toc",
+    label: "自動目錄 TOC",
+    desc: "自動偵測 H1–H3 標題生成跳轉目錄",
+    keywords: "toc contents outline 目錄 大綱",
+    icon: ListTree,
+    run: (ed) => ed.chain().focus().insertContent({ type: "tocBlock" }).run(),
+  },
+  {
+    id: "columns",
+    label: "多欄排版 Columns",
+    desc: "支援 2 至 5 欄自由切換並排編輯",
+    keywords: "columns layout multi 多欄 並排 分欄",
+    icon: Columns2,
+    run: (ed) =>
+      ed
+        .chain()
+        .focus()
+        .insertContent({ type: "columnsBlock", attrs: { columns: ["左欄內容", "右欄內容"], widths: [50, 50] } })
+        .run(),
+  },
+  {
+    id: "synced",
+    label: "跨頁同步區塊 Synced",
+    desc: "修改一處，所有引用同 ID 的頁面即時同步",
+    keywords: "synced sync mirror 同步 區塊",
+    icon: RefreshCw,
+    run: (ed) =>
+      ed
+        .chain()
+        .focus()
+        .insertContent({ type: "syncedBlock", attrs: { syncId: `sync_${Math.random().toString(36).slice(2, 8)}`, text: "" } })
+        .run(),
+  },
+  {
+    id: "button",
+    label: "動作按鈕 Button",
+    desc: "一鍵插入範本、寫入資料庫或觸發 AI",
+    keywords: "button action trigger 按鈕 動作",
+    icon: Play,
+    run: (ed) => ed.chain().focus().insertContent({ type: "actionButton" }).run(),
+  },
+  {
+    id: "bookmark",
+    label: "網頁書籤 Bookmark",
+    desc: "貼上網址自動抓取標題、圖示與摘要",
+    keywords: "bookmark web link url 書籤 網址",
+    icon: Bookmark,
+    run: (ed) => ed.chain().focus().insertContent({ type: "bookmarkBlock" }).run(),
+  },
+  {
+    id: "embed",
+    label: "網頁嵌入 Embed",
+    desc: "內嵌 YouTube、Figma、Google Docs、Maps 等",
+    keywords: "embed iframe youtube figma 嵌入 網頁",
+    icon: Globe,
+    run: (ed) => ed.chain().focus().insertContent({ type: "embedBlock" }).run(),
+  },
+  {
+    id: "linked_db",
+    label: "內嵌資料庫 Linked View",
+    desc: "在筆記頁面中直接嵌入互動資料庫視圖",
+    keywords: "database db linked view 資料庫 內嵌 連結視圖",
+    icon: Database,
+    run: (ed) => ed.chain().focus().insertContent({ type: "linkedDatabase" }).run(),
+  },
+  {
     id: "divider",
     label: "分隔線",
     desc: "水平隔線（快捷：---）",
@@ -1031,6 +1114,7 @@ export default function BlockEditor({
       CalloutNode,
       MermaidBlockNode,
       MediaBlockNode,
+      ...PHASE2_EXTENSIONS,
     ],
     content: initialDoc,
     editable: !readOnly,

@@ -349,7 +349,7 @@ class DatabaseStore:
         default_view_type: str = "table",
     ) -> dict[str, Any]:
         clean_name = (name or "").strip() or "Untitled Database"
-        if default_view_type not in ("table", "board", "list"):
+        if default_view_type not in ("table", "board", "list", "calendar", "gallery"):
             raise ValidationError(f"Unsupported view type: {default_view_type}")
 
         with self._lock:

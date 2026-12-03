@@ -8,6 +8,7 @@ import {
   FolderOpen,
   History,
   Home,
+  LayoutTemplate,
   Link2,
   ListTree,
   Lock,
@@ -45,6 +46,7 @@ import BlockEditor, { runsToText } from "./components/BlockEditor";
 import CommandModal from "./components/CommandModal";
 import DatabaseView from "./components/DatabaseView";
 import MeetingStudio from "./components/MeetingStudio";
+import TemplatesHub from "./components/TemplatesHub";
 
 export type { HealthStatus };
 
@@ -595,6 +597,9 @@ export default function App() {
             <button type="button" className={`ob-ribbon-btn ${route === "/ai" ? "active" : ""}`} title="OpenJarvis AI" onClick={() => navigate("/ai", "OpenJarvis")}>
               <Bot size={17} />
             </button>
+            <button type="button" className={`ob-ribbon-btn ${route === "/templates" ? "active" : ""}`} title="範本庫與匯入匯出中心" onClick={() => navigate("/templates", "範本與匯入匯出")}>
+              <LayoutTemplate size={17} />
+            </button>
           </div>
 
           <div className="ob-ribbon-group">
@@ -791,7 +796,12 @@ export default function App() {
               ) : route === "/ai/agents" ? (
                 <RoadmapStubScreen kind="agents" onNavigate={navigate} />
               ) : route === "/templates" ? (
-                <RoadmapStubScreen kind="templates" onNavigate={navigate} />
+                <TemplatesHub
+                  pages={allPages}
+                  databases={workspace?.sidebar.databases || []}
+                  onNavigate={navigate}
+                  onRefreshWorkspace={refreshWorkspace}
+                />
               ) : (
                 /* S01 Clean Frameless Home */
                 <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>

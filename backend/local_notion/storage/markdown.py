@@ -310,6 +310,7 @@ _RE_SUMMARY = re.compile(r"^\s*<summary>(.*)</summary>\s*$")
 _RE_QUOTE = re.compile(r"^\s*>")
 _RE_CALLOUT = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s+(\S+))?\s*$")
 _MEDIA_EMOJI = re.compile(r"^[\U0001F4CE\U0001F50A\U0001F3AC]\s*")
+_RE_MATH_FENCE = re.compile(r"^\s*\$\$\s*$")
 _RE_TABLE_SEP = re.compile(
     r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$|^\s*\|\s*:?-{2,}:?\s*\|\s*$"
 )
@@ -456,8 +457,21 @@ def _parse_blocks(lines: list[str]) -> list[dict[str, Any]]:
 
     def flush_empty_paragraph() -> None:
         nonlocal pending
-        if pending and pending.get("type") == "paragraph":
+        if not pending:
+            return
+        ptype = pending.get("type")
+        if ptype == "paragraph":
             blocks.append(_mk("paragraph", {}, [], [], pending))
+        elif ptype in (
+            "toc",
+            "synced_block",
+            "action_button",
+            "bookmark",
+            "embed",
+            "columns",
+            "linked_database",
+        ):
+            blocks.append(_mk(str(ptype), {}, [], [], pending))
         pending = None
 
     while i < n:
@@ -480,6 +494,34 @@ def _parse_blocks(lines: list[str]) -> list[dict[str, Any]]:
 
         meta = pending
         pending = None
+
+        if meta and meta.get("type") in (
+            "toc",
+            "synced_block",
+            "action_button",
+            "bookmark",
+            "embed",
+            "columns",
+            "linked_database",
+        ):
+            blocks.append(_mk(str(meta["type"]), {}, [], [], meta))
+            # Skip optional human-readable single-line fallback right under comment
+            if line.strip() == "[TOC]" or line.strip().startswith(("🔗 ", "🌐 ", "🔘 ", "🔁 ", "📊 ")):
+                i += 1
+            continue
+
+        if _RE_MATH_FENCE.match(line):
+            mbody: list[str] = []
+            i += 1
+            while i < n and not _RE_MATH_FENCE.match(lines[i]):
+                mbody.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            latex = "\n".join(mbody)
+            content = [_text_seg(latex, [])] if latex else []
+            blocks.append(_mk("math", {"latex": latex}, content, [], meta))
+            continue
 
         fm = _RE_FENCE.match(line)
         if fm:
@@ -730,9 +772,22 @@ def _parse_blocks(lines: list[str]) -> list[dict[str, Any]]:
 
 
 def _block_plain(block: dict[str, Any]) -> str:
-    if block.get("type") == "table":
-        rows = block.get("props", {}).get("rows") or []
+    btype = block.get("type")
+    props = block.get("props") or {}
+    if btype == "table":
+        rows = props.get("rows") or []
         return "\n".join(" ".join(str(c) for c in row) for row in rows)
+    if btype == "math":
+        return str(props.get("latex") or plain_text(block.get("content", [])))
+    if btype == "columns":
+        cols = props.get("columns") or []
+        return "\n".join(str(c) for c in cols)
+    if btype == "synced_block":
+        return str(props.get("text") or "")
+    if btype == "bookmark":
+        return " ".join(str(props.get(k) or "") for k in ("title", "description", "url")).strip()
+    if btype == "action_button":
+        return str(props.get("label") or "")
     return plain_text(block.get("content", []))
 
 
@@ -881,6 +936,58 @@ def _ser_block(block: dict[str, Any], expected: dict[int, str]) -> list[str]:
         lines = [f"[\U0001F3AC {title}]({src})"]
         force = True
         extra = {k: props.get(k) for k in ("title", "width") if props.get(k) is not None}
+    elif t == "math":
+        latex = str(props.get("latex") or plain_text(content))
+        lines = ["$$", *latex.split("\n"), "$$"] if latex else ["$$", "$$"]
+    elif t == "toc":
+        force = True
+        lines = ["[TOC]"]
+    elif t == "synced_block":
+        force = True
+        extra = {
+            "sync_id": props.get("sync_id") or "",
+            "text": props.get("text") or "",
+        }
+        lines = [f"🔁 Synced: {extra['sync_id']}"]
+    elif t == "action_button":
+        force = True
+        extra = {
+            "label": props.get("label") or "執行動作",
+            "action": props.get("action") or "insert_template",
+            "target_id": props.get("target_id") or "",
+            "payload": props.get("payload") or "",
+        }
+        lines = [f"🔘 {extra['label']}"]
+    elif t == "bookmark":
+        force = True
+        extra = {
+            "url": props.get("url") or "",
+            "title": props.get("title") or "",
+            "description": props.get("description") or "",
+            "favicon": props.get("favicon") or "",
+        }
+        lines = [f"🔗 {extra['title'] or extra['url']}"]
+    elif t == "embed":
+        force = True
+        extra = {
+            "url": props.get("url") or "",
+            "height": props.get("height") or 360,
+        }
+        lines = [f"🌐 {extra['url']}"]
+    elif t == "columns":
+        force = True
+        extra = {
+            "columns": props.get("columns") or ["", ""],
+            "widths": props.get("widths") or [],
+        }
+        lines = []
+    elif t == "linked_database":
+        force = True
+        extra = {
+            "database_id": props.get("database_id") or "",
+            "view_id": props.get("view_id") or "",
+        }
+        lines = [f"📊 Linked DB: {extra['database_id']}"]
     elif t == "table":
         raw_rows = props.get("rows") or [["", ""], ["", ""]]
         col_count = max((len(r) for r in raw_rows), default=1)

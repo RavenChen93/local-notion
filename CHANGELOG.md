@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 (2026-12-03) — Phase 2 全數完工（17/17）＋ 雙軌表格與全文字區塊精修
+- **軌一｜筆記內嵌一般表格（Simple Table Block）**：後端 `markdown.py` 支援標準 GFM Markdown 表格雙向落盤與 FTS5 全文搜尋；前端 TipTap v3 支援 `/table`、Excel/Google Sheets 貼上自動轉表、專屬工具列（增刪欄列、表頭切換、合併/拆分、對齊、MUJI 儲存格底色、一鍵複製為 TSV）。
+- **軌二｜資料庫表格超越 Notion 升級（`L28`, `L29`, `L33`, `L34`）**：新增 Google Sheets 語法公式引擎（`=SUM` / `=AVERAGE` / `=COUNTIF` / `=IF` / 四則運算）、`fx` 公式列、凍結表頭與首欄、拖曳欄寬、拖曳填滿柄、條件格式、底部統計列、不裁切彩色下拉標籤、**行事曆視圖（支援拖曳改期）**、**卡片畫廊視圖**，以及**筆記內嵌資料庫（Linked View）**。
+- **編輯器進階區塊全數到位（`L14–L20`）**：新增 LaTeX / KaTeX 數學公式、自動目錄（TOC）、跨頁同步區塊（Synced Block）、動作按鈕（Action Button）、網頁書籤（自動抓標題/摘要）、通用網頁嵌入（YouTube/Figma/Docs iframe）、2–5 欄多欄並排排版；並完成 Notion 快捷鍵對齊（`> ` / `> ## ` 折疊標題、`| ` 引言）、`lowlight` 程式碼自動語言偵測與語法高亮、官方 Mermaid MUJI 圓角簡約風格與注音 IME 修正。
+- **無邊框 MUJI 會議筆記工作坊**：重構 `MeetingStudio.tsx` 為筆記流式介面（情境式單一焦點錄音列、一鍵 AI 轉錄與摘要、`重點摘要與待辦 / 完整逐字稿` 分頁、點擊講者原地批次改名）。
+- **範本庫與匯入匯出中心 `/templates`（`L58–L60`, `L62`）**：4 套精選範本一鍵套用、匯入 Notion ZIP/MD/CSV 與 Excel `.xlsx`、匯出 Markdown / Word `.docx` / Excel `.xlsx` / PDF / PPTX，以及整包工作區 ZIP 備份與安全還原。
+
 ## v0.2.1 (2026-12-03) — Obsidian 四區工作區、MUJI 無印配色與 Notion 級 TipTap 編輯器升級
 - **Obsidian 四區桌面介面（`943b500`）**：導入 `lucide-react` 精細圖示、44px 左側 Icon Ribbon、可收折檔案總管、多頁籤 Tab Bar、右側常駐檢視器（大綱 / 雙向連結 / OpenJarvis）、互動式力導向縮放拖曳知識圖譜，與 26px 底部狀態列。
 - **MUJI 無印風格配色（`6c3ea7f`）**：預設為溫潤「無印生成（MUJI Light，`#FAF8F4` 紙色＋`#7F0019` 臙脂紅強調＋大地色系）」並支援「深墨木（MUJI Dark）」一鍵切換與 `localStorage` 記憶。

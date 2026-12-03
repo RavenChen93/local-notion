@@ -175,6 +175,56 @@ export function blocksToTiptapDoc(blocks: BlockItem[]): JSONContent {
           viewMode: b.props?.view_mode || "split",
         },
       });
+    } else if (b.type === "math") {
+      content.push({
+        type: "mathBlock",
+        attrs: { latex: String(b.props?.latex || runsToText(b.content) || "") },
+      });
+    } else if (b.type === "toc") {
+      content.push({ type: "tocBlock" });
+    } else if (b.type === "synced_block") {
+      content.push({
+        type: "syncedBlock",
+        attrs: { syncId: String(b.props?.sync_id || ""), text: String(b.props?.text || "") },
+      });
+    } else if (b.type === "action_button") {
+      content.push({
+        type: "actionButton",
+        attrs: {
+          label: String(b.props?.label || "執行動作"),
+          action: String(b.props?.action || "insert_template"),
+          targetId: String(b.props?.target_id || ""),
+          payload: String(b.props?.payload || ""),
+        },
+      });
+    } else if (b.type === "bookmark") {
+      content.push({
+        type: "bookmarkBlock",
+        attrs: {
+          url: String(b.props?.url || ""),
+          title: String(b.props?.title || ""),
+          description: String(b.props?.description || ""),
+          favicon: String(b.props?.favicon || ""),
+        },
+      });
+    } else if (b.type === "embed") {
+      content.push({
+        type: "embedBlock",
+        attrs: { url: String(b.props?.url || ""), height: Number(b.props?.height || 340) },
+      });
+    } else if (b.type === "columns") {
+      content.push({
+        type: "columnsBlock",
+        attrs: {
+          columns: Array.isArray(b.props?.columns) ? b.props.columns : ["", ""],
+          widths: Array.isArray(b.props?.widths) ? b.props.widths : [],
+        },
+      });
+    } else if (b.type === "linked_database") {
+      content.push({
+        type: "linkedDatabase",
+        attrs: { databaseId: String(b.props?.database_id || ""), viewId: String(b.props?.view_id || "") },
+      });
     } else if (b.type === "table") {
       const rows: string[][] = Array.isArray(b.props?.rows) && b.props.rows.length > 0
         ? b.props.rows
@@ -350,6 +400,78 @@ export function tiptapDocToBlocks(doc: JSONContent): BlockItem[] {
         type: "mermaid",
         props: { view_mode: node.attrs?.viewMode || "split" },
         content: src ? [{ type: "text", text: src, marks: [] }] : [],
+        children: [],
+      });
+    } else if (node.type === "mathBlock") {
+      const latex = String(node.attrs?.latex || "");
+      out.push({
+        id: makeBlockId(),
+        type: "math",
+        props: { latex },
+        content: latex ? [{ type: "text", text: latex, marks: [] }] : [],
+        children: [],
+      });
+    } else if (node.type === "tocBlock") {
+      out.push({ id: makeBlockId(), type: "toc", props: {}, content: [], children: [] });
+    } else if (node.type === "syncedBlock") {
+      out.push({
+        id: makeBlockId(),
+        type: "synced_block",
+        props: { sync_id: String(node.attrs?.syncId || ""), text: String(node.attrs?.text || "") },
+        content: [],
+        children: [],
+      });
+    } else if (node.type === "actionButton") {
+      out.push({
+        id: makeBlockId(),
+        type: "action_button",
+        props: {
+          label: String(node.attrs?.label || "執行動作"),
+          action: String(node.attrs?.action || "insert_template"),
+          target_id: String(node.attrs?.targetId || ""),
+          payload: String(node.attrs?.payload || ""),
+        },
+        content: [],
+        children: [],
+      });
+    } else if (node.type === "bookmarkBlock") {
+      out.push({
+        id: makeBlockId(),
+        type: "bookmark",
+        props: {
+          url: String(node.attrs?.url || ""),
+          title: String(node.attrs?.title || ""),
+          description: String(node.attrs?.description || ""),
+          favicon: String(node.attrs?.favicon || ""),
+        },
+        content: [],
+        children: [],
+      });
+    } else if (node.type === "embedBlock") {
+      out.push({
+        id: makeBlockId(),
+        type: "embed",
+        props: { url: String(node.attrs?.url || ""), height: Number(node.attrs?.height || 340) },
+        content: [],
+        children: [],
+      });
+    } else if (node.type === "columnsBlock") {
+      out.push({
+        id: makeBlockId(),
+        type: "columns",
+        props: {
+          columns: Array.isArray(node.attrs?.columns) ? node.attrs.columns : ["", ""],
+          widths: Array.isArray(node.attrs?.widths) ? node.attrs.widths : [],
+        },
+        content: [],
+        children: [],
+      });
+    } else if (node.type === "linkedDatabase") {
+      out.push({
+        id: makeBlockId(),
+        type: "linked_database",
+        props: { database_id: String(node.attrs?.databaseId || ""), view_id: String(node.attrs?.viewId || "") },
+        content: [],
         children: [],
       });
     } else if (node.type === "table") {
