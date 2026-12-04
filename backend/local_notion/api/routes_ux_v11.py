@@ -152,12 +152,13 @@ def read_mounted_structured(
     if ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(target)):
         doc = DocxDocument(str(target))
         blocks: list[dict[str, Any]] = []
-        # Walk document body in exact order (paragraphs & tables)
         from docx.oxml.table import CT_Tbl
         from docx.oxml.text.paragraph import CT_P
         from docx.table import Table
         from docx.text.paragraph import Paragraph
 
+        para_idx = 0
+        tbl_idx = 0
         for child in doc.element.body.iterchildren():
             if isinstance(child, CT_P):
                 p = Paragraph(child, doc)
@@ -172,12 +173,48 @@ def read_mounted_structured(
                 elif "list bullet" in style_name:
                     btype = "bullet"
                 if p.text.strip() or btype != "paragraph":
-                    blocks.append({"type": btype, "text": p.text})
+                    blocks.append({"type": btype, "para_index": para_idx, "text": p.text})
+                para_idx += 1
             elif isinstance(child, CT_Tbl):
                 tbl = Table(child, doc)
-                trows = [[cell.text for cell in r.cells] for r in tbl.rows]
-                if trows:
-                    blocks.append({"type": "table", "rows": trows})
+                raw_grid = [[cell._tc for cell in r.cells] for r in tbl.rows]
+                n_rows = len(raw_grid)
+                seen_tcs: set[int] = set()
+                parsed_rows: list[list[dict[str, Any]]] = []
+                for r_i, row_obj in enumerate(tbl.rows):
+                    row_cells: list[dict[str, Any]] = []
+                    n_cols = len(raw_grid[r_i])
+                    for c_i, cell in enumerate(row_obj.cells):
+                        tc_id = id(cell._tc)
+                        if tc_id in seen_tcs:
+                            continue
+                        seen_tcs.add(tc_id)
+                        # Compute colspan horizontally
+                        colspan = 1
+                        while c_i + colspan < n_cols and id(raw_grid[r_i][c_i + colspan]) == tc_id:
+                            colspan += 1
+                        # Compute rowspan vertically
+                        rowspan = 1
+                        while (
+                            r_i + rowspan < n_rows
+                            and c_i < len(raw_grid[r_i + rowspan])
+                            and id(raw_grid[r_i + rowspan][c_i]) == tc_id
+                        ):
+                            rowspan += 1
+                        row_cells.append(
+                            {
+                                "text": cell.text,
+                                "colspan": colspan,
+                                "rowspan": rowspan,
+                                "r": r_i,
+                                "c": c_i,
+                            }
+                        )
+                    if row_cells:
+                        parsed_rows.append(row_cells)
+                if parsed_rows:
+                    blocks.append({"type": "table", "table_index": tbl_idx, "rows": parsed_rows})
+                tbl_idx += 1
         if not blocks:
             blocks = [{"type": "paragraph", "text": ""}]
         return {**base, "kind": "docx", "data": {"blocks": blocks}}
@@ -301,29 +338,44 @@ def write_mounted_structured(
 
     elif ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(target)):
         blocks = data.get("blocks") or []
-        doc = DocxDocument()
+        doc = DocxDocument(str(target))
+        from docx.oxml.table import CT_Tbl
+        from docx.oxml.text.paragraph import CT_P
+        from docx.table import Table
+        from docx.text.paragraph import Paragraph
+
+        body_paras: list[Paragraph] = []
+        body_tables: list[Table] = []
+        for child in doc.element.body.iterchildren():
+            if isinstance(child, CT_P):
+                body_paras.append(Paragraph(child, doc))
+            elif isinstance(child, CT_Tbl):
+                body_tables.append(Table(child, doc))
+
         for b in blocks:
             btype = str(b.get("type") or "paragraph")
-            if btype == "heading_1":
-                doc.add_heading(str(b.get("text") or ""), level=1)
-            elif btype == "heading_2":
-                doc.add_heading(str(b.get("text") or ""), level=2)
-            elif btype == "heading_3":
-                doc.add_heading(str(b.get("text") or ""), level=3)
-            elif btype == "bullet":
-                doc.add_paragraph(str(b.get("text") or ""), style="List Bullet")
-            elif btype == "table":
-                trows = b.get("rows") or []
-                if trows:
-                    cols = max(len(r) for r in trows)
-                    tbl = doc.add_table(rows=len(trows), cols=cols)
-                    tbl.style = "Table Grid"
-                    for r_i, r in enumerate(trows):
-                        for c_i, val in enumerate(r):
-                            tbl.cell(r_i, c_i).text = str(val)
+            if btype == "table":
+                t_idx = b.get("table_index")
+                if t_idx is not None and 0 <= int(t_idx) < len(body_tables):
+                    tbl = body_tables[int(t_idx)]
+                    for r_list in b.get("rows") or []:
+                        for cell_item in r_list:
+                            if isinstance(cell_item, dict):
+                                ri, ci = int(cell_item.get("r", -1)), int(cell_item.get("c", -1))
+                                if 0 <= ri < len(tbl.rows) and 0 <= ci < len(tbl.rows[ri].cells):
+                                    new_txt = str(cell_item.get("text") or "")
+                                    if tbl.rows[ri].cells[ci].text != new_txt:
+                                        tbl.rows[ri].cells[ci].text = new_txt
             else:
-                doc.add_paragraph(str(b.get("text") or ""))
-        tmp_path = target.with_suffix(".docx.tmp")
+                p_idx = b.get("para_index")
+                new_txt = str(b.get("text") or "")
+                if p_idx is not None and 0 <= int(p_idx) < len(body_paras):
+                    if body_paras[int(p_idx)].text != new_txt:
+                        body_paras[int(p_idx)].text = new_txt
+                elif new_txt.strip():
+                    doc.add_paragraph(new_txt)
+
+        tmp_path = target.with_suffix(target.suffix + ".tmp")
         doc.save(tmp_path)
         os.replace(tmp_path, target)
 

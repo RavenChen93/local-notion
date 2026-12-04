@@ -352,42 +352,69 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
         </div>
       )}
 
-      {/* 3. Word (.docx) Inline Structured Editor */}
+      {/* 3. Word (.docx) Inline Structured Editor (Preserves Merged Cells & Original Layout) */}
       {doc.kind === "docx" && Array.isArray(draft.blocks) && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="ln-meta" style={{ fontSize: "12px" }}>
-            Word 文件原地編輯模式：可直接修改段落、標題與表格，存檔時會先自動建立寫前快照。
+            Word 文件原地編輯模式：支援合併儲存格並原地保留原檔字體、框線與版面，存檔前自動建立快照。
           </div>
           {draft.blocks.map((blk: any, bIdx: number) => (
             <div key={bIdx} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {blk.type === "table" && Array.isArray(blk.rows) ? (
-                <div style={{ overflowX: "auto", border: "1px solid var(--border-subtle)", borderRadius: "6px" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+                <div style={{ overflowX: "auto", border: "1px solid var(--border-strong)", borderRadius: "6px", background: "var(--bg-elevated)" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", tableLayout: "auto" }}>
                     <tbody>
-                      {blk.rows.map((r: string[], rIdx: number) => (
-                        <tr key={rIdx} style={{ background: rIdx === 0 ? "var(--bg-surface)" : "transparent" }}>
-                          {r.map((val: string, cIdx: number) => (
-                            <td key={cIdx} style={{ border: "1px solid var(--border-subtle)", padding: 0 }}>
-                              <input
-                                readOnly={!canEdit}
-                                value={val}
-                                onChange={(e) => {
-                                  const next = structuredClone(draft);
-                                  next.blocks[bIdx].rows[rIdx][cIdx] = e.target.value;
-                                  setDraft(next);
-                                  setDirty(true);
-                                }}
+                      {blk.rows.map((r: any[], rIdx: number) => (
+                        <tr key={rIdx}>
+                          {r.map((cellObj: any, cIdx: number) => {
+                            const isObj = cellObj && typeof cellObj === "object";
+                            const val = isObj ? String(cellObj.text ?? "") : String(cellObj ?? "");
+                            const colSpan = isObj ? Number(cellObj.colspan || 1) : 1;
+                            const rowSpan = isObj ? Number(cellObj.rowspan || 1) : 1;
+                            const lineCount = Math.max(1, val.split("\n").length, Math.ceil(val.length / 26));
+                            return (
+                              <td
+                                key={cIdx}
+                                colSpan={colSpan}
+                                rowSpan={rowSpan}
                                 style={{
-                                  width: "100%",
-                                  border: "none",
-                                  background: "transparent",
-                                  color: "var(--ink-primary)",
-                                  padding: "6px 8px",
-                                  fontWeight: rIdx === 0 ? 600 : 400,
+                                  border: "1px solid var(--border-subtle)",
+                                  padding: "4px 6px",
+                                  verticalAlign: "top",
+                                  minWidth: "90px",
+                                  background: rIdx === 0 && colSpan === 1 ? "var(--bg-surface)" : "transparent",
                                 }}
-                              />
-                            </td>
-                          ))}
+                              >
+                                <textarea
+                                  readOnly={!canEdit}
+                                  spellCheck={false}
+                                  rows={Math.min(8, lineCount)}
+                                  value={val}
+                                  onChange={(e) => {
+                                    const next = structuredClone(draft);
+                                    if (isObj) {
+                                      next.blocks[bIdx].rows[rIdx][cIdx].text = e.target.value;
+                                    } else {
+                                      next.blocks[bIdx].rows[rIdx][cIdx] = e.target.value;
+                                    }
+                                    setDraft(next);
+                                    setDirty(true);
+                                  }}
+                                  style={{
+                                    width: "100%",
+                                    border: "none",
+                                    outline: "none",
+                                    background: "transparent",
+                                    color: "var(--ink-primary)",
+                                    fontSize: "13px",
+                                    lineHeight: 1.55,
+                                    resize: "vertical",
+                                    fontFamily: "var(--font-sans)",
+                                  }}
+                                />
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>
@@ -396,7 +423,8 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
               ) : (
                 <textarea
                   readOnly={!canEdit}
-                  rows={blk.type.startsWith("heading") ? 1 : Math.max(2, Math.ceil((blk.text || "").length / 65))}
+                  spellCheck={false}
+                  rows={blk.type.startsWith("heading") ? 1 : Math.max(1, Math.ceil((blk.text || "").length / 65))}
                   value={blk.text || ""}
                   onChange={(e) => {
                     const next = structuredClone(draft);
