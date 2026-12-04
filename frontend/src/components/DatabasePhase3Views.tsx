@@ -1151,10 +1151,18 @@ export function AutomationsDrawer({
   };
 
   return (
-    <div className="ln-drawer-backdrop" onClick={onClose}>
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(24, 21, 18, 0.32)",
+        zIndex: 1200,
+      }}
+      onClick={onClose}
+    >
       <div
         className="ln-drawer"
-        style={{ width: "440px", maxWidth: "92vw", padding: "18px 20px", overflowY: "auto" }}
+        style={{ width: "440px", maxWidth: "92vw", padding: "18px 20px", overflowY: "auto", zIndex: 1201 }}
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
@@ -1395,16 +1403,29 @@ export function RowTemplatesModal({
   };
 
   return (
-    <div className="ln-drawer-backdrop" onClick={onClose}>
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(24, 21, 18, 0.36)",
+        zIndex: 1200,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+      }}
+      onClick={onClose}
+    >
       <div
         className="ln-panel"
         style={{
           width: "480px",
           maxWidth: "92vw",
-          margin: "8vh auto",
           padding: "18px 20px",
           maxHeight: "82vh",
           overflowY: "auto",
+          background: "var(--bg-canvas)",
+          boxShadow: "0 18px 44px rgba(0, 0, 0, 0.18)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
