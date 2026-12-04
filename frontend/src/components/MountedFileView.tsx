@@ -201,6 +201,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
   if (isOfficeEngineCandidate && officeStatus?.available && !forceFallback) {
     return (
       <OnlyOfficeEditor
+        key={`${mountId}:${relPath}`}
         mountId={mountId}
         relPath={relPath}
         onFallback={switchToFallback}

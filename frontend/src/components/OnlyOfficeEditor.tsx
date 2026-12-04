@@ -51,15 +51,13 @@ function loadOnlyOfficeScript(src: string): Promise<void> {
 }
 
 export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenExternal }: Props) {
-  const containerId = useRef(`onlyoffice-editor-${Math.random().toString(36).slice(2, 10)}`);
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<{ destroyEditor?: () => void } | null>(null);
   const [meta, setMeta] = useState<EditorConfigResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const boot = async () => {
-    setLoading(true);
-    setError(null);
+  const destroyCurrent = () => {
     if (editorRef.current?.destroyEditor) {
       try {
         editorRef.current.destroyEditor();
@@ -68,54 +66,72 @@ export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenE
       }
       editorRef.current = null;
     }
+    if (hostRef.current) {
+      hostRef.current.innerHTML = "";
+    }
+  };
+
+  const boot = async (cancelledRef?: { current: boolean }) => {
+    setLoading(true);
+    setError(null);
+    destroyCurrent();
 
     try {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const res = await apiJson<EditorConfigResponse>(
         `/api/office/editor-config?mount_id=${encodeURIComponent(mountId)}&rel_path=${encodeURIComponent(relPath)}&theme=${isDark ? "dark" : "light"}`
       );
+      if (cancelledRef?.current) return;
       setMeta(res);
       await loadOnlyOfficeScript(res.api_js_url);
+      if (cancelledRef?.current) return;
       if (!window.DocsAPI?.DocEditor) {
         throw new Error("ONLYOFFICE DocsAPI 初始化失敗");
       }
 
-      const mountEl = document.getElementById(containerId.current);
-      if (mountEl) {
-        mountEl.innerHTML = "";
-      }
+      const host = hostRef.current;
+      if (!host) return;
+      // Imperatively create an inner placeholder that ONLYOFFICE replaces with its iframe
+      // so React never loses track of its own DOM node during unmount/file switch.
+      host.innerHTML = "";
+      const placeholderId = `onlyoffice-slot-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const slot = document.createElement("div");
+      slot.id = placeholderId;
+      slot.style.width = "100%";
+      slot.style.height = "100%";
+      host.appendChild(slot);
 
-      editorRef.current = new window.DocsAPI.DocEditor(containerId.current, {
+      editorRef.current = new window.DocsAPI.DocEditor(placeholderId, {
         ...res.config,
         width: "100%",
         height: "100%",
         events: {
-          onAppReady: () => setLoading(false),
+          onAppReady: () => {
+            if (!cancelledRef?.current) setLoading(false);
+          },
           onError: (evt: any) => {
+            if (cancelledRef?.current) return;
             setLoading(false);
             setError(`Office 引擎回報錯誤（${evt?.data?.errorCode ?? "unknown"}）：${evt?.data?.errorDescription ?? "請確認容器可連線至本機 Local Notion+"}`);
           },
         },
       });
-      // Fallback clear spinner if onAppReady fires silently
-      setTimeout(() => setLoading(false), 1800);
+      setTimeout(() => {
+        if (!cancelledRef?.current) setLoading(false);
+      }, 1800);
     } catch (err) {
+      if (cancelledRef?.current) return;
       setLoading(false);
       setError(err instanceof Error ? err.message : "無法啟動完整 Office 編輯器");
     }
   };
 
   useEffect(() => {
-    boot();
+    const cancelled = { current: false };
+    boot(cancelled);
     return () => {
-      if (editorRef.current?.destroyEditor) {
-        try {
-          editorRef.current.destroyEditor();
-        } catch {
-          // ignore
-        }
-        editorRef.current = null;
-      }
+      cancelled.current = true;
+      destroyCurrent();
     };
   }, [mountId, relPath]);
 
@@ -127,7 +143,8 @@ export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenE
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
+          flexWrap: "wrap",
+          gap: "8px 12px",
           padding: "8px 18px",
           borderBottom: "1px solid var(--border-subtle)",
           background: "var(--bg-surface)",
@@ -230,7 +247,7 @@ export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenE
           <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
             <button
               type="button"
-              onClick={boot}
+              onClick={() => boot()}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -286,7 +303,7 @@ export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenE
             正在載入完整 Office 編輯畫布…
           </div>
         )}
-        <div id={containerId.current} style={{ width: "100%", height: "100%" }} />
+        <div ref={hostRef} style={{ width: "100%", height: "100%" }} />
       </div>
     </div>
   );
