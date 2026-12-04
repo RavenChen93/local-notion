@@ -253,6 +253,11 @@ def get_office_editor_config(
                 "uiTheme": ui_theme,
                 "feedback": False,
                 "help": False,
+                "features": {
+                    "spellcheck": {
+                        "mode": False,
+                    }
+                },
             },
         },
     }

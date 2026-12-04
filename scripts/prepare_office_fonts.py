@@ -13,6 +13,7 @@ import struct
 import sys
 
 WANTED_FONTS = (
+    # Taiwanese Traditional Chinese fonts
     "kaiu.ttf",
     "msjh.ttc",
     "msjhbd.ttc",
@@ -21,6 +22,21 @@ WANTED_FONTS = (
     "mingliub.ttc",
     "msyh.ttc",
     "msyhbd.ttc",
+    # Core Microsoft Office Latin fonts (for exact mixed CJK/Latin metrics & kerning)
+    "arial.ttf",
+    "arialbd.ttf",
+    "ariali.ttf",
+    "arialbi.ttf",
+    "calibri.ttf",
+    "calibrib.ttf",
+    "calibrii.ttf",
+    "segoeui.ttf",
+    "segoeuib.ttf",
+    "times.ttf",
+    "timesbd.ttf",
+    "Aptos.ttf",
+    "Aptos-Bold.ttf",
+    "Aptos-Display.ttf",
 )
 
 
