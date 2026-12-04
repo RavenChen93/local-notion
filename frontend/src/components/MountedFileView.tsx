@@ -29,13 +29,15 @@ interface StructuredPayload {
   ext: string;
   read_only: boolean;
   size_bytes: number;
-  kind: "markdown" | "text" | "csv" | "xlsx" | "docx" | "pptx" | "pdf" | "image" | "unsupported";
+  kind: "markdown" | "text" | "csv" | "xlsx" | "docx" | "pptx" | "pdf" | "office_preview" | "image" | "unsupported";
   data: any;
 }
 
 export default function MountedFileView({ mountId, relPath, onNavigate }: Props) {
   const [doc, setDoc] = useState<StructuredPayload | null>(null);
   const [draft, setDraft] = useState<any>(null);
+  const [viewMode, setViewMode] = useState<"visual" | "edit">("visual");
+  const [previewNonce, setPreviewNonce] = useState(0);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -58,6 +60,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
       );
       setDoc(res);
       setDraft(structuredClone(res.data));
+      setViewMode(res.kind === "pptx" || res.kind === "docx" || res.kind === "office_preview" ? "visual" : "edit");
     } catch (err) {
       setError(err instanceof Error ? err.message : "無法載入掛載檔案");
     } finally {
@@ -83,6 +86,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
         }
       );
       setDirty(false);
+      setPreviewNonce((n) => n + 1);
       setSavedMsg(res.snapshot_id ? "已原地存檔（並自動建立寫前快照）" : "已原地存檔");
       setTimeout(() => setSavedMsg(null), 3500);
     } catch (err) {
@@ -352,8 +356,73 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
         </div>
       )}
 
+      {/* Visual vs Quick Text Edit Switcher for Word / PowerPoint */}
+      {(doc.kind === "docx" || doc.kind === "pptx") && (
+        <div className="mtg-tabs" style={{ marginTop: "-6px" }}>
+          <button
+            type="button"
+            className={`mtg-tab-btn ${viewMode === "visual" ? "active" : ""}`}
+            onClick={() => setViewMode("visual")}
+          >
+            原貌視覺預覽（完整排版）
+          </button>
+          <button
+            type="button"
+            className={`mtg-tab-btn ${viewMode === "edit" ? "active" : ""}`}
+            onClick={() => setViewMode("edit")}
+          >
+            原地文字編輯（保留原檔格式）
+          </button>
+        </div>
+      )}
+
+      {/* Pixel-Perfect Office Visual Preview (Word / PowerPoint / Legacy .doc / .ppt) */}
+      {((doc.kind === "docx" || doc.kind === "pptx") && viewMode === "visual") || doc.kind === "office_preview" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {doc.kind === "office_preview" && doc.ext === ".doc" && !doc.read_only && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", padding: "8px 12px", borderRadius: "6px", background: "var(--bg-surface)" }}>
+              <span className="ln-meta">此檔為舊版 Word（.doc），目前顯示完整原貌預覽。</span>
+              <button
+                type="button"
+                className="ln-btn ln-btn-primary ln-btn-sm"
+                disabled={saving}
+                onClick={async () => {
+                  setSaving(true);
+                  setError(null);
+                  try {
+                    const res = await apiJson<{ rel_path: string; name: string }>(
+                      `/api/mounts/${encodeURIComponent(mountId)}/convert-to-docx`,
+                      { method: "POST", body: JSON.stringify({ rel_path: relPath }) }
+                    );
+                    onNavigate(`/mount/${mountId}?path=${encodeURIComponent(res.rel_path)}`, res.name);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "轉換失敗");
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                <Sparkles size={13} /> {saving ? "轉換中..." : "轉為 .docx 啟用原地編輯"}
+              </button>
+            </div>
+          )}
+          <iframe
+            key={previewNonce}
+            title={`${doc.name} 原貌預覽`}
+            src={`/api/mounts/${encodeURIComponent(mountId)}/preview-pdf?rel_path=${encodeURIComponent(relPath)}&v=${previewNonce}`}
+            style={{
+              width: "100%",
+              height: "75vh",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: "8px",
+              background: "var(--bg-elevated)",
+            }}
+          />
+        </div>
+      ) : null}
+
       {/* 3. Word (.docx) Inline Structured Editor (Preserves Merged Cells & Original Layout) */}
-      {doc.kind === "docx" && Array.isArray(draft.blocks) && (
+      {doc.kind === "docx" && viewMode === "edit" && Array.isArray(draft.blocks) && (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className="ln-meta" style={{ fontSize: "12px" }}>
             Word 文件原地編輯模式：支援合併儲存格並原地保留原檔字體、框線與版面，存檔前自動建立快照。
@@ -469,7 +538,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
       )}
 
       {/* 4. PowerPoint (.pptx) In-Place Slide Text Editor */}
-      {doc.kind === "pptx" && Array.isArray(draft.slides) && (
+      {doc.kind === "pptx" && viewMode === "edit" && Array.isArray(draft.slides) && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <div className="ln-meta" style={{ fontSize: "12px" }}>
             簡報原地文字編輯模式：修改各頁標題、內文與表格並回存，完整保留原簡報母片與版面座標。

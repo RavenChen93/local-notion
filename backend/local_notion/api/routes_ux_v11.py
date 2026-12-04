@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import mimetypes
 import os
 import subprocess
 import sys
+import threading
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,8 @@ from ..storage.watcher import atomic_write_text
 router = APIRouter(tags=["ux_v11"])
 
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"}
+_OFFICE_PREVIEW_EXTS = {".pptx", ".ppt", ".docx", ".doc"}
+_OFFICE_COM_LOCK = threading.Lock()
 
 
 def _svc(request: Request) -> Any:
@@ -254,6 +258,13 @@ def read_mounted_structured(
             "data": {"raw_url": f"/api/mounts/{mount_id}/raw?rel_path={rel_path}"},
         }
 
+    if ext in (".doc", ".ppt"):
+        return {
+            **base,
+            "kind": "office_preview",
+            "data": {"preview_pdf_url": f"/api/mounts/{mount_id}/preview-pdf?rel_path={rel_path}"},
+        }
+
     if ext in _IMAGE_EXTS:
         return {
             **base,
@@ -447,6 +458,56 @@ def stream_mounted_raw(
     _mnt, target = _resolve_mount_file(svc, mount_id, rel_path)
     media_type, _ = mimetypes.guess_type(str(target))
     return FileResponse(str(target), media_type=media_type or "application/octet-stream")
+
+
+@router.get("/api/mounts/{mount_id}/preview-pdf")
+def preview_mounted_office_pdf(
+    mount_id: str,
+    request: Request,
+    rel_path: str = Query(...),
+) -> FileResponse:
+    """Render pixel-perfect PDF preview of .pptx/.ppt/.docx/.doc via local Windows Office COM (cached by mtime+size)."""
+    svc = _svc(request)
+    _mnt, target = _resolve_mount_file(svc, mount_id, rel_path)
+    ext = target.suffix.lower()
+    if ext not in _OFFICE_PREVIEW_EXTS:
+        raise ValidationError(f"Office visual preview not supported for {ext}")
+
+    st = target.stat()
+    cache_key = hashlib.sha1(f"{target}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8")).hexdigest()[:16]
+    cache_dir = svc.vault_path / ".local-notion" / "preview_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached_pdf = cache_dir / f"{cache_key}.pdf"
+
+    if not cached_pdf.is_file():
+        with _OFFICE_COM_LOCK:
+            if not cached_pdf.is_file():
+                if sys.platform != "win32":
+                    raise StorageError("Office visual preview requires Windows Office", code="OFFICE_UNAVAILABLE", status_code=501)
+                src_esc = str(target).replace("'", "''")
+                dst_esc = str(cached_pdf).replace("'", "''")
+                if ext in (".pptx", ".ppt"):
+                    ps = (
+                        "$p = New-Object -ComObject PowerPoint.Application; "
+                        f"$pres = $p.Presentations.Open('{src_esc}', $true, $false, $false); "
+                        f"$pres.SaveAs('{dst_esc}', 32); "
+                        "$pres.Close(); $p.Quit()"
+                    )
+                else:
+                    ps = (
+                        "$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
+                        f"$d = $w.Documents.Open('{src_esc}', $false, $true); "
+                        f"$d.SaveAs([ref]'{dst_esc}', [ref]17); "
+                        "$d.Close($false); $w.Quit()"
+                    )
+                try:
+                    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=60)
+                except Exception as exc:
+                    raise StorageError(f"Office 視覺預覽轉換失敗：{exc}", code="PREVIEW_FAILED", status_code=500) from exc
+                if not cached_pdf.is_file():
+                    raise StorageError("Office 視覺預覽轉換未產生 PDF", code="PREVIEW_FAILED", status_code=500)
+
+    return FileResponse(str(cached_pdf), media_type="application/pdf")
 
 
 @router.post("/api/mounts/{mount_id}/open-external")
