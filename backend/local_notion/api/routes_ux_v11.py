@@ -8,6 +8,7 @@ import mimetypes
 import os
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -148,7 +149,7 @@ def read_mounted_structured(
         wb.close()
         return {**base, "kind": "xlsx", "data": {"sheets": sheets}}
 
-    if ext == ".docx":
+    if ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(target)):
         doc = DocxDocument(str(target))
         blocks: list[dict[str, Any]] = []
         # Walk document body in exact order (paragraphs & tables)
@@ -298,7 +299,7 @@ def write_mounted_structured(
         wb.close()
         os.replace(tmp_path, target)
 
-    elif ext == ".docx":
+    elif ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(target)):
         blocks = data.get("blocks") or []
         doc = DocxDocument()
         for b in blocks:
@@ -409,3 +410,65 @@ def open_mounted_external(
         os.startfile(str(target))  # type: ignore[attr-defined]
         return {"opened": True}
     return {"opened": False}
+
+
+@router.post("/api/mounts/{mount_id}/convert-to-docx")
+def convert_legacy_doc_to_docx(
+    mount_id: str,
+    request: Request,
+    body: dict[str, Any],
+) -> dict[str, Any]:
+    """Convert a genuine legacy Word 97-2003 .doc file into a sibling .docx copy using Word COM or LibreOffice."""
+    svc = _svc(request)
+    rel_path = str(body.get("rel_path") or "").strip()
+    mnt, target = _resolve_mount_file(svc, mount_id, rel_path)
+    if mnt.access_mode != "read_write":
+        raise StorageError("Mounted folder is read-only.", code="READ_ONLY_MOUNT", status_code=403)
+    if target.suffix.lower() != ".doc":
+        raise ValidationError("Only .doc files need conversion to .docx")
+
+    out_path = target.with_suffix(".docx")
+    if out_path.name.endswith(".docx.docx"):
+        out_path = target.with_name(target.name[:-4])  # strip trailing .doc from .docx.doc
+
+    converted = False
+    if sys.platform == "win32":
+        try:
+            src_esc = str(target).replace("'", "''")
+            dst_esc = str(out_path).replace("'", "''")
+            ps = (
+                "$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
+                f"$d = $w.Documents.Open('{src_esc}', $false, $true); "
+                f"$d.SaveAs([ref]'{dst_esc}', [ref]16); "
+                "$d.Close($false); $w.Quit()"
+            )
+            subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=45)
+            converted = out_path.is_file()
+        except Exception:
+            converted = False
+
+    if not converted:
+        try:
+            subprocess.run(
+                ["soffice", "--headless", "--convert-to", "docx", "--outdir", str(target.parent), str(target)],
+                check=True,
+                timeout=45,
+            )
+            converted = out_path.is_file()
+        except Exception:
+            converted = False
+
+    if not converted:
+        raise StorageError(
+            "無法自動轉換舊版 .doc（本機未偵測到 Word 或 LibreOffice）；請點「使用 Windows 預設程式開啟」另存為 .docx。",
+            code="DOC_CONVERT_FAILED",
+            status_code=501,
+        )
+
+    mount_root = Path(mnt.absolute_path).resolve()
+    new_rel = out_path.relative_to(mount_root).as_posix()
+    try:
+        svc.mount_manager.index_mount(mount_id)
+    except Exception:
+        pass
+    return {"converted": True, "rel_path": new_rel, "name": out_path.name}

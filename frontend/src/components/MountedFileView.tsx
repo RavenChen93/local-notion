@@ -33,7 +33,7 @@ interface StructuredPayload {
   data: any;
 }
 
-export default function MountedFileView({ mountId, relPath }: Props) {
+export default function MountedFileView({ mountId, relPath, onNavigate }: Props) {
   const [doc, setDoc] = useState<StructuredPayload | null>(null);
   const [draft, setDraft] = useState<any>(null);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
@@ -178,11 +178,11 @@ export default function MountedFileView({ mountId, relPath }: Props) {
               <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", whiteSpace: "nowrap" }}>
                 <Lock size={11} /> 唯讀模式
               </span>
-            ) : (
+            ) : isEditableKind ? (
               <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", whiteSpace: "nowrap" }}>
                 <ShieldCheck size={11} color="var(--success)" /> 原地編輯 · 自動快照
               </span>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -551,13 +551,43 @@ export default function MountedFileView({ mountId, relPath }: Props) {
         </div>
       )}
 
-      {/* 7. Unsupported Binary Fallback */}
+      {/* 7. Unsupported Binary Fallback (with 1-click legacy .doc -> .docx converter) */}
       {doc.kind === "unsupported" && (
-        <div style={{ padding: "28px", textAlign: "center", background: "var(--bg-surface)", borderRadius: "8px" }}>
-          <div style={{ fontWeight: 600, marginBottom: "8px" }}>此格式暫不支援畫布原地編輯（{doc.ext || "未知格式"}）</div>
-          <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={openExternal}>
-            <ExternalLink size={13} /> 使用 Windows 預設程式開啟
-          </button>
+        <div style={{ padding: "28px", textAlign: "center", background: "var(--bg-surface)", borderRadius: "8px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+          <div style={{ fontWeight: 600 }}>
+            {doc.ext === ".doc"
+              ? "此檔為舊版 Word 97–2003 二進位格式（.doc），無法直接原地編輯"
+              : `此格式暫不支援畫布原地編輯（${doc.ext || "未知格式"}）`}
+          </div>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+            {doc.ext === ".doc" && !doc.read_only && (
+              <button
+                type="button"
+                className="ln-btn ln-btn-primary ln-btn-sm"
+                disabled={saving}
+                onClick={async () => {
+                  setSaving(true);
+                  setError(null);
+                  try {
+                    const res = await apiJson<{ rel_path: string; name: string }>(
+                      `/api/mounts/${encodeURIComponent(mountId)}/convert-to-docx`,
+                      { method: "POST", body: JSON.stringify({ rel_path: relPath }) }
+                    );
+                    onNavigate(`/mount/${mountId}?path=${encodeURIComponent(res.rel_path)}`, res.name);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "轉換失敗");
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                <Sparkles size={13} /> {saving ? "轉換中..." : "一鍵轉為 .docx 並開啟編輯"}
+              </button>
+            )}
+            <button type="button" className={`ln-btn ${doc.ext === ".doc" && !doc.read_only ? "" : "ln-btn-primary"} ln-btn-sm`} onClick={openExternal}>
+              <ExternalLink size={13} /> 使用 Windows 預設程式開啟
+            </button>
+          </div>
         </div>
       )}
     </div>
