@@ -19,32 +19,39 @@
 
 ## 快速啟動（Windows 本機 Web App）
 
+- **一鍵雙擊啟動（推薦）**：
+  - [Launch-Local-Notion.bat](Launch-Local-Notion.bat) — 正式模式（本機 Ollama / BYOK 金鑰，0 Docker 依賴）
+  - [Launch-Demo-MockAI.bat](Launch-Demo-MockAI.bat) — 離線展示模式（`--mock-ai`，無需金鑰）
+
 ```powershell
-# 一般模式啟動（自動建立或載入 ./LocalNotionVault 並開啟 http://127.0.0.1:8765）
+# 命令列啟動（自動建立或載入 ./LocalNotionVault 並開啟 http://127.0.0.1:8765）
 .\.venv\Scripts\python start.py
 
 # 指定本機工作區資料夾啟動
 .\.venv\Scripts\python start.py --vault D:\LocalNotionVault
 
-# 無需雲端 API Key 之離線決定性展示／驗證模式
+# 無需雲端 API Key 之離線展示／驗證模式
 .\.venv\Scripts\python start.py --mock-ai
 ```
 
 ## 自動化測試指令
 ```powershell
-# 後端單元與儲存同步測試
-.\.venv\Scripts\python -m pytest backend -q
+# 後端單元與儲存同步測試（44 項）
+$env:PYTHONPATH="backend"; .\.venv\Scripts\python -m pytest backend/tests/ -q
 
-# 前端元件與試算表互動測試 + 正式編譯
-cd frontend; npm.cmd test; npm.cmd run build
+# 前端元件與試算表互動測試（9 項）+ 正式編譯
+cd frontend; npm.cmd test -- --run; npm.cmd run build
 
-# 全套黑箱端到端驗收測試（自動啟停真實 start.py 伺服器）
+# 全套黑箱端到端驗收測試（53 項，自動啟停真實 start.py 伺服器）
 .\.venv\Scripts\python -m pytest tests/e2e -q
 ```
 
-## 開發進度（Phase 1 MVP ✅ 已完成）
-- [x] **M1｜規格對齊與架構骨架** — PdM 垂直切片、雙向儲存同步契約、UI/UX 設計系統、`start.py`
-- [x] **M2｜100% Local Vault 儲存與雙向同步** — 20 種區塊＋11 種行內樣式 `.md` 雙向編解碼、SQLite FTS5、`watchdog` 回聲抑制同步、7 格式外部掛載資料夾（`R/W` & `R/O`）、`.trash/`＋快照＋Undo
-- [x] **M3｜區塊編輯器與 Google Sheets 手感表格** — `/` 斜線選單、Mermaid 即時預覽、鍵盤格選、Excel TSV 貼上、Table / Board / List 三視圖與列詳細頁抽屜
-- [x] **M4｜會議錄音與分講者逐字稿工作坊** — WASAPI Loopback / 音檔上傳、`ffmpeg` 正規化＋唯讀鎖定、可切換團隊詞庫、批次改講者、摘要與待辦一鍵入表
-- [x] **M5｜官方 OpenJarvis 1.0.4 與 Graphify 0.9.124 整合** — 7 大工具群組、`L1/L2/L3` 自主授權、Fernet 加密 BYOK 金鑰、GraphRAG 引用與互動知識圖譜視圖
+## 版本里程碑（目前版本：`v1.4.1`）
+- [x] **Phase 1 — MVP 基礎架構**：100% Local Vault（`.md` / `.csv` + SQLite FTS5）、20 種區塊編輯器、Google Sheets 手感多視圖表格、會議錄音工作坊、Stanford `OpenJarvis 1.0.4` 與 `Graphify` 整合。
+- [x] **Phase 2 — 進階筆記與工作區**：雙向連結、同步塊、範本中心、進階篩選與排序、全文搜尋與歷史快照還原。
+- [x] **Phase 3 — 專案管理與自動化（`v0.4.x`）**：Timeline / Gantt 甘特圖、Tufte 風格 SVG 圖表、Form 表單視圖、子項目與列範本、關聯／彙總（Relation & Rollup）、自動化規則引擎、會議紀錄匯出（MD / DOCX / PPTX）與音訊逐字稿同步播放。
+- [x] **Phase 4 — 自主代理與離線強化（`v1.0.0`）**：自訂 AI Agents 工作坊、Cron 排程與資料夾監控觸發器、AI 遙測儀表板、全域快速擷取（`Alt+Q` / AHK）、本機離線 Whisper 轉錄備援。
+- [x] **UX 全面無印極簡重構（`v1.2.x`）**：全站 MUJI 極簡光影（Light / Dark 雙主題、純繁體中文、零 Emoji 介面、可拖曳雙側欄與多頁籤）、Graphify 專案關聯探索器、Windows 原生資料夾選擇器。
+- [x] **掛載 Office 0 跑版檢視 × OpenJarvis 全文讀取（`v1.4.1`）**：
+  - 掛載本機 `.pptx` / `.docx` / `.docx.doc` / `.xlsx` / `.pdf` 自動擷取全文建立 FTS5 索引，並將完整內文直接注入 OpenJarvis 問答與摘要 Context。
+  - 預設採零 Docker 依賴之**真微軟 Office 0 跑版滿版檢視器**（呼叫本機 PowerPoint / Word / Excel COM 算圖快取），並提供一鍵「本機 Office 開啟」與 `Ctrl+S` 存檔自動熱刷新（另保留可選之 ONLYOFFICE Docker 引擎於設定頁）。

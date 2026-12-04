@@ -33,3 +33,4 @@ graphify-out/.graphify_*
 *.egg-info/
 
 .onlyoffice-fonts/
+tests/fixtures/mounted_office_demo/
