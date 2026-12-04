@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/AgentsStudio.tsx": {
-    "mtime": 1796351398.7061512,
-    "seen": 1796351625.9325416,
-    "ast_hash": "10bbb932a64fdb9919e1d1e513a71744",
+    "mtime": 1796351931.0488296,
+    "seen": 1796351981.2903888,
+    "ast_hash": "68793e56ab37adbd2ade8a1e75e3b2d6",
     "semantic_hash": ""
   },
   "frontend/src/components/QuickCaptureModal.tsx": {

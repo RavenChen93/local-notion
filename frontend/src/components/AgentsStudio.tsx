@@ -273,7 +273,7 @@ export default function AgentsStudio({ mounts }: Props) {
       )}
 
       {tab === "agents" ? (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)", gap: "18px", alignItems: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "18px", alignItems: "start" }}>
           {/* Left Column: Agent Cards & Execution Output */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -370,7 +370,9 @@ export default function AgentsStudio({ mounts }: Props) {
                   <strong style={{ fontSize: "13px", display: "inline-flex", alignItems: "center", gap: "5px" }}>
                     <Sparkles size={13} color="var(--accent)" /> 最新執行結果：{lastOutput.agentName}
                   </strong>
-                  <span className="ln-meta">{lastOutput.latency} ms</span>
+                  <span className="ln-meta" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+                    {lastOutput.latency} ms
+                  </span>
                 </div>
                 <pre
                   style={{
@@ -422,16 +424,16 @@ export default function AgentsStudio({ mounts }: Props) {
               )}
             </div>
 
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", gap: "6px", width: "100%" }}>
               <input
                 className="ln-input"
-                style={{ width: "52px", textAlign: "center" }}
+                style={{ width: "52px", flexShrink: 0, textAlign: "center" }}
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}
               />
               <input
                 className="ln-input"
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
                 required
                 placeholder="代理人名稱（如：每週技術債巡檢員）"
                 value={name}
@@ -632,7 +634,7 @@ export default function AgentsStudio({ mounts }: Props) {
                     {(() => {
                       const maxMs = Math.max(10, ...telemetry.by_engine.map((e) => e.avg_latency_ms));
                       return telemetry.by_engine.map((eng) => (
-                        <div key={eng.engine} style={{ display: "grid", gridTemplateColumns: "130px 1fr 140px", alignItems: "center", gap: "10px", fontSize: "12.5px" }}>
+                        <div key={eng.engine} style={{ display: "grid", gridTemplateColumns: "110px 1fr auto", alignItems: "center", gap: "10px", fontSize: "12.5px" }}>
                           <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{eng.engine}</span>
                           <div style={{ height: "12px", borderRadius: "6px", background: "var(--bg-elevated)", overflow: "hidden" }}>
                             <div
@@ -644,7 +646,7 @@ export default function AgentsStudio({ mounts }: Props) {
                               }}
                             />
                           </div>
-                          <span className="ln-meta" style={{ textAlign: "right" }}>
+                          <span className="ln-meta" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                             {eng.avg_latency_ms} ms · {eng.calls} 次 · NT${eng.cost_twd.toFixed(2)}
                           </span>
                         </div>
@@ -682,10 +684,10 @@ export default function AgentsStudio({ mounts }: Props) {
                           <td style={{ padding: "6px 8px" }}>
                             <strong>{r.label}</strong> <span className="ln-meta">({r.source})</span>
                           </td>
-                          <td style={{ padding: "6px 8px", fontFamily: "var(--font-mono)" }}>{r.engine}</td>
-                          <td style={{ padding: "6px 8px" }}>{r.latency_ms} ms</td>
-                          <td style={{ padding: "6px 8px" }}>{r.tokens}</td>
-                          <td style={{ padding: "6px 8px" }}>NT$ {r.cost_twd.toFixed(3)}</td>
+                          <td style={{ padding: "6px 8px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>{r.engine}</td>
+                          <td style={{ padding: "6px 8px", whiteSpace: "nowrap" }}>{r.latency_ms} ms</td>
+                          <td style={{ padding: "6px 8px", whiteSpace: "nowrap" }}>{r.tokens}</td>
+                          <td style={{ padding: "6px 8px", whiteSpace: "nowrap" }}>NT$ {r.cost_twd.toFixed(3)}</td>
                         </tr>
                       ))}
                     </tbody>
