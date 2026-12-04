@@ -31,6 +31,7 @@ from .routes_health import router as health_router
 from .routes_phase2 import router as phase2_router
 from .routes_phase3 import router as phase3_router
 from .routes_phase4 import router as phase4_router, run_trigger_tick
+from .routes_ux_v11 import router as ux_v11_router
 from .routes_workspace import router as workspace_router
 from .ws_hub import WebSocketHub
 
@@ -262,6 +263,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     app.include_router(phase2_router)
     app.include_router(phase3_router)
     app.include_router(phase4_router)
+    app.include_router(ux_v11_router)
 
     @app.websocket("/ws/events")
     async def ws_events_endpoint(ws: WebSocket) -> None:
