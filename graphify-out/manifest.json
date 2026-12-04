@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/app.py": {
-    "mtime": 1796291875.533521,
-    "seen": 1796292405.8814023,
-    "ast_hash": "02e338b3a8108065899235d8c5dea2d6",
+    "mtime": 1796348432.4998164,
+    "seen": 1796349298.564155,
+    "ast_hash": "31cbd0baa87d51cfe04e333bf9c2a3d4",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_health.py": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/storage/database.py": {
-    "mtime": 1796291714.900678,
-    "seen": 1796292405.881424,
-    "ast_hash": "39126478ec2f016213818db44af8bfce",
+    "mtime": 1796348385.883737,
+    "seen": 1796349298.5641763,
+    "ast_hash": "07e988ab20b797a570694ec0d5435f79",
     "semantic_hash": ""
   },
   "backend/local_notion/storage/fts_index.py": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_workspace.py": {
-    "mtime": 1796109969.6661081,
-    "seen": 1796110997.6438866,
-    "ast_hash": "b999adbb51c61235f48984b810743fb7",
+    "mtime": 1796348386.8360355,
+    "seen": 1796349298.564164,
+    "ast_hash": "20c16f2095677553351b88607df32bd5",
     "semantic_hash": ""
   },
   "backend/local_notion/api/ws_hub.py": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "frontend/src/api.ts": {
-    "mtime": 1796291950.7973547,
-    "seen": 1796292405.8814383,
-    "ast_hash": "e65601ff2f3554608de01f4d228e0770",
+    "mtime": 1796348446.6470087,
+    "seen": 1796349298.564195,
+    "ast_hash": "9d7d96223263e665dca35f89e5ca8836",
     "semantic_hash": ""
   },
   "frontend/src/components/AiWorkspace.tsx": {
@@ -474,15 +474,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabaseView.tsx": {
-    "mtime": 1796293594.5134451,
-    "seen": 1796293716.993312,
-    "ast_hash": "abe0148c8d883325214b23fa154b85fa",
+    "mtime": 1796348653.8128395,
+    "seen": 1796349298.5642002,
+    "ast_hash": "88f16d7ad917983a52227e12fd8cbc75",
     "semantic_hash": ""
   },
   "frontend/src/components/MeetingStudio.tsx": {
-    "mtime": 1796293599.1455479,
-    "seen": 1796293716.993313,
-    "ast_hash": "7e61a06497d89344442e577696043721",
+    "mtime": 1796348684.1454694,
+    "seen": 1796349298.564201,
+    "ast_hash": "834b2a03c2c02548c13f783bf151220c",
     "semantic_hash": ""
   },
   "frontend/src/components/tiptapCodec.ts": {
@@ -531,6 +531,24 @@
     "mtime": 1796291876.7215347,
     "seen": 1796292405.8814461,
     "ast_hash": "96dec7990a36d61ead794b7df73c85a3",
+    "semantic_hash": ""
+  },
+  "backend/local_notion/api/routes_phase3.py": {
+    "mtime": 1796348431.0651748,
+    "seen": 1796349298.5641623,
+    "ast_hash": "846dda08e02999d46138e2e16f3eb414",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_phase3.py": {
+    "mtime": 1796348740.570335,
+    "seen": 1796349298.5641866,
+    "ast_hash": "9caa8ebc5674cf414a2e125e67876541",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/DatabasePhase3Views.tsx": {
+    "mtime": 1796348552.5028205,
+    "seen": 1796349298.5641992,
+    "ast_hash": "b6161be1da494504efd7e4a7cc7d757a",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

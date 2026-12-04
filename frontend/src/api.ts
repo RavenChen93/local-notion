@@ -63,11 +63,43 @@ export interface DbColumn {
 export interface DbView {
   id: string;
   name: string;
-  type: "table" | "board" | "list" | "calendar" | "gallery";
+  type: "table" | "board" | "list" | "calendar" | "gallery" | "timeline" | "chart" | "form";
   filter_group: { op: "and" | "or"; conditions: any[] };
   sorts: Array<{ column_id: string; direction: "asc" | "desc" }>;
   group_by: { column_id: string; hide_empty?: boolean; collapsed?: string[] } | null;
   hidden_columns: string[];
+}
+
+export interface DbRowTemplate {
+  id: string;
+  name: string;
+  icon: string;
+  default_cells: Record<string, string>;
+  blocks: BlockItem[];
+  updated_at?: string;
+}
+
+export interface DbAutomationRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  trigger_type: "property_changed" | "row_created";
+  trigger_column: string;
+  trigger_value: string;
+  action_type: "set_property" | "append_note" | "run_ai_autofill";
+  action_config: Record<string, string>;
+  updated_at?: string;
+}
+
+export interface DbAutomationLog {
+  id: string;
+  rule_id: string;
+  rule_name: string;
+  row_id: string;
+  event: string;
+  action_type: string;
+  timestamp: string;
+  detail: string;
 }
 
 export interface DatabaseSchema {
@@ -78,6 +110,9 @@ export interface DatabaseSchema {
   row_detail_mode: "side_drawer" | "center_modal" | "full_page";
   columns: DbColumn[];
   views: DbView[];
+  row_templates?: DbRowTemplate[];
+  automations?: DbAutomationRule[];
+  automation_logs?: DbAutomationLog[];
 }
 
 export interface DatabaseRow {
@@ -85,6 +120,10 @@ export interface DatabaseRow {
   database_id: string;
   title: string;
   cells: Record<string, string>;
+  relation_labels?: Record<string, Array<{ id: string; title: string }>>;
+  parent_row_id?: string | null;
+  child_count?: number;
+  depends_on?: string[];
   detail_file_path: string | null;
   sort_order: number;
   created_at: string;

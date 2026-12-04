@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Calendar,
   CheckCircle2,
   Clock,
+  Download,
   FileAudio,
   FileText,
   Lock,
   Mic,
+  Play,
   RefreshCw,
   Send,
   Sparkles,
@@ -104,6 +106,21 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
   const [renameDraft, setRenameDraft] = useState("");
   const [targetDbId, setTargetDbId] = useState("");
   const [pushMessage, setPushMessage] = useState<string | null>(null);
+
+  // Phase 3 (L47): Synced Audio-Transcript Playback
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [autoFollowAudio, setAutoFollowAudio] = useState(true);
+  const segRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const seekToTime = (sec: number) => {
+    const el = audioRef.current;
+    setAudioCurrentTime(sec);
+    if (el) {
+      el.currentTime = Math.max(0, sec);
+      el.play().catch(() => {});
+    }
+  };
 
   const busy = busyLabel !== null;
 
@@ -328,7 +345,24 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
         <div className="mtg-capture-bar">
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: "240px" }}>
             <FileAudio size={16} color="var(--accent)" />
-            <audio controls src={`/api/meetings/${meetingId}/audio`} style={{ flex: 1, height: "34px" }} />
+            <audio
+              ref={audioRef}
+              controls
+              src={`/api/meetings/${meetingId}/audio`}
+              style={{ flex: 1, height: "34px" }}
+              onTimeUpdate={(e) => {
+                const t = e.currentTarget.currentTime;
+                setAudioCurrentTime(t);
+                if (autoFollowAudio && activeTab === "transcript") {
+                  const hit = segments.find(
+                    (s: any) => t >= Number(s.start_sec || 0) && t < Number(s.end_sec || s.start_sec + 5)
+                  );
+                  if (hit && segRefs.current[hit.id]) {
+                    segRefs.current[hit.id]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  }
+                }
+              }}
+            />
             <span className="ln-meta" title="原始音檔已設為唯讀保護，避免誤刪覆蓋" style={{ display: "inline-flex", alignItems: "center", gap: "3px", whiteSpace: "nowrap" }}>
               <Lock size={11} /> 原檔唯讀
             </span>
@@ -465,12 +499,53 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
                   </button>
                   {pushMessage && <span className="ln-badge ln-badge-ok">{pushMessage}</span>}
                 </div>
+
+                {/* Phase 3 (L46): One-click export "前次例會提醒及追蹤事項" */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginTop: "14px",
+                    paddingTop: "12px",
+                    borderTop: "1px dashed var(--border-subtle)",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span className="ln-meta" style={{ fontWeight: 600 }}>
+                    匯出「前次例會提醒及追蹤事項」：
+                  </span>
+                  <a
+                    className="ln-btn ln-btn-sm"
+                    href={`/api/meetings/${meetingId}/export/followup?format=md`}
+                    download
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Download size={12} /> Markdown (.md)
+                  </a>
+                  <a
+                    className="ln-btn ln-btn-sm"
+                    href={`/api/meetings/${meetingId}/export/followup?format=docx`}
+                    download
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Download size={12} /> Word (.docx)
+                  </a>
+                  <a
+                    className="ln-btn ln-btn-sm"
+                    href={`/api/meetings/${meetingId}/export/followup?format=pptx`}
+                    download
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Download size={12} /> 簡報 (.pptx)
+                  </a>
+                </div>
               </div>
             )}
           </section>
         </div>
       ) : (
-        /* Tab 2: Clean Conversational Transcript with Inline Speaker Rename */
+        /* Tab 2: Clean Conversational Transcript with Inline Speaker Rename & Synced Playback (L47) */
         <div>
           {segments.length === 0 ? (
             <div className="ln-meta" style={{ padding: "12px 0" }}>
@@ -478,12 +553,72 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
             </div>
           ) : (
             <>
-              <div className="ln-meta" style={{ marginBottom: "8px" }}>
-                小提示：點擊任一位講者名稱，即可批次將全篇改為真實姓名。
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "8px",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
+                <div className="ln-meta">
+                  小提示：點擊時間軸可同步跳轉音檔播放；點擊講者名稱可批次改為真實姓名。
+                </div>
+                {hasAudio && (
+                  <label className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "5px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={autoFollowAudio}
+                      onChange={(e) => setAutoFollowAudio(e.target.checked)}
+                    />
+                    自動跟隨播放進度
+                  </label>
+                )}
               </div>
-              {segments.map((seg: any) => (
-                <div key={seg.id} className="mtg-transcript-row">
-                  <div className="mtg-time">{fmtTime(seg.start_sec)}</div>
+              {segments.map((seg: any) => {
+                const startSec = Number(seg.start_sec || 0);
+                const endSec = Number(seg.end_sec || startSec + 5);
+                const isActiveSeg = hasAudio && audioCurrentTime >= startSec && audioCurrentTime < endSec;
+                return (
+                <div
+                  key={seg.id}
+                  ref={(el) => {
+                    segRefs.current[seg.id] = el;
+                  }}
+                  className="mtg-transcript-row"
+                  style={
+                    isActiveSeg
+                      ? {
+                          background: "var(--accent-soft, rgba(127,0,25,0.06))",
+                          borderLeft: "3px solid var(--accent)",
+                          paddingLeft: "10px",
+                          borderRadius: "4px",
+                        }
+                      : undefined
+                  }
+                >
+                  <button
+                    type="button"
+                    className="mtg-time"
+                    title={hasAudio ? `點擊從 ${fmtTime(startSec)} 開始播放` : fmtTime(startSec)}
+                    onClick={() => seekToTime(startSec)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: hasAudio ? "pointer" : "default",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "3px",
+                      color: isActiveSeg ? "var(--accent)" : undefined,
+                      fontWeight: isActiveSeg ? 700 : undefined,
+                      padding: 0,
+                    }}
+                  >
+                    {hasAudio && <Play size={10} />}
+                    {fmtTime(startSec)}
+                  </button>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "2px" }}>
                       {editingSpeaker === seg.speaker ? (
@@ -531,7 +666,8 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </>
           )}
         </div>

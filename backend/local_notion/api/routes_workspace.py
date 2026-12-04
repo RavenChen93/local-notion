@@ -250,6 +250,9 @@ def create_database_row(request: Request, db_id: str, body: dict[str, Any]) -> d
         db_id,
         cells=body.get("cells"),
         blocks=body.get("blocks"),
+        parent_row_id=body.get("parent_row_id"),
+        depends_on=body.get("depends_on"),
+        template_id=body.get("template_id"),
     )
 
 
@@ -257,11 +260,17 @@ def create_database_row(request: Request, db_id: str, body: dict[str, Any]) -> d
 def update_database_row(
     request: Request, db_id: str, row_id: str, body: dict[str, Any]
 ) -> dict[str, Any]:
+    kwargs: dict[str, Any] = {}
+    if "parent_row_id" in body:
+        kwargs["parent_row_id"] = body.get("parent_row_id")
+    if "depends_on" in body:
+        kwargs["depends_on"] = body.get("depends_on")
     return _svc(request).db_store.update_row(
         db_id,
         row_id,
         cells=body.get("cells"),
         sort_order=body.get("sort_order"),
+        **kwargs,
     )
 
 

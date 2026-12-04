@@ -2,22 +2,36 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  BarChart3,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Columns3,
+  CornerDownRight,
   Download,
   Filter,
+  GanttChart,
+  Layers,
   LayoutGrid,
+  Link2,
   List,
   Pin,
   Plus,
   Sparkles,
   Table2,
   X,
+  Zap,
 } from "lucide-react";
 import { apiJson, BlockItem, DatabaseRow, DatabaseSchema, DbColumn } from "../api";
 import BlockEditor from "./BlockEditor";
+import {
+  AutomationsDrawer,
+  DatabaseChartView,
+  DatabaseFormView,
+  RowTemplatesModal,
+  TimelineGanttView,
+} from "./DatabasePhase3Views";
 import {
   computeColumnSummary,
   evaluateFormula,
@@ -156,6 +170,20 @@ export default function DatabaseView({ dbId }: Props) {
   const [newColName, setNewColName] = useState("");
   const [newColType, setNewColType] = useState("text");
   const [newColFormula, setNewColFormula] = useState("");
+  const [newColPrefix, setNewColPrefix] = useState("ITEM");
+  const [newColTargetDbId, setNewColTargetDbId] = useState("");
+  const [newColRelColId, setNewColRelColId] = useState("");
+  const [newColRollupAgg, setNewColRollupAgg] = useState("count");
+  const [newColRollupTargetCol, setNewColRollupTargetCol] = useState("");
+  const [newColAiMode, setNewColAiMode] = useState("summarize");
+  const [newColAiPrompt, setNewColAiPrompt] = useState("");
+
+  // Phase 3 UI states
+  const [showTemplatesModal, setShowTemplatesModal] = useState(false);
+  const [showAutomationsDrawer, setShowAutomationsDrawer] = useState(false);
+  const [allDatabases, setAllDatabases] = useState<Array<{ id: string; name: string }>>([]);
+  const [autofillBusy, setAutofillBusy] = useState<string | null>(null);
+  const [collapsedParents, setCollapsedParents] = useState<Record<string, boolean>>({});
 
   // Filter state
   const [filterColId, setFilterColId] = useState("");
@@ -338,14 +366,35 @@ export default function DatabaseView({ dbId }: Props) {
     }
   };
 
-  const addBlankRow = async () => {
+  const addBlankRow = async (parentRowId?: string, templateId?: string) => {
     if (!schema) return;
     const titleCol = schema.columns[0]?.name || "Title";
     await apiJson(`/api/databases/${dbId}/rows`, {
       method: "POST",
-      body: JSON.stringify({ cells: { [titleCol]: "New Task" } }),
+      body: JSON.stringify({
+        cells: templateId ? {} : { [titleCol]: parentRowId ? "New Sub-item" : "New Task" },
+        parent_row_id: parentRowId || undefined,
+        template_id: templateId || undefined,
+      }),
     });
     await loadDb(activeViewId);
+  };
+
+  const runAiAutofill = async (colId: string, rowId?: string) => {
+    const key = rowId ? `${colId}:${rowId}` : colId;
+    setAutofillBusy(key);
+    setActionError(null);
+    try {
+      await apiJson(`/api/databases/${dbId}/ai-autofill`, {
+        method: "POST",
+        body: JSON.stringify({ column_id: colId, row_id: rowId }),
+      });
+      await loadDb(activeViewId);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "AI Autofill 失敗");
+    } finally {
+      setAutofillBusy(null);
+    }
   };
 
   const addColumn = async () => {
@@ -365,10 +414,22 @@ export default function DatabaseView({ dbId }: Props) {
           { id: "opt_2", name: "中", color: "amber" },
           { id: "opt_3", name: "低", color: "gray" },
         ];
+      } else if (newColType === "auto_id") {
+        config.prefix = newColPrefix.trim() || "ITEM";
+      } else if (newColType === "relation") {
+        config.target_db_id = newColTargetDbId || allDatabases[0]?.id || dbId;
+      } else if (newColType === "rollup") {
+        config.relation_column_id =
+          newColRelColId || schema.columns.find((c) => c.type === "relation")?.id || "";
+        config.aggregation = newColRollupAgg || "count";
+        config.target_column = newColRollupTargetCol.trim();
+      } else if (newColType === "ai_autofill") {
+        config.mode = newColAiMode || "summarize";
+        config.prompt = newColAiPrompt.trim();
       }
       const nextCols = [
         ...schema.columns,
-        { id, name: clean, type: newColType, width: newColType === "formula" ? 150 : 140, config },
+        { id, name: clean, type: newColType, width: newColType === "formula" || newColType === "ai_autofill" ? 180 : 140, config },
       ];
       await apiJson(`/api/databases/${dbId}/schema`, {
         method: "PUT",
@@ -376,6 +437,7 @@ export default function DatabaseView({ dbId }: Props) {
       });
       setNewColName("");
       setNewColFormula("");
+      setNewColAiPrompt("");
       setShowAddCol(false);
       await loadDb(activeViewId);
     } catch (err) {
@@ -383,7 +445,10 @@ export default function DatabaseView({ dbId }: Props) {
     }
   };
 
-  const ensureAndSwitchView = async (vtype: "calendar" | "gallery", label: string) => {
+  const ensureAndSwitchView = async (
+    vtype: "calendar" | "gallery" | "timeline" | "chart" | "form",
+    label: string
+  ) => {
     if (!schema) return;
     const existing = schema.views.find((v) => v.type === vtype);
     if (existing) {
@@ -612,10 +677,40 @@ export default function DatabaseView({ dbId }: Props) {
           </span>
         </div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-          <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={addBlankRow}>
+          <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={() => addBlankRow()}>
             <Plus size={14} /> 新增列
           </button>
-          <button type="button" className="ln-btn ln-btn-sm" onClick={() => setShowAddCol((v) => !v)}>
+          <button
+            type="button"
+            className="ln-btn ln-btn-sm"
+            onClick={() => setShowTemplatesModal(true)}
+            title="管理或套用資料庫列範本"
+          >
+            <Layers size={13} /> 列範本
+            {(schema.row_templates?.length || 0) > 0 && ` (${schema.row_templates?.length})`}
+          </button>
+          <button
+            type="button"
+            className="ln-btn ln-btn-sm"
+            onClick={() => setShowAutomationsDrawer(true)}
+            title="設定欄位變更或新增列自動化規則"
+          >
+            <Zap size={13} /> 自動化
+            {(schema.automations?.length || 0) > 0 && ` (${schema.automations?.length})`}
+          </button>
+          <button
+            type="button"
+            className="ln-btn ln-btn-sm"
+            onClick={() => {
+              const next = !showAddCol;
+              setShowAddCol(next);
+              if (next && allDatabases.length === 0) {
+                apiJson<{ items: Array<{ id: string; name: string }> }>("/api/databases")
+                  .then((r) => setAllDatabases(r.items || []))
+                  .catch(() => {});
+              }
+            }}
+          >
             <Plus size={13} /> 新增欄位
           </button>
           <button
@@ -700,6 +795,12 @@ export default function DatabaseView({ dbId }: Props) {
             <option value="date">日期 Date</option>
             <option value="checkbox">核取方塊 Checkbox</option>
             <option value="formula">公式 Formula（Sheets 語法）</option>
+            <option value="auto_id">自動編號 Auto-ID</option>
+            <option value="created_time">建立時間 Created Time</option>
+            <option value="last_edited_time">最後編輯 Last Edited</option>
+            <option value="relation">跨庫關聯 Relation</option>
+            <option value="rollup">關聯彙總 Rollup</option>
+            <option value="ai_autofill">AI 自動填寫 Autofill</option>
           </select>
           {newColType === "formula" && (
             <input
@@ -709,6 +810,90 @@ export default function DatabaseView({ dbId }: Props) {
               value={newColFormula}
               onChange={(e) => setNewColFormula(e.target.value)}
             />
+          )}
+          {newColType === "auto_id" && (
+            <input
+              className="ln-input"
+              style={{ fontSize: "12.5px", padding: "4px 8px", width: "120px" }}
+              placeholder="前綴（如 PROJ）"
+              value={newColPrefix}
+              onChange={(e) => setNewColPrefix(e.target.value)}
+            />
+          )}
+          {newColType === "relation" && (
+            <select
+              className="ln-select"
+              style={{ fontSize: "12.5px", padding: "4px 8px" }}
+              value={newColTargetDbId}
+              onChange={(e) => setNewColTargetDbId(e.target.value)}
+            >
+              <option value="">選擇目標資料庫...</option>
+              {allDatabases.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {newColType === "rollup" && (
+            <>
+              <select
+                className="ln-select"
+                style={{ fontSize: "12.5px", padding: "4px 8px" }}
+                value={newColRelColId}
+                onChange={(e) => setNewColRelColId(e.target.value)}
+              >
+                <option value="">選擇關聯欄位...</option>
+                {schema.columns
+                  .filter((c) => c.type === "relation")
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </select>
+              <select
+                className="ln-select"
+                style={{ fontSize: "12.5px", padding: "4px 8px" }}
+                value={newColRollupAgg}
+                onChange={(e) => setNewColRollupAgg(e.target.value)}
+              >
+                <option value="count">計數 Count</option>
+                <option value="sum">加總 Sum</option>
+                <option value="avg">平均 Avg</option>
+                <option value="done_pct">完成率 %</option>
+                <option value="values">列出名稱</option>
+              </select>
+              <input
+                className="ln-input"
+                style={{ fontSize: "12.5px", padding: "4px 8px", width: "130px" }}
+                placeholder="目標欄位名（選填）"
+                value={newColRollupTargetCol}
+                onChange={(e) => setNewColRollupTargetCol(e.target.value)}
+              />
+            </>
+          )}
+          {newColType === "ai_autofill" && (
+            <>
+              <select
+                className="ln-select"
+                style={{ fontSize: "12.5px", padding: "4px 8px" }}
+                value={newColAiMode}
+                onChange={(e) => setNewColAiMode(e.target.value)}
+              >
+                <option value="summarize">自動摘要</option>
+                <option value="classify">自動分類</option>
+                <option value="translate">英譯</option>
+                <option value="extract_keywords">關鍵詞萃取</option>
+              </select>
+              <input
+                className="ln-input"
+                style={{ fontSize: "12.5px", padding: "4px 8px", flex: 1, minWidth: "160px" }}
+                placeholder="自訂 AI 提示詞（選填）"
+                value={newColAiPrompt}
+                onChange={(e) => setNewColAiPrompt(e.target.value)}
+              />
+            </>
           )}
           <button type="button" className="ln-btn ln-btn-primary ln-btn-sm" onClick={addColumn}>
             建立欄位
@@ -747,6 +932,12 @@ export default function DatabaseView({ dbId }: Props) {
               <CalendarDays size={13} />
             ) : v.type === "gallery" ? (
               <LayoutGrid size={13} />
+            ) : v.type === "timeline" ? (
+              <GanttChart size={13} />
+            ) : v.type === "chart" ? (
+              <BarChart3 size={13} />
+            ) : v.type === "form" ? (
+              <ClipboardList size={13} />
             ) : (
               <Table2 size={13} />
             )}
@@ -761,6 +952,21 @@ export default function DatabaseView({ dbId }: Props) {
         {!schema.views.some((v) => v.type === "gallery") && (
           <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("gallery", "畫廊")}>
             <LayoutGrid size={13} /> + 畫廊
+          </button>
+        )}
+        {!schema.views.some((v) => v.type === "timeline") && (
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("timeline", "甘特圖")}>
+            <GanttChart size={13} /> + 甘特圖
+          </button>
+        )}
+        {!schema.views.some((v) => v.type === "chart") && (
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("chart", "圖表")}>
+            <BarChart3 size={13} /> + 圖表
+          </button>
+        )}
+        {!schema.views.some((v) => v.type === "form") && (
+          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => ensureAndSwitchView("form", "表單")}>
+            <ClipboardList size={13} /> + 表單
           </button>
         )}
 
@@ -824,12 +1030,35 @@ export default function DatabaseView({ dbId }: Props) {
         </div>
       )}
 
-      {rows.length === 0 ? (
+      {activeView?.type === "form" ? (
+        <DatabaseFormView
+          dbId={dbId}
+          schema={schema}
+          onSubmitted={() => loadDb(activeViewId)}
+          onSwitchToTable={() => {
+            const tbl = schema.views.find((v) => v.type === "table") || schema.views[0];
+            if (tbl) {
+              setActiveViewId(tbl.id);
+              loadDb(tbl.id);
+            }
+          }}
+        />
+      ) : rows.length === 0 ? (
         <div className="ln-surface" style={{ textAlign: "center", color: "var(--ink-muted)" }}>
           {totalRows > 0
             ? "沒有符合篩選條件的資料列。"
             : "空白資料表。點擊「新增列」或直接從 Excel / Google Sheets 複製貼上 (Ctrl+V)。"}
         </div>
+      ) : activeView?.type === "timeline" ? (
+        <TimelineGanttView
+          dbId={dbId}
+          schema={schema}
+          rows={rows}
+          onOpenRow={openRowDetail}
+          onRefresh={() => loadDb(activeViewId)}
+        />
+      ) : activeView?.type === "chart" ? (
+        <DatabaseChartView schema={schema} rows={rows} />
       ) : activeView?.type === "board" ? (
         <div className="ln-kanban">
           {kanbanBuckets.map((bucket) => (
@@ -1091,6 +1320,23 @@ export default function DatabaseView({ dbId }: Props) {
                     >
                       <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
                         {col.type === "formula" && <span className="ln-formula-fx" style={{ fontSize: "10px", padding: "0 4px" }}>fx</span>}
+                        {col.type === "relation" && <Link2 size={11} color="var(--accent)" />}
+                        {col.type === "rollup" && <span className="ln-formula-fx" style={{ fontSize: "10px", padding: "0 4px" }}>Σ</span>}
+                        {col.type === "ai_autofill" && (
+                          <button
+                            type="button"
+                            className="ln-btn ln-btn-ghost ln-btn-sm"
+                            style={{ padding: "0 4px", fontSize: "10.5px", color: "var(--accent)" }}
+                            title="AI 一鍵填寫此欄所有列"
+                            disabled={autofillBusy === col.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              runAiAutofill(col.id);
+                            }}
+                          >
+                            <Sparkles size={11} />
+                          </button>
+                        )}
                         <span>{col.name}</span>
                         {sortSpec?.direction === "asc" && <ArrowUp size={12} color="var(--accent)" />}
                         {sortSpec?.direction === "desc" && <ArrowDown size={12} color="var(--accent)" />}
@@ -1111,9 +1357,29 @@ export default function DatabaseView({ dbId }: Props) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, rIdx) => (
+              {rows
+                .filter((row) => !(row.parent_row_id && collapsedParents[row.parent_row_id]))
+                .map((row, rIdx) => (
                 <tr key={row.id}>
-                  <td className={`ln-grid-cell ln-meta ${freezeFirstCol ? "ln-db-sticky-id" : ""}`}>{row.id}</td>
+                  <td className={`ln-grid-cell ln-meta ${freezeFirstCol ? "ln-db-sticky-id" : ""}`}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      {(row.child_count || 0) > 0 && (
+                        <button
+                          type="button"
+                          className="ob-icon-btn"
+                          style={{ padding: 0, fontSize: "10px" }}
+                          title="折疊/展開子項目"
+                          onClick={() =>
+                            setCollapsedParents((prev) => ({ ...prev, [row.id]: !prev[row.id] }))
+                          }
+                        >
+                          {collapsedParents[row.id] ? "▸" : "▾"}
+                        </button>
+                      )}
+                      {row.parent_row_id && <CornerDownRight size={11} color="var(--ink-muted)" />}
+                      {row.id}
+                    </span>
+                  </td>
                   {columns.map((col, cIdx) => {
                     const isActive = activeCell.r === rIdx && activeCell.c === cIdx;
                     const inRange = rIdx >= rMin && rIdx <= rMax && cIdx >= cMin && cIdx <= cMax;
@@ -1251,12 +1517,59 @@ export default function DatabaseView({ dbId }: Props) {
                               </div>
                             )}
                           </>
+                        ) : col.type === "relation" ? (
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                            {(row.relation_labels?.[col.name] || []).length > 0 ? (
+                              (row.relation_labels?.[col.name] || []).map((rel) => (
+                                <span key={rel.id} className="ln-tag-pill ln-tag-blue" style={{ fontSize: "11.5px" }}>
+                                  ↗ {rel.title}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="ln-meta" style={{ opacity: 0.45 }}>
+                                雙擊輸入關聯 ID...
+                              </span>
+                            )}
+                          </div>
+                        ) : col.type === "rollup" ? (
+                          <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, color: "var(--accent)" }}>
+                            {displayVal || "0"}
+                          </span>
+                        ) : col.type === "ai_autofill" ? (
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }}>
+                            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                              {displayVal || <span className="ln-meta" style={{ opacity: 0.5 }}>待生成</span>}
+                            </span>
+                            <button
+                              type="button"
+                              className="ln-btn ln-btn-ghost ln-btn-sm"
+                              style={{ padding: "1px 5px", fontSize: "11px", flexShrink: 0 }}
+                              title="使用 AI 自動生成此儲存格"
+                              disabled={autofillBusy === `${col.id}:${row.id}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                runAiAutofill(col.id, row.id);
+                              }}
+                            >
+                              <Sparkles size={11} color="var(--accent)" />
+                            </button>
+                          </div>
+                        ) : col.type === "created_time" || col.type === "last_edited_time" ? (
+                          <span className="ln-meta" style={{ fontFamily: "var(--font-mono)", fontSize: "11.5px" }}>
+                            {displayVal ? displayVal.slice(0, 16).replace("T", " ") : "—"}
+                          </span>
+                        ) : col.type === "auto_id" ? (
+                          <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600, fontSize: "12px" }}>
+                            {displayVal}
+                          </span>
                         ) : col.type === "formula" || rawVal.startsWith("=") ? (
                           <span style={{ fontFamily: "var(--font-mono)", fontWeight: 500 }}>
                             {displayVal}
                           </span>
                         ) : (
-                          <span>{displayVal}</span>
+                          <span style={{ paddingLeft: cIdx === 0 && row.parent_row_id ? "14px" : undefined }}>
+                            {displayVal}
+                          </span>
                         )}
 
                         {/* Sheets Fill-Handle Drag Square */}
@@ -1275,13 +1588,25 @@ export default function DatabaseView({ dbId }: Props) {
                     );
                   })}
                   <td className="ln-grid-cell">
-                    <button
-                      type="button"
-                      className="ln-btn ln-btn-ghost ln-btn-sm"
-                      onClick={() => openRowDetail(row.id)}
-                    >
-                      展開
-                    </button>
+                    <div style={{ display: "inline-flex", gap: "4px" }}>
+                      <button
+                        type="button"
+                        className="ln-btn ln-btn-ghost ln-btn-sm"
+                        onClick={() => openRowDetail(row.id)}
+                      >
+                        展開
+                      </button>
+                      {!row.parent_row_id && (
+                        <button
+                          type="button"
+                          className="ln-btn ln-btn-ghost ln-btn-sm"
+                          title="新增子項目 (Sub-item)"
+                          onClick={() => addBlankRow(row.id)}
+                        >
+                          +子項
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -1361,6 +1686,25 @@ export default function DatabaseView({ dbId }: Props) {
           />
           <BlockEditor blocks={rowPageBlocks} onChange={setRowPageBlocks} />
         </aside>
+      )}
+
+      {showAutomationsDrawer && (
+        <AutomationsDrawer
+          dbId={dbId}
+          schema={schema}
+          onClose={() => setShowAutomationsDrawer(false)}
+          onRefresh={() => loadDb(activeViewId)}
+        />
+      )}
+
+      {showTemplatesModal && (
+        <RowTemplatesModal
+          dbId={dbId}
+          schema={schema}
+          onClose={() => setShowTemplatesModal(false)}
+          onCreateFromTemplate={(tplId) => addBlankRow(undefined, tplId)}
+          onRefresh={() => loadDb(activeViewId)}
+        />
       )}
     </div>
   );

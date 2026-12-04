@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.0 (2026-12-04) — Phase 3 全數完工（10/10）：進階資料庫引擎與會議追蹤同步
+- **資料庫系統與關聯能力（`L30`, `L31`, `L32`, `L35`）**：
+  - 新增系統欄位（`created_time`、`last_edited_time`）與可自訂前綴之自動流水號（`auto_id`，如 `ENG-001`）。
+  - 新增跨資料庫 `relation`（關聯列標題即時解析）與 `rollup`（`count` / `sum` / `avg` / `min` / `max` / `done_pct` / `values` 動態彙總）。
+  - 新增 `ai_autofill` 欄位與 `POST /api/databases/{db_id}/ai-autofill`（支援自動摘要、自動分類、英譯、關鍵詞萃取，單格或整欄一鍵生成）。
+  - 新增子項目階層（`parent_row_id` 折疊／展開與 `+子項` 快速建立）與資料庫列範本（`Row Templates`，預填欄位與列筆記區塊）。
+- **資料庫三大進階視圖與自動化（`L36`, `L37`, `L38`, `L39`）**：
+  - **Timeline / Gantt 甘特圖視圖**：支援時間軸視窗切換、今日基準線、一鍵提前/順延改期，以及 `depends_on` 前置任務依賴箭頭與設定器。
+  - **Chart 圖表視圖**：零外掛 Tufte 風格 MUJI SVG 長條圖、折線圖、圓餅圖，支援自選分組欄位與計數／加總／平均統計。
+  - **Form 快速填報表單視圖**：自動由可編輯欄位生成表單，支援套用列範本與附帶列筆記送出。
+  - **資料庫自動化規則引擎**：支援欄位變更（`property_changed`）與新增列（`row_created`）觸發設定欄位（含 `{{today}}`）、追加列筆記、執行 AI Autofill，並保留最近 50 筆執行紀錄。
+- **會議工作坊進階功能（`L46`, `L47`）**：
+  - **一鍵匯出「前次例會提醒及追蹤事項」**：`GET /api/meetings/{id}/export/followup` 支援 Markdown（`.md`）、Word（`.docx`）與 16:9 MUJI 樣式簡報（`.pptx`）。
+  - **音檔與逐字稿時間軸雙向同步**：點擊逐字稿時間戳即時跳轉播放，播放期間自動高亮目前段落並支援自動跟隨捲動。
+
 ## v0.3.1 (2026-12-03) — 全站 11 畫面 QA 品質檢測與 P1/P2 細節修復
 - **自動化全量驗證通過**：後端＋E2E Pytest `85/85 passed`（0 failed）、前端 Vitest `9/9 passed`、`tsc -b && vite build` 0 errors。
 - **全站 11 畫面＋MUJI Dark 深色模式實測（0 P0 錯誤）**，並完成全部 5 項 P1 與 P2 修復：
