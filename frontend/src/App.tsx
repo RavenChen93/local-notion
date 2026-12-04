@@ -614,7 +614,14 @@ export default function App() {
   const outlineHeadings = (activePage?.blocks || []).filter((b) =>
     b.type.includes("heading")
   );
-  const isFullBleed = route.startsWith("/db/") || route === "/graph";
+  const isEdgeToEdge = route.startsWith("/mount/");
+  const isFullBleed = route.startsWith("/db/") || route === "/graph" || isEdgeToEdge;
+
+  useEffect(() => {
+    if (route.startsWith("/mount/")) {
+      setRightOpen(false);
+    }
+  }, [route]);
 
   return (
     <div className="ob-app">
@@ -824,8 +831,8 @@ export default function App() {
             </div>
           </div>
 
-          <main className={`ob-canvas-scroll ${isFullBleed ? "full-bleed" : ""}`}>
-            <div className={`ob-reading-col ${isFullBleed || activePage?.full_width ? "full-width" : ""}`}>
+          <main className={`ob-canvas-scroll ${isFullBleed ? "full-bleed" : ""} ${isEdgeToEdge ? "edge-to-edge" : ""}`}>
+            <div className={`ob-reading-col ${isFullBleed || activePage?.full_width ? "full-width" : ""} ${isEdgeToEdge ? "edge-to-edge" : ""}`}>
               {route.startsWith("/page/") ? (
                 <PageEditorScreen
                   pageId={route.slice("/page/".length)}

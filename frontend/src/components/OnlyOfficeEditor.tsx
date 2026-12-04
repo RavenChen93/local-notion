@@ -136,7 +136,7 @@ export default function OnlyOfficeEditor({ mountId, relPath, onFallback, onOpenE
   }, [mountId, relPath]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 54px)", width: "100%", background: "var(--bg-editor)" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "calc(100vh - 68px)", width: "100%", background: "var(--bg-editor)" }}>
       {/* Minimal MUJI top strip: filename + direct-save badge + fallback/external controls */}
       <div
         style={{

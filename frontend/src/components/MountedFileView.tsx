@@ -233,7 +233,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
       : FileText;
 
   return (
-    <div style={{ maxWidth: doc.kind === "xlsx" || doc.kind === "csv" ? "1120px" : "820px", margin: "0 auto", padding: "6px 0 48px", display: "flex", flexDirection: "column", gap: "18px" }}>
+    <div style={{ maxWidth: doc.kind === "xlsx" || doc.kind === "csv" ? "1160px" : "860px", margin: "0 auto", padding: "20px 28px 48px", display: "flex", flexDirection: "column", gap: "18px" }}>
       {isOfficeEngineCandidate && (
         <div
           style={{

@@ -364,6 +364,11 @@ textarea {
   padding: 20px 24px 48px;
 }
 
+.ob-canvas-scroll.edge-to-edge {
+  padding: 0;
+  overflow: auto;
+}
+
 .ob-reading-col {
   max-width: 740px;
   margin: 0 auto;
@@ -372,6 +377,11 @@ textarea {
 
 .ob-reading-col.full-width {
   max-width: 100%;
+}
+
+.ob-reading-col.edge-to-edge {
+  max-width: 100%;
+  height: 100%;
 }
 
 /* 4. Right Collapsible Inspector Panel (320px) */
