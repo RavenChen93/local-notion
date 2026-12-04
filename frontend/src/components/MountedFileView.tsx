@@ -14,6 +14,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import { apiJson } from "../api";
+import OnlyOfficeEditor from "./OnlyOfficeEditor";
+
+const OFFICE_ENGINE_EXTS = new Set([".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls", ".odt", ".ods", ".odp"]);
+
+interface OfficeStatus {
+  enabled: boolean;
+  available: boolean;
+  mode: "onlyoffice" | "fallback";
+  server_url: string;
+}
 
 interface Props {
   mountId: string;
@@ -46,6 +56,29 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
   const [error, setError] = useState<string | null>(null);
   const [aiSummary, setAiSummary] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [officeStatus, setOfficeStatus] = useState<OfficeStatus | null>(null);
+  const [forceFallback, setForceFallback] = useState(false);
+
+  const fileExt = (() => {
+    const dot = relPath.lastIndexOf(".");
+    return dot >= 0 ? relPath.slice(dot).toLowerCase() : "";
+  })();
+  const isOfficeEngineCandidate = OFFICE_ENGINE_EXTS.has(fileExt);
+
+  const checkOfficeEngine = async (): Promise<OfficeStatus | null> => {
+    if (!isOfficeEngineCandidate) {
+      setOfficeStatus(null);
+      return null;
+    }
+    try {
+      const st = await apiJson<OfficeStatus>("/api/office/status");
+      setOfficeStatus(st);
+      return st;
+    } catch {
+      setOfficeStatus({ enabled: false, available: false, mode: "fallback", server_url: "" });
+      return null;
+    }
+  };
 
   const loadFile = async () => {
     setLoading(true);
@@ -54,6 +87,12 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
     setAiSummary(null);
     setDirty(false);
     setActiveSheetIdx(0);
+    setForceFallback(false);
+    const st = await checkOfficeEngine();
+    if (st?.available) {
+      setLoading(false);
+      return;
+    }
     try {
       const res = await apiJson<StructuredPayload>(
         `/api/mounts/${encodeURIComponent(mountId)}/structured?rel_path=${encodeURIComponent(relPath)}`
@@ -65,6 +104,25 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
       setError(err instanceof Error ? err.message : "無法載入掛載檔案");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const switchToFallback = async () => {
+    setForceFallback(true);
+    if (!doc) {
+      setLoading(true);
+      try {
+        const res = await apiJson<StructuredPayload>(
+          `/api/mounts/${encodeURIComponent(mountId)}/structured?rel_path=${encodeURIComponent(relPath)}`
+        );
+        setDoc(res);
+        setDraft(structuredClone(res.data));
+        setViewMode(res.kind === "pptx" || res.kind === "docx" || res.kind === "office_preview" ? "visual" : "edit");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "無法載入掛載檔案");
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -140,6 +198,17 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
     }
   };
 
+  if (isOfficeEngineCandidate && officeStatus?.available && !forceFallback) {
+    return (
+      <OnlyOfficeEditor
+        mountId={mountId}
+        relPath={relPath}
+        onFallback={switchToFallback}
+        onOpenExternal={openExternal}
+      />
+    );
+  }
+
   if (loading) return <div className="ln-meta" style={{ padding: "24px 0" }}>載入本機檔案中...</div>;
   if (error && !doc) {
     return (
@@ -164,6 +233,61 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
 
   return (
     <div style={{ maxWidth: doc.kind === "xlsx" || doc.kind === "csv" ? "1120px" : "820px", margin: "0 auto", padding: "6px 0 48px", display: "flex", flexDirection: "column", gap: "18px" }}>
+      {isOfficeEngineCandidate && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "10px",
+            padding: "9px 14px",
+            borderRadius: "6px",
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-subtle)",
+            fontSize: "12.5px",
+            color: "var(--ink-secondary)",
+          }}
+        >
+          <span>
+            {officeStatus?.available
+              ? "目前使用本機輕量模式（完整 Office 引擎已就緒，可隨時切換回單一完整畫布編輯）。"
+              : "尚未偵測到完整 Office 編輯引擎（ONLYOFFICE），已自動切換為零依賴輕量模式。"}
+          </span>
+          <div style={{ display: "flex", gap: "8px" }}>
+            {officeStatus?.available ? (
+              <button
+                type="button"
+                className="ln-btn ln-btn-primary ln-btn-sm"
+                onClick={() => setForceFallback(false)}
+              >
+                切換回完整 Office 畫布
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-sm"
+                  onClick={async () => {
+                    const st = await checkOfficeEngine();
+                    if (st?.available) setForceFallback(false);
+                  }}
+                >
+                  重新偵測引擎
+                </button>
+                <button
+                  type="button"
+                  className="ln-btn ln-btn-ghost ln-btn-sm"
+                  onClick={() => onNavigate("/settings", "設定")}
+                >
+                  引擎設定
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Frameless MUJI Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", paddingBottom: "14px", borderBottom: "1px solid var(--border-subtle)" }}>
         <div style={{ minWidth: "240px", flex: "1 1 280px", overflow: "hidden" }}>

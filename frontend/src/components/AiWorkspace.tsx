@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Bot,
+  FileText,
   FolderOpen,
   History,
   KeyRound,
@@ -436,7 +437,7 @@ export function TrashAndHistoryScreen({ onRefreshWorkspace }: { onRefreshWorkspa
    S09 — 設定（工作區與掛載、AI 金鑰、錄音與詞庫）
    ============================================================================ */
 export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () => void }) {
-  const [tab, setTab] = useState<"mounts" | "ai" | "audio">("mounts");
+  const [tab, setTab] = useState<"mounts" | "office" | "ai" | "audio">("mounts");
   const [settings, setSettings] = useState<any>(null);
   const [mounts, setMounts] = useState<any[]>([]);
   const [mountLabel, setMountLabel] = useState("");
@@ -446,17 +447,29 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [glossaries, setGlossaries] = useState<any[]>([]);
   const [newGlossaryName, setNewGlossaryName] = useState("");
+  const [officeStatus, setOfficeStatus] = useState<any>(null);
+  const [officeEnabled, setOfficeEnabled] = useState(true);
+  const [officeUrl, setOfficeUrl] = useState("http://127.0.0.1:8082");
+  const [officeCallbackBase, setOfficeCallbackBase] = useState("http://host.docker.internal:8765");
+  const [officeSecret, setOfficeSecret] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
   const reload = async () => {
-    const [st, mn, gl] = await Promise.all([
+    const [st, mn, gl, oo] = await Promise.all([
       apiJson("/api/settings"),
       apiJson<{ items: any[] }>("/api/mounts"),
       apiJson<{ items: any[] }>("/api/glossaries"),
+      apiJson<any>("/api/office/status").catch(() => null),
     ]);
     setSettings(st);
     setMounts(mn.items || []);
     setGlossaries(gl.items || []);
+    if (oo) {
+      setOfficeStatus(oo);
+      setOfficeEnabled(Boolean(oo.enabled));
+      if (oo.server_url) setOfficeUrl(oo.server_url);
+      if (oo.callback_base_url) setOfficeCallbackBase(oo.callback_base_url);
+    }
   };
 
   useEffect(() => {
@@ -477,6 +490,9 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
       <div className="mtg-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "mounts"} className={`mtg-tab-btn ${tab === "mounts" ? "active" : ""}`} onClick={() => setTab("mounts")}>
           <FolderOpen size={14} /> 工作區與掛載資料夾
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "office"} className={`mtg-tab-btn ${tab === "office" ? "active" : ""}`} onClick={() => setTab("office")}>
+          <FileText size={14} /> Office 編輯引擎
         </button>
         <button type="button" role="tab" aria-selected={tab === "ai"} className={`mtg-tab-btn ${tab === "ai" ? "active" : ""}`} onClick={() => setTab("ai")}>
           <KeyRound size={14} /> AI 與加密金鑰
@@ -580,6 +596,95 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
                 </button>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {tab === "office" && (
+        <section style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", paddingBottom: "14px", borderBottom: "1px solid var(--border-subtle)" }}>
+            <div>
+              <div style={{ fontWeight: 600, fontSize: "14px" }}>可插拔 Office 完整編輯引擎（ONLYOFFICE）</div>
+              <div className="ln-meta" style={{ fontSize: "12.5px", marginTop: "3px" }}>
+                連線後點開 Word / PowerPoint / Excel 直接進入單一完整畫布編輯；未連線時自動降級為零依賴輕量模式。
+              </div>
+            </div>
+            <span className={`ln-badge ${officeStatus?.available ? "ln-badge-ok" : "ln-badge-warn"}`}>
+              {officeStatus?.available ? "已連線 · 完整單一畫布" : "未連線 · 輕量降級模式"}
+            </span>
+          </div>
+
+          <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={officeEnabled}
+              onChange={(e) => setOfficeEnabled(e.target.checked)}
+            />
+            <span>啟用完整 Office 單一畫布編輯器</span>
+          </label>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
+              <span className="ln-meta">Office 引擎網址（本機 Docker 預設 http://127.0.0.1:8082；對外發佈可改為雲端／內網伺服器）</span>
+              <input
+                className="ln-input"
+                value={officeUrl}
+                onChange={(e) => setOfficeUrl(e.target.value)}
+                placeholder="http://127.0.0.1:8082"
+              />
+            </label>
+
+            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
+              <span className="ln-meta">回呼位址（供 ONLYOFFICE 容器下載與存檔回寫；本機 Docker 預設 http://host.docker.internal:8765）</span>
+              <input
+                className="ln-input"
+                value={officeCallbackBase}
+                onChange={(e) => setOfficeCallbackBase(e.target.value)}
+                placeholder="http://host.docker.internal:8765"
+              />
+            </label>
+
+            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
+              <span className="ln-meta">JWT Secret（留空則維持原設定）</span>
+              <input
+                type="password"
+                className="ln-input"
+                value={officeSecret}
+                onChange={(e) => setOfficeSecret(e.target.value)}
+                placeholder="local-notion-onlyoffice-secret"
+              />
+            </label>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="ln-btn ln-btn-primary ln-btn-sm"
+              onClick={async () => {
+                const payload: Record<string, any> = {
+                  enabled: officeEnabled,
+                  server_url: officeUrl,
+                  callback_base_url: officeCallbackBase,
+                };
+                if (officeSecret.trim()) payload.jwt_secret = officeSecret.trim();
+                const res = await apiJson<any>("/api/office/config", {
+                  method: "PUT",
+                  body: JSON.stringify(payload),
+                });
+                setOfficeStatus(res);
+                setOfficeSecret("");
+                setNotice(
+                  res.available
+                    ? "已儲存設定並成功連線至 ONLYOFFICE 完整編輯引擎。"
+                    : "已儲存設定，但目前尚未偵測到 ONLYOFFICE 伺服器（請先啟動 Docker 並執行 Start-Office-Engine.bat）。"
+                );
+              }}
+            >
+              儲存並測試連線
+            </button>
+            <span className="ln-meta" style={{ fontSize: "12px" }}>
+              本機啟動方式：開啟 Docker Desktop 後雙擊專案目錄的 <code>Start-Office-Engine.bat</code>
+            </span>
           </div>
         </section>
       )}
