@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.0 (2026-12-04) — 全站無印極簡最終統一與 Windows 一鍵啟動封裝
+- **全站 11 畫面無框簡約統一**：將 `/templates`（範本與匯入匯出）、`/ai`（AI 助手）、`/settings`（設定，補齊原生瀏覽資料夾按鈕）、`/trash`（垃圾桶與版本歷史）全數重塑為 `max-width: 780px` 無框留白結構、底線分頁與 100% 繁體中文介面。
+- **掛載檔案頁首窄版精修**：修正 `MountedFileView` 在雙側欄開啟時的麵包屑與徽章不正常折行。
+- **Windows 一鍵啟動器**：新增 `Launch-Local-Notion.bat`（正式本機 AI 模式）與 `Launch-Demo-MockAI.bat`（離線體驗模式），雙擊即背景啟動本機引擎並自動開啟瀏覽器。
+
 ## v1.1.0 (2026-12-04) — UX 全面重設計（方案 A）：掛載資料夾原地編輯、Graphify 專案關聯探索器與全站無印統一
 - **掛載資料夾一等公民工作流（`/mount/:mountId`）**：
   - 新增 Windows 原生資料夾選擇器（`POST /api/mounts/pick-folder`）與左側欄真實可展開目錄樹（`MountSidebarTree.tsx`）。

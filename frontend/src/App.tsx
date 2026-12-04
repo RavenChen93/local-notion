@@ -875,7 +875,7 @@ export default function App() {
                       Local Notion+ Workspace
                     </h1>
                     <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-                      Local folder-first Markdown vault, Sheets-grade tables, meeting studio, Graphify, and OpenJarvis.
+                      本機資料夾優先的筆記、智慧資料表、會議工作坊、關聯圖譜與本機 AI 助手。
                     </p>
                   </div>
 
@@ -901,16 +901,16 @@ export default function App() {
 
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                     <button type="button" className="ln-btn ln-btn-primary" onClick={() => createNewPage(null)}>
-                      <FilePlus size={14} /> New Note
+                      <FilePlus size={14} /> 新增筆記
                     </button>
                     <button type="button" className="ln-btn" onClick={createNewDatabase}>
-                      <Table2 size={14} /> New Smart Table
+                      <Table2 size={14} /> 新增資料表
                     </button>
                     <button type="button" className="ln-btn" onClick={createNewMeeting}>
-                      <Mic size={14} /> New Meeting
+                      <Mic size={14} /> 新增會議
                     </button>
-                    <button type="button" className="ln-btn" onClick={() => navigate("/graph", "Graph View")}>
-                      <Network size={14} /> Open Graph
+                    <button type="button" className="ln-btn" onClick={() => navigate("/graph", "關聯圖譜")}>
+                      <Network size={14} /> 開啟關聯圖譜
                     </button>
                   </div>
 

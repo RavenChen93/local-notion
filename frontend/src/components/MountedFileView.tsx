@@ -163,23 +163,23 @@ export default function MountedFileView({ mountId, relPath }: Props) {
       {/* Frameless MUJI Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", paddingBottom: "14px", borderBottom: "1px solid var(--border-subtle)" }}>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="ln-meta" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", marginBottom: "6px" }}>
-            <FolderOpen size={12} />
-            <span>{doc.mount_label}</span>
-            <span>/</span>
-            <span style={{ fontFamily: "var(--font-mono)" }}>{doc.rel_path}</span>
+          <div className="ln-meta" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", marginBottom: "6px", minWidth: 0 }}>
+            <FolderOpen size={12} style={{ flexShrink: 0 }} />
+            <span style={{ whiteSpace: "nowrap", flexShrink: 0 }}>{doc.mount_label}</span>
+            <span style={{ flexShrink: 0 }}>/</span>
+            <span style={{ fontFamily: "var(--font-mono)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.rel_path}</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <KindIcon size={20} color="var(--accent)" />
+            <KindIcon size={20} color="var(--accent)" style={{ flexShrink: 0 }} />
             <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 700, letterSpacing: "-0.02em" }}>
               {doc.name}
             </h1>
             {doc.read_only ? (
-              <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+              <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", whiteSpace: "nowrap" }}>
                 <Lock size={11} /> 唯讀模式
               </span>
             ) : (
-              <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+              <span className="ln-meta" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", padding: "2px 8px", borderRadius: "4px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", whiteSpace: "nowrap" }}>
                 <ShieldCheck size={11} color="var(--success)" /> 原地編輯 · 自動快照
               </span>
             )}
