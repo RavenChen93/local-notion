@@ -7,6 +7,7 @@ import {
   FolderOpen,
   Presentation as PresentationIcon,
   RefreshCw,
+  Send,
   ShieldCheck,
   Sparkles,
   X,
@@ -37,9 +38,14 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
 
   const [versionKey, setVersionKey] = useState<string>("init");
   const versionRef = useRef<string>("init");
+  const [pdfLoading, setPdfLoading] = useState(true);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
-  const [aiSummary, setAiSummary] = useState<string | null>(null);
+
+  // OpenJarvis direct file Q&A & summary drawer
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
 
   const checkFileVersion = async (isInitial = false) => {
@@ -52,8 +58,9 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
         setVersionKey(st.version_key);
       } else if (st.version_key && st.version_key !== versionRef.current) {
         versionRef.current = st.version_key;
+        setPdfLoading(true);
         setVersionKey(st.version_key);
-        setSyncNotice(`已偵測到 ${appName} 存檔，畫面已自動同步最新原貌`);
+        setSyncNotice(`已偵測到本機檔案更新，畫面已自動同步最新原貌`);
         setTimeout(() => setSyncNotice(null), 4000);
       }
     } catch {
@@ -64,7 +71,10 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
   useEffect(() => {
     versionRef.current = "init";
     setVersionKey("init");
-    setAiSummary(null);
+    setPdfLoading(true);
+    setAiOpen(false);
+    setAiAnswer(null);
+    setAiQuestion("");
     setSyncNotice(null);
     checkFileVersion(true);
 
@@ -72,7 +82,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
       if (document.visibilityState === "visible") {
         checkFileVersion(false);
       }
-    }, 2500);
+    }, 3000);
     const onFocus = () => checkFileVersion(false);
     window.addEventListener("focus", onFocus);
     return () => {
@@ -88,8 +98,6 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
         method: "POST",
         body: JSON.stringify({ rel_path: relPath }),
       });
-      setSyncNotice(`已於本機 Microsoft ${appName} 開啟原檔；存檔（Ctrl+S）後此畫布會自動更新`);
-      setTimeout(() => setSyncNotice(null), 5500);
     } catch {
       // ignore
     } finally {
@@ -97,19 +105,22 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
     }
   };
 
-  const summarizeWithAi = async () => {
+  const askOpenJarvis = async (promptText?: string) => {
+    const q = (promptText ?? aiQuestion).trim() || `請用繁體中文精簡摘要「${fileName}」的核心重點、關鍵數據與待辦事項。`;
+    setAiOpen(true);
     setAiBusy(true);
     try {
-      const res = await apiJson<{ reply?: string; answer?: string }>("/api/ai/chat", {
+      const res = await apiJson<{ reply?: string; answer?: string; citations?: any[] }>("/api/ai/chat", {
         method: "POST",
         body: JSON.stringify({
-          message: `請用繁體中文精簡摘要掛載檔案「${mountLabel || mountId}/${relPath}」的核心重點與 3 項關鍵資訊。`,
+          message: q,
+          mentions: [{ type: "mounted_file", mount_id: mountId, rel_path: relPath }],
           use_graphrag: true,
         }),
       });
-      setAiSummary(res.reply || res.answer || "已完成摘要。");
+      setAiAnswer(res.reply || res.answer || "已完成分析。");
     } catch (err) {
-      setAiSummary(err instanceof Error ? err.message : "AI 摘要失敗");
+      setAiAnswer(err instanceof Error ? err.message : "OpenJarvis 讀取失敗");
     } finally {
       setAiBusy(false);
     }
@@ -119,7 +130,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "calc(100vh - 68px)", width: "100%", background: "var(--bg-editor)" }}>
-      {/* Clean MUJI single-row top bar */}
+      {/* Clean MUJI single-row header */}
       <div
         style={{
           display: "flex",
@@ -145,7 +156,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
-                  maxWidth: "48vw",
+                  maxWidth: "46vw",
                 }}
                 title={relPath}
               >
@@ -166,7 +177,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
                 }}
               >
                 <ShieldCheck size={12} />
-                微軟 {appName} 原貌 · 0 跑版
+                0 跑版檢視 · OpenJarvis 可讀取
               </span>
             </div>
             {mountLabel && (
@@ -184,21 +195,21 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
           <button
             type="button"
             className="ln-btn ln-btn-primary ln-btn-sm"
-            disabled={opening}
-            onClick={openInDesktopOffice}
-            title={`以本機 Microsoft ${appName} 開啟原檔編輯，存檔後自動刷新`}
+            disabled={aiBusy}
+            onClick={() => askOpenJarvis()}
           >
-            <ExternalLink size={13} />
-            {opening ? "開啟中..." : `在 ${appName} 中編輯`}
+            <Sparkles size={13} />
+            {aiBusy ? "OpenJarvis 讀取中..." : "問 OpenJarvis / 摘要"}
           </button>
           <button
             type="button"
             className="ln-btn ln-btn-sm"
-            disabled={aiBusy}
-            onClick={summarizeWithAi}
+            disabled={opening}
+            onClick={openInDesktopOffice}
+            title={`以本機 Microsoft ${appName} 開啟原檔`}
           >
-            <Sparkles size={13} />
-            {aiBusy ? "摘要中..." : "AI 摘要"}
+            <ExternalLink size={13} />
+            {opening ? "開啟中..." : `本機 ${appName}`}
           </button>
           <button
             type="button"
@@ -206,9 +217,10 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
             onClick={() => {
               const forced = `${Date.now()}`;
               versionRef.current = forced;
+              setPdfLoading(true);
               setVersionKey(forced);
             }}
-            title="立即重新整理微軟 Office 原貌"
+            title="重新整理檢視畫面"
           >
             <RefreshCw size={13} />
           </button>
@@ -234,35 +246,77 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
         </div>
       )}
 
-      {aiSummary && (
+      {aiOpen && (
         <div
           style={{
             padding: "12px 20px",
             background: "var(--bg-surface)",
             borderBottom: "1px solid var(--border-subtle)",
-            fontSize: 13,
-            lineHeight: 1.65,
-            color: "var(--ink-primary)",
-            whiteSpace: "pre-wrap",
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
             flexShrink: 0,
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <span className="ln-meta" style={{ fontSize: 11.5, fontWeight: 600 }}>AI 檔案重點摘要</span>
-            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setAiSummary(null)}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+            <span className="ln-meta" style={{ fontSize: 12, fontWeight: 600 }}>
+              OpenJarvis 檔案問答（已載入「{fileName}」完整文字內容）
+            </span>
+            <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setAiOpen(false)}>
               <X size={13} />
             </button>
           </div>
-          {aiSummary}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!aiBusy && aiQuestion.trim()) askOpenJarvis(aiQuestion);
+            }}
+            style={{ display: "flex", gap: 8 }}
+          >
+            <input
+              className="ln-input"
+              style={{ flex: 1, fontSize: 13 }}
+              placeholder="針對這份檔案內容向 OpenJarvis 提問（例如：列出所有關鍵數據與查核點）..."
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+            />
+            <button type="submit" className="ln-btn ln-btn-primary ln-btn-sm" disabled={aiBusy || !aiQuestion.trim()}>
+              <Send size={13} /> 提問
+            </button>
+          </form>
+          {aiAnswer && (
+            <div style={{ fontSize: 13, lineHeight: 1.65, color: "var(--ink-primary)", whiteSpace: "pre-wrap", maxHeight: "240px", overflowY: "auto" }}>
+              {aiAnswer}
+            </div>
+          )}
         </div>
       )}
 
-      {/* 100% Edge-to-Edge Zero-Layout-Shift Microsoft Office Rendered Canvas */}
+      {/* Full-Bleed 0-Layout-Shift Viewer */}
       <div style={{ flex: 1, minHeight: 0, width: "100%", position: "relative" }}>
+        {pdfLoading && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "var(--bg-editor)",
+              color: "var(--ink-muted)",
+              fontSize: 13,
+              zIndex: 2,
+              pointerEvents: "none",
+            }}
+          >
+            正在透過本機 Microsoft {appName} 載入零跑版原貌...
+          </div>
+        )}
         <iframe
           key={pdfSrc}
           title={fileName}
           src={pdfSrc}
+          onLoad={() => setPdfLoading(false)}
           style={{
             width: "100%",
             height: "100%",

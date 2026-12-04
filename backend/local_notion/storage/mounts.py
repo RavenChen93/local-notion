@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import os
+import zipfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -50,6 +51,7 @@ SUPPORTED_MOUNT_EXTENSIONS: tuple[str, ...] = (
     ".csv",
     ".pdf",
     ".docx",
+    ".doc",
     ".xlsx",
     ".pptx",
 )
@@ -204,7 +206,7 @@ def extract_text(path: Path, *, strict: bool = False) -> str:
             pages = [(page.extract_text() or "").strip() for page in reader.pages]
             return "\n\n".join(p for p in pages if p)
 
-        if ext == ".docx":
+        if ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(io.BytesIO(raw))):
             doc = docx.Document(io.BytesIO(raw))
             chunks: list[str] = []
             for p in doc.paragraphs:

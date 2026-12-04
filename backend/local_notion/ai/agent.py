@@ -19,7 +19,7 @@ from ..graph.graphify_service import GraphifyService
 from ..meetings.transcription import run_mock_diarization, run_mock_summary
 from ..storage.database import DatabaseStore
 from ..storage.fts_index import FtsIndex, NotFoundError, StorageError, ValidationError
-from ..storage.mounts import MountManager
+from ..storage.mounts import MountManager, extract_text, validate_mount_subpath
 from ..storage.safety import ActionAuditEntry, SafetyManager
 from ..storage.vault import VaultStore
 from .engine import EngineRouter, VaultSecretsManager
@@ -208,6 +208,9 @@ class OpenJarvisAssistant:
         context_snippets: list[str] = []
         seen_cites: set[str] = set()
 
+        total_ctx_chars = 0
+        max_ctx_chars = 14000
+
         for m in mentions or []:
             mtype = str(m.get("type") or "page")
             mid = str(m.get("id") or "")
@@ -223,9 +226,36 @@ class OpenJarvisAssistant:
                         }
                     )
                     seen_cites.add(p["id"])
-                    context_snippets.append(f"[Page {p['title']}]: {p['file_path']}")
+                    body = self.fts_index.get_document_body(p["id"], "page") or ""
+                    snippet = body[:3500]
+                    context_snippets.append(f"[Page {p['title']} ({p['file_path']})]:\n{snippet}")
+                    total_ctx_chars += len(snippet)
                 except NotFoundError:
                     pass
+            elif mtype == "mounted_file":
+                mount_id = str(m.get("mount_id") or "")
+                rel_path = str(m.get("rel_path") or "")
+                if mount_id and rel_path:
+                    try:
+                        mnt = self.mount_manager.get_mount(mount_id)
+                        target = validate_mount_subpath(Path(mnt.absolute_path).resolve(), rel_path)
+                        extracted = extract_text(target)
+                        doc_key = f"mount:{mount_id}:{rel_path}"
+                        if doc_key not in seen_cites:
+                            seen_cites.add(doc_key)
+                            citations.append(
+                                {
+                                    "doc_id": doc_key,
+                                    "doc_type": "mounted_file",
+                                    "title": target.name,
+                                    "path": f"{mnt.label}/{rel_path}",
+                                }
+                            )
+                        snippet = (extracted or "(無法擷取純文字內容)")[:8000]
+                        context_snippets.append(f"[Mounted File {mnt.label}/{rel_path}]:\n{snippet}")
+                        total_ctx_chars += len(snippet)
+                    except Exception:
+                        pass
 
         fts_hits = self.fts_index.search(clean_msg, limit=5)
         if use_graphrag:
@@ -242,6 +272,13 @@ class OpenJarvisAssistant:
                         "path": hit["source_path"],
                     }
                 )
+            if total_ctx_chars < max_ctx_chars:
+                body = self.fts_index.get_document_body(hit["doc_id"], hit.get("doc_type")) or hit.get("snippet") or ""
+                if body:
+                    budget = min(2500, max_ctx_chars - total_ctx_chars)
+                    snippet = body[:budget]
+                    context_snippets.append(f"[{hit.get('doc_type', 'doc')} {hit['title']} ({hit['source_path']})]:\n{snippet}")
+                    total_ctx_chars += len(snippet)
 
         # 2. Tool Execution via L1/L2/L3 Autonomy Gate
         tool_actions: list[dict[str, Any]] = []
