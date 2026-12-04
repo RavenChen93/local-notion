@@ -1,7 +1,7 @@
 # Local Notion+ 專案進度紀錄與交接文件
 
-**最後更新時間**：2026-12-04 10:33 (UTC+8)  
-**當前版本**：`v1.0.0`（Phase 1 MVP 32/32 ＋ Phase 2 17/17 ＋ Phase 3 10/10 ＋ Phase 4 5/5 ＝ 全產品 64/64 功能 100% 完工）  
+**最後更新時間**：2026-12-04 11:22 (UTC+8)  
+**當前版本**：`v1.1.0`（Phase 1–4 64/64 全數完工 ＋ UX 全面重設計：掛載資料夾原地編輯、Graphify 專案關聯探索器、全站無印視覺統一）  
 **GitHub Repository**：https://github.com/RavenChen93/local-notion（Private，`master`）  
 **工作目錄**：`c:\Users\User\.gemini\antigravity\playground\local-notion`
 

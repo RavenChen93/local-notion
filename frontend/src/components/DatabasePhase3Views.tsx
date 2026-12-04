@@ -1359,7 +1359,7 @@ export function RowTemplatesModal({
 }: RowTemplatesModalProps) {
   const templates: DbRowTemplate[] = schema.row_templates || [];
   const [tplName, setTplName] = useState("");
-  const [tplIcon, setTplIcon] = useState("📋");
+  const [tplIcon] = useState("doc");
   const [defaultTitle, setDefaultTitle] = useState("");
   const [defaultStatus, setDefaultStatus] = useState("Todo");
   const [bodyNote, setBodyNote] = useState("## 目標與驗收條件\n- [ ] 確認需求規格");
@@ -1390,7 +1390,7 @@ export function RowTemplatesModal({
         method: "POST",
         body: JSON.stringify({
           name: tplName.trim(),
-          icon: tplIcon || "📋",
+          icon: tplIcon || "doc",
           default_cells,
           blocks,
         }),
@@ -1454,9 +1454,7 @@ export function RowTemplatesModal({
                 }}
               >
                 <div>
-                  <strong>
-                    {t.icon} {t.name}
-                  </strong>
+                  <strong>{t.name}</strong>
                   <div className="ln-meta" style={{ fontSize: "11.5px" }}>
                     預設欄位：{Object.entries(t.default_cells || {}).map(([k, v]) => `${k}=${v}`).join(" · ") || "無"}
                   </div>
@@ -1500,22 +1498,13 @@ export function RowTemplatesModal({
           }}
         >
           <div style={{ fontWeight: 600, fontSize: "12.5px" }}>建立新列範本</div>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <input
-              className="ln-input"
-              style={{ width: "56px", textAlign: "center" }}
-              value={tplIcon}
-              onChange={(e) => setTplIcon(e.target.value)}
-            />
-            <input
-              className="ln-input"
-              style={{ flex: 1 }}
-              required
-              placeholder="範本名稱（例如：Bug 回報單、週會任務）"
-              value={tplName}
-              onChange={(e) => setTplName(e.target.value)}
-            />
-          </div>
+          <input
+            className="ln-input"
+            required
+            placeholder="範本名稱（例如：Bug 回報單、週會任務）"
+            value={tplName}
+            onChange={(e) => setTplName(e.target.value)}
+          />
           <input
             className="ln-input"
             placeholder={`預設 ${titleCol}（選填）`}

@@ -738,10 +738,10 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
 
       <div style={{ display: "flex", gap: "6px" }}>
         <button type="button" className={`ln-btn ${tab === "mounts" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("mounts")}>
-          <FolderOpen size={14} /> Vault &amp; Mounts
+          <FolderOpen size={14} /> 工作區與掛載資料夾
         </button>
         <button type="button" className={`ln-btn ${tab === "ai" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("ai")}>
-          <KeyRound size={14} /> AI &amp; BYOK Keys
+          <KeyRound size={14} /> AI 與加密金鑰 (BYOK)
         </button>
         <button type="button" className={`ln-btn ${tab === "audio" ? "ln-btn-primary" : "ln-btn-ghost"}`} onClick={() => setTab("audio")}>
           <Mic size={14} /> Audio &amp; Glossaries

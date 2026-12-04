@@ -1,8 +1,8 @@
 {
   "CHANGELOG.md": {
-    "mtime": 1796351480.4208012,
-    "seen": 1796351625.9325814,
-    "ast_hash": "a1463a075d74ae4f354c117b250d6720",
+    "mtime": 1796354462.208755,
+    "seen": 1796354655.4009778,
+    "ast_hash": "eb4b8856d91a65ed96aec6108ce6887f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/app.py": {
-    "mtime": 1796351259.2779703,
-    "seen": 1796351625.9324987,
-    "ast_hash": "513bcd25def1142c4ced5653b63b2393",
+    "mtime": 1796354148.564745,
+    "seen": 1796354241.7082167,
+    "ast_hash": "60c3f95096862a3817e55df65cb4c761",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_health.py": {
@@ -180,15 +180,15 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796351451.386704,
-    "seen": 1796351625.9325368,
-    "ast_hash": "bb7df718d4e1368b03ee20ca696f0960",
+    "mtime": 1796354614.6585104,
+    "seen": 1796354655.4009366,
+    "ast_hash": "f99bc7883e49459fb12ff0c5df5dfc8b",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
-    "mtime": 1796110947.1187298,
-    "seen": 1796110997.643911,
-    "ast_hash": "327d6014defebf0d0adba02fb732ebee",
+    "mtime": 1796354539.0399828,
+    "seen": 1796354655.4009383,
+    "ast_hash": "521999978ded19efa843146604d4d060",
     "semantic_hash": ""
   },
   "frontend/src/index.css": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/AiWorkspace.tsx": {
-    "mtime": 1796278809.4414852,
-    "seen": 1796278882.0929136,
-    "ast_hash": "e389e7dfdbbd4add39e306ea3a974e22",
+    "mtime": 1796354442.0743983,
+    "seen": 1796354655.400942,
+    "ast_hash": "f5fd51d798a7191ee8cc39a0efc6c697",
     "semantic_hash": ""
   },
   "frontend/src/components/BlockEditor.tsx": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabaseView.tsx": {
-    "mtime": 1796350892.4321258,
-    "seen": 1796350998.4184146,
-    "ast_hash": "492adefb53fc3f52b8a7dec0c590be6e",
+    "mtime": 1796354440.88982,
+    "seen": 1796354655.400946,
+    "ast_hash": "5da704f8f6fe455636a1e310aa285c74",
     "semantic_hash": ""
   },
   "frontend/src/components/MeetingStudio.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796351481.84752,
-    "seen": 1796351625.932585,
-    "ast_hash": "b2c1c2b8d85db3ca63a76b0af68318c4",
+    "mtime": 1796354463.4903986,
+    "seen": 1796354655.400981,
+    "ast_hash": "54986997a915eae2e329b52d667a56de",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/Tables.test.tsx": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabasePhase3Views.tsx": {
-    "mtime": 1796350906.225737,
-    "seen": 1796350998.4184127,
-    "ast_hash": "a1e5010005b414b526a428d6b1e8a226",
+    "mtime": 1796354427.9687223,
+    "seen": 1796354655.400945,
+    "ast_hash": "7fcd72ea488e278dd923ce61a6ae5666",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_phase4.py": {
@@ -573,6 +573,48 @@
     "mtime": 1796351399.956364,
     "seen": 1796351625.9325492,
     "ast_hash": "c1a7fd2e1b41563a7bb3414524e04977",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-04-ux-redesign-v1.1-design.md": {
+    "mtime": 1796353760.5331042,
+    "seen": 1796353781.690427,
+    "ast_hash": "2f0c5b134cfdb97982a1c74577f98c5f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-04-ux-redesign-v1.1.md": {
+    "mtime": 1796354003.6344776,
+    "seen": 1796354028.5644972,
+    "ast_hash": "20ac3f593982dc0955ab0e2c10cebc20",
+    "semantic_hash": ""
+  },
+  "backend/local_notion/api/routes_ux_v11.py": {
+    "mtime": 1796354147.16437,
+    "seen": 1796354241.7082274,
+    "ast_hash": "d5155dcd9248c2290f235746d3a63c63",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_ux_v11.py": {
+    "mtime": 1796354145.7727323,
+    "seen": 1796354241.7082505,
+    "ast_hash": "1284bc06e4b3fcf93ca0eca4b99ac309",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/MountedFileView.tsx": {
+    "mtime": 1796354236.2745721,
+    "seen": 1796354241.7082624,
+    "ast_hash": "fe2badf22d30cdc6df15ecee9f9c89b0",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/GraphExplorerV2.tsx": {
+    "mtime": 1796354336.0390465,
+    "seen": 1796354655.400947,
+    "ast_hash": "e7f89e03951c85fc4dd3e7e731e1380b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/MountSidebarTree.tsx": {
+    "mtime": 1796354267.1168582,
+    "seen": 1796354655.400949,
+    "ast_hash": "0fe1a7d8688cdf64211d781735de3fc2",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

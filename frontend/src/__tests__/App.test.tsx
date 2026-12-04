@@ -155,7 +155,7 @@ describe("App & Phase 1 UI Components", () => {
     });
 
     // Switch to Kanban Board view
-    fireEvent.click(screen.getByText(/Board \(board\)/i));
+    fireEvent.click(screen.getByText(/看板|Board/i));
     const matches = await screen.findAllByText("In Progress");
     expect(matches.length).toBeGreaterThanOrEqual(1);
   });

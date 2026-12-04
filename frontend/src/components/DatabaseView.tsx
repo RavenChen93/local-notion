@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   Link2,
   List,
+  MoreHorizontal,
   Pin,
   Plus,
   Sparkles,
@@ -181,9 +182,19 @@ export default function DatabaseView({ dbId }: Props) {
   // Phase 3 UI states
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
   const [showAutomationsDrawer, setShowAutomationsDrawer] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [allDatabases, setAllDatabases] = useState<Array<{ id: string; name: string }>>([]);
   const [autofillBusy, setAutofillBusy] = useState<string | null>(null);
   const [collapsedParents, setCollapsedParents] = useState<Record<string, boolean>>({});
+  const [relationPicker, setRelationPicker] = useState<{
+    rowId: string;
+    colName: string;
+    targetDbId: string;
+    options: Array<{ id: string; title: string }>;
+    selected: string[];
+    top: number;
+    left: number;
+  } | null>(null);
 
   // Filter state
   const [filterColId, setFilterColId] = useState("");
@@ -657,7 +668,7 @@ export default function DatabaseView({ dbId }: Props) {
   const activeColObj = columns[activeCell.c];
 
   return (
-    <div onClick={() => setOpenDropdownCell(null)}>
+    <div onClick={() => { setOpenDropdownCell(null); setShowMoreMenu(false); setRelationPicker(null); }}>
       {/* Header Row */}
       <div
         style={{
@@ -713,38 +724,78 @@ export default function DatabaseView({ dbId }: Props) {
           >
             <Plus size={13} /> 新增欄位
           </button>
-          <button
-            type="button"
-            className={`ln-btn ln-btn-sm ${freezeFirstCol ? "ln-btn-primary" : "ln-btn-ghost"}`}
-            title="凍結表頭與首欄"
-            onClick={() => setFreezeFirstCol((v) => !v)}
-          >
-            <Pin size={12} /> 凍結首欄
-          </button>
-          <button
-            type="button"
-            className={`ln-btn ln-btn-sm ${condFormatting ? "ln-btn-primary" : "ln-btn-ghost"}`}
-            title="自動標色：已完成綠底、進行中暖米、逾期紅底"
-            onClick={() => setCondFormatting((v) => !v)}
-          >
-            <Sparkles size={12} /> 條件格式
-          </button>
-          <a
-            className="ln-btn ln-btn-sm"
-            href={`/api/export/database/${dbId}?format=xlsx`}
-            download
-            style={{ textDecoration: "none" }}
-          >
-            <Download size={13} /> Excel
-          </a>
-          <a
-            className="ln-btn ln-btn-sm"
-            href={`/api/databases/${dbId}/export/csv`}
-            download
-            style={{ textDecoration: "none" }}
-          >
-            <Download size={13} /> CSV
-          </a>
+          <div style={{ position: "relative" }}>
+            <button
+              type="button"
+              className="ln-btn ln-btn-ghost ln-btn-sm"
+              title="檢視選項與匯出"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMoreMenu((v) => !v);
+              }}
+            >
+              <MoreHorizontal size={15} />
+            </button>
+            {showMoreMenu && (
+              <div
+                style={{
+                  position: "absolute",
+                  right: 0,
+                  top: "calc(100% + 4px)",
+                  minWidth: "180px",
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--border-strong)",
+                  borderRadius: "8px",
+                  boxShadow: "var(--shadow-pop)",
+                  padding: "6px",
+                  zIndex: 50,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "2px",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="tt-menu-item"
+                  onClick={() => {
+                    setFreezeFirstCol((v) => !v);
+                    setShowMoreMenu(false);
+                  }}
+                >
+                  <Pin size={13} /> {freezeFirstCol ? "取消凍結首欄" : "凍結表頭與首欄"}
+                </button>
+                <button
+                  type="button"
+                  className="tt-menu-item"
+                  onClick={() => {
+                    setCondFormatting((v) => !v);
+                    setShowMoreMenu(false);
+                  }}
+                >
+                  <Sparkles size={13} /> {condFormatting ? "關閉條件格式" : "開啟條件格式"}
+                </button>
+                <a
+                  className="tt-menu-item"
+                  href={`/api/export/database/${dbId}?format=xlsx`}
+                  download
+                  style={{ textDecoration: "none", color: "inherit" }}
+                  onClick={() => setShowMoreMenu(false)}
+                >
+                  <Download size={13} /> 匯出 Excel (.xlsx)
+                </a>
+                <a
+                  className="tt-menu-item"
+                  href={`/api/databases/${dbId}/export/csv`}
+                  download
+                  style={{ textDecoration: "none", color: "inherit" }}
+                  onClick={() => setShowMoreMenu(false)}
+                >
+                  <Download size={13} /> 匯出 CSV
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -941,7 +992,13 @@ export default function DatabaseView({ dbId }: Props) {
             ) : (
               <Table2 size={13} />
             )}
-            {v.name} ({v.type})
+            {v.type === "table" && v.name === "Table"
+              ? "表格"
+              : v.type === "board" && v.name === "Board"
+              ? "看板"
+              : v.type === "list" && v.name === "List"
+              ? "清單"
+              : v.name}
           </button>
         ))}
         {!schema.views.some((v) => v.type === "calendar") && (
@@ -1539,7 +1596,35 @@ export default function DatabaseView({ dbId }: Props) {
                             )}
                           </>
                         ) : col.type === "relation" ? (
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                          <div
+                            style={{ display: "flex", flexWrap: "wrap", gap: "4px", cursor: "pointer" }}
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              const targetId = String(col.config?.target_db_id || "");
+                              if (!targetId) return;
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              try {
+                                const res = await apiJson<{ items: Array<{ id: string; title: string }> }>(
+                                  `/api/databases/${targetId}/relation-options`
+                                );
+                                const currentIds = rawVal
+                                  .split(/[;,]/)
+                                  .map((s) => s.trim())
+                                  .filter(Boolean);
+                                setRelationPicker({
+                                  rowId: row.id,
+                                  colName: col.name,
+                                  targetDbId: targetId,
+                                  options: res.items || [],
+                                  selected: currentIds,
+                                  top: Math.min(window.innerHeight - 220, rect.bottom + 4),
+                                  left: Math.max(8, rect.left),
+                                });
+                              } catch {
+                                // ignore
+                              }
+                            }}
+                          >
                             {(row.relation_labels?.[col.name] || []).length > 0 ? (
                               (row.relation_labels?.[col.name] || []).map((rel) => (
                                 <span key={rel.id} className="ln-tag-pill ln-tag-blue" style={{ fontSize: "11.5px" }}>
@@ -1547,8 +1632,8 @@ export default function DatabaseView({ dbId }: Props) {
                                 </span>
                               ))
                             ) : (
-                              <span className="ln-meta" style={{ opacity: 0.45 }}>
-                                雙擊輸入關聯 ID...
+                              <span className="ln-meta" style={{ opacity: 0.5 }}>
+                                點擊選擇關聯...
                               </span>
                             )}
                           </div>
@@ -1707,6 +1792,62 @@ export default function DatabaseView({ dbId }: Props) {
           />
           <BlockEditor blocks={rowPageBlocks} onChange={setRowPageBlocks} />
         </aside>
+      )}
+
+      {relationPicker && (
+        <div
+          style={{
+            position: "fixed",
+            top: `${relationPicker.top}px`,
+            left: `${relationPicker.left}px`,
+            width: "240px",
+            maxHeight: "220px",
+            overflowY: "auto",
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--border-strong)",
+            borderRadius: "8px",
+            boxShadow: "var(--shadow-pop)",
+            padding: "8px",
+            zIndex: 1100,
+            display: "flex",
+            flexDirection: "column",
+            gap: "4px",
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+            <span className="ln-meta" style={{ fontSize: "11px", fontWeight: 600 }}>選擇關聯項目</span>
+            <button type="button" className="ob-icon-btn" onClick={() => setRelationPicker(null)}>
+              <X size={12} />
+            </button>
+          </div>
+          {relationPicker.options.length === 0 ? (
+            <div className="ln-meta" style={{ fontSize: "11.5px" }}>目標資料庫尚無資料列</div>
+          ) : (
+            relationPicker.options.map((opt) => {
+              const checked = relationPicker.selected.includes(opt.id);
+              return (
+                <label
+                  key={opt.id}
+                  style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12.5px", padding: "3px 4px", cursor: "pointer" }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={async () => {
+                      const nextSel = checked
+                        ? relationPicker.selected.filter((x) => x !== opt.id)
+                        : [...relationPicker.selected, opt.id];
+                      setRelationPicker({ ...relationPicker, selected: nextSel });
+                      await patchCell(relationPicker.rowId, relationPicker.colName, nextSel.join(";"));
+                    }}
+                  />
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{opt.title}</span>
+                </label>
+              );
+            })
+          )}
+        </div>
       )}
 
       {showAutomationsDrawer && (

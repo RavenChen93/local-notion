@@ -5,7 +5,6 @@ import {
   ChevronRight,
   FilePlus,
   FileText,
-  FolderOpen,
   History,
   Home,
   LayoutTemplate,
@@ -38,7 +37,6 @@ import {
 } from "./api";
 import {
   AiChatScreen,
-  GraphExplorerScreen,
   SettingsScreen,
   TrashAndHistoryScreen,
 } from "./components/AiWorkspace";
@@ -46,7 +44,10 @@ import AgentsStudio from "./components/AgentsStudio";
 import BlockEditor, { runsToText } from "./components/BlockEditor";
 import CommandModal from "./components/CommandModal";
 import DatabaseView from "./components/DatabaseView";
+import GraphExplorerV2 from "./components/GraphExplorerV2";
 import MeetingStudio from "./components/MeetingStudio";
+import MountedFileView from "./components/MountedFileView";
+import MountSidebarTree from "./components/MountSidebarTree";
 import QuickCaptureModal from "./components/QuickCaptureModal";
 import TemplatesHub from "./components/TemplatesHub";
 
@@ -395,6 +396,35 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageDetail | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
+  const [leftWidth, setLeftWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem("ln-left-w") || 248);
+    return Number.isFinite(saved) && saved >= 180 && saved <= 420 ? saved : 248;
+  });
+  const [rightWidth, setRightWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem("ln-right-w") || 280);
+    return Number.isFinite(saved) && saved >= 200 && saved <= 420 ? saved : 280;
+  });
+
+  const startSidebarResize = (side: "left" | "right", startX: number) => {
+    const initW = side === "left" ? leftWidth : rightWidth;
+    const onMove = (ev: MouseEvent) => {
+      const delta = side === "left" ? ev.clientX - startX : startX - ev.clientX;
+      const clamped = Math.max(180, Math.min(420, initW + delta));
+      if (side === "left") {
+        setLeftWidth(clamped);
+        localStorage.setItem("ln-left-w", String(clamped));
+      } else {
+        setRightWidth(clamped);
+        localStorage.setItem("ln-right-w", String(clamped));
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
   const [quickAiPrompt, setQuickAiPrompt] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
@@ -419,16 +449,20 @@ export default function App() {
       const inferred =
         label ||
         (nextRoute === "/"
-          ? "Home"
+          ? "首頁"
           : nextRoute === "/ai"
-          ? "OpenJarvis"
+          ? "AI 助手"
+          : nextRoute === "/ai/agents"
+          ? "AI 代理人"
           : nextRoute === "/graph"
-          ? "Graph View"
+          ? "關聯圖譜"
+          : nextRoute === "/templates"
+          ? "範本與匯出"
           : nextRoute === "/trash"
-          ? "Trash"
+          ? "垃圾桶"
           : nextRoute === "/settings"
-          ? "Settings"
-          : nextRoute.split("/").pop() || "Tab");
+          ? "設定"
+          : nextRoute.split("/").pop() || "頁籤");
       return [...prev, { route: nextRoute, label: inferred }];
     });
   }, []);
@@ -642,7 +676,8 @@ export default function App() {
 
         {/* 2. Left File Explorer Sidebar */}
         {leftOpen && (
-          <aside className="ob-sidebar" aria-label="Workspace Navigation">
+          <>
+          <aside className="ob-sidebar" style={{ width: `${leftWidth}px`, minWidth: `${leftWidth}px` }} aria-label="Workspace Navigation">
             <div className="ob-sidebar-header">
               <span>{workspace?.workspace_name || "Local Notion+"}</span>
               <button type="button" className="ob-icon-btn" title="New Note" onClick={() => createNewPage(null)}>
@@ -727,28 +762,27 @@ export default function App() {
                 ))}
               </div>
 
-              <div>
-                <div className="ob-tree-section-head">
-                  <span>掛載資料夾</span>
-                  <button type="button" className="ob-icon-btn" title="管理掛載資料夾" onClick={() => navigate("/settings", "設定")}><Plus size={13} /></button>
-                </div>
-                {(workspace?.sidebar.mounts || []).map((mnt) => (
-                  <button
-                    key={mnt.id}
-                    type="button"
-                    className="ob-tree-item"
-                    onClick={() => navigate("/settings", "Settings")}
-                  >
-                    <span className="ob-tree-item-label">
-                      <FolderOpen size={13} color="var(--ink-muted)" />
-                      <span>{mnt.label}</span>
-                    </span>
-                    <span className="ln-meta">{mnt.access_mode === "read_write" ? "R/W" : "R/O"}</span>
-                  </button>
-                ))}
-              </div>
+              <MountSidebarTree
+                mounts={workspace?.sidebar.mounts || []}
+                activeRoute={route}
+                onOpenFile={(mid, rel, name) =>
+                  navigate(`/mount/${mid}?path=${encodeURIComponent(rel)}`, name)
+                }
+                onRefreshWorkspace={refreshWorkspace}
+              />
             </div>
           </aside>
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            title="拖曳調整左側欄寬度"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              startSidebarResize("left", e.clientX);
+            }}
+            style={{ width: "4px", cursor: "col-resize", background: "transparent", flexShrink: 0 }}
+          />
+          </>
         )}
 
         {/* 3. Center Pane: Multi-Tab Bar + Frameless Canvas */}
@@ -805,10 +839,18 @@ export default function App() {
                   databases={workspace?.sidebar.databases || []}
                   onNavigate={navigate}
                 />
+              ) : route.startsWith("/mount/") ? (
+                (() => {
+                  const qIdx = route.indexOf("?");
+                  const mountId = qIdx >= 0 ? route.slice("/mount/".length, qIdx) : route.slice("/mount/".length);
+                  const params = new URLSearchParams(qIdx >= 0 ? route.slice(qIdx + 1) : "");
+                  const relPath = params.get("path") || "";
+                  return <MountedFileView mountId={mountId} relPath={relPath} onNavigate={navigate} />;
+                })()
               ) : route === "/ai" ? (
                 <AiChatScreen pages={allPages} onNavigate={navigate} initialPrompt={quickAiPrompt} />
               ) : route === "/graph" ? (
-                <GraphExplorerScreen onNavigate={navigate} />
+                <GraphExplorerV2 onNavigate={navigate} />
               ) : route === "/trash" ? (
                 <TrashAndHistoryScreen onRefreshWorkspace={refreshWorkspace} />
               ) : route === "/settings" ? (
@@ -876,39 +918,39 @@ export default function App() {
                     <input
                       className="ln-input"
                       style={{ flex: 1 }}
-                      placeholder="Ask OpenJarvis across your local vault..."
+                      placeholder="向本機 AI 助手提問跨筆記、表格與掛載檔案..."
                       value={quickAiPrompt}
                       onChange={(e) => setQuickAiPrompt(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && navigate("/ai", "OpenJarvis")}
+                      onKeyDown={(e) => e.key === "Enter" && navigate("/ai", "AI 助手")}
                     />
-                    <button type="button" className="ln-btn ln-btn-primary" onClick={() => navigate("/ai", "OpenJarvis")}>
-                      Ask AI
+                    <button type="button" className="ln-btn ln-btn-primary" onClick={() => navigate("/ai", "AI 助手")}>
+                      開始提問
                     </button>
                   </div>
 
                   {workspace && (
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", borderTop: "1px solid var(--border-subtle)", paddingTop: "18px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px", borderTop: "1px solid var(--border-subtle)", paddingTop: "18px" }}>
                       <div>
-                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>Recent Notes</div>
+                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>近期筆記</div>
                         {workspace.sidebar.recent.map((p) => (
                           <button key={p.id} type="button" className="ob-tree-item" onClick={() => navigate(`/page/${p.id}`, p.title)}>
                             <span className="ob-tree-item-label"><FileText size={13} /> {p.title}</span>
-                            <span className="ln-meta">{p.word_count}w</span>
+                            <span className="ln-meta">{p.word_count} 字</span>
                           </button>
                         ))}
                       </div>
                       <div>
-                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>Tables &amp; Meetings</div>
+                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>智慧表格與會議紀錄</div>
                         {workspace.sidebar.databases.map((db) => (
                           <button key={db.id} type="button" className="ob-tree-item" onClick={() => navigate(`/db/${db.id}`, db.name)}>
                             <span className="ob-tree-item-label"><Table2 size={13} color="var(--accent)" /> {db.name}</span>
-                            <span className="ln-meta">{db.row_count} rows</span>
+                            <span className="ln-meta">{db.row_count} 筆</span>
                           </button>
                         ))}
                         {workspace.sidebar.meetings.map((m) => (
                           <button key={m.id} type="button" className="ob-tree-item" onClick={() => navigate(`/meetings/${m.id}`, m.title)}>
                             <span className="ob-tree-item-label"><Mic size={13} color="var(--accent-warm)" /> {m.title}</span>
-                            <span className="ln-meta">{m.status}</span>
+                            <span className="ln-meta">{m.status === "done" ? "已轉錄" : "待處理"}</span>
                           </button>
                         ))}
                       </div>
@@ -922,7 +964,18 @@ export default function App() {
 
         {/* 4. Right Collapsible Obsidian Inspector Panel (Outline / Backlinks / OpenJarvis) */}
         {rightOpen && (
-          <aside className="ob-right-panel" aria-label="Inspector Panel">
+          <>
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            title="拖曳調整右側欄寬度"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              startSidebarResize("right", e.clientX);
+            }}
+            style={{ width: "4px", cursor: "col-resize", background: "transparent", flexShrink: 0 }}
+          />
+          <aside className="ob-right-panel" style={{ width: `${rightWidth}px`, minWidth: `${rightWidth}px` }} aria-label="Inspector Panel">
             <div className="ob-right-tabs">
               <button
                 type="button"
@@ -996,18 +1049,19 @@ export default function App() {
               )}
             </div>
           </aside>
+          </>
         )}
       </div>
 
-      {/* 5. Bottom Obsidian Status Bar */}
+      {/* 5. Bottom Status Bar */}
       <footer className="ob-statusbar">
         <div className="ob-status-group">
-          <span>Local Folder Sync</span>
-          {workspace && <span>{workspace.stats.pages} notes · {workspace.stats.databases} tables</span>}
+          <span>本機雙向同步中</span>
+          {workspace && <span>{workspace.stats.pages} 筆記 · {workspace.stats.databases} 資料表</span>}
         </div>
         <div className="ob-status-group">
-          {activePage && <span>{activePage.word_count} words</span>}
-          {workspace && <span>OpenJarvis {workspace.autonomy_level}</span>}
+          {activePage && <span>{activePage.word_count} 字</span>}
+          {workspace && <span>Jarvis {workspace.autonomy_level}</span>}
           <button
             type="button"
             style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "inherit" }}

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 (2026-12-04) — UX 全面重設計（方案 A）：掛載資料夾原地編輯、Graphify 專案關聯探索器與全站無印統一
+- **掛載資料夾一等公民工作流（`/mount/:mountId`）**：
+  - 新增 Windows 原生資料夾選擇器（`POST /api/mounts/pick-folder`）與左側欄真實可展開目錄樹（`MountSidebarTree.tsx`）。
+  - 新增 `GET/PUT /api/mounts/{id}/structured` 與 `MountedFileView.tsx`，免切外部軟體即可於畫布內**原地編輯** `.md / .txt / .csv / .xlsx`（多工作表保留樣式）、`.pptx`（原地改文字保留母片座標）、`.docx`（段落標題與表格），寫回前強制建立 `SafetyManager` 安全快照並嚴格防護 `read_only` 與路徑穿越；PDF 與圖片支援原生內嵌預覽與一鍵 AI 摘要。
+- **Graphify「專案關聯探索器」大改版（`GraphExplorerV2.tsx`）**：
+  - 取代原本混亂的全局蜘蛛網，改為「搜尋聚焦＋1 層／2 層／全覽」同心圓分類佈局，依類型（筆記／資料表／會議／掛載檔）以無印大地色與向量圖示區分。
+  - 新增右側「分組關聯探索抽屜」與「點擊兩節點追蹤最短路徑」（零手打節點 ID）。
+- **全站 MUJI 無印極簡視覺統一**：
+  - 移除殘留 Emoji 與資料庫重複英文括號（`Table (table)` → `表格`），將次要按鈕（凍結首欄、條件格式、Excel/CSV 匯出）收納至 `⋯` 選單。
+  - 資料庫 `Relation` 欄位升級為點擊式核取方塊下拉清單；左右側欄支援拖曳調整寬度並記憶於 `localStorage`。
+
 ## v1.0.0 (2026-12-04) — Phase 4 全數完工（5/5）與全產品 64/64 功能里程碑達成
 - **自訂 AI Agents 建構器 `/ai/agents`（`L55`）**：支援自訂系統提示詞、自主等級（`L1`/`L2`/`L3`）、7 大 OpenJarvis 工具權限群組、掛載本機資料夾授權範圍，與一鍵「立即執行」即時檢視輸出與延遲。
 - **排程 Cron 與背景資料夾監控觸發器（`L56`）**：內建 60 秒背景排程器（支援 5 欄 Cron 表達式與常用預設）及資料夾監控觸發模式，並提供 `POST /api/agents/triggers/tick` 立即批次測試。
