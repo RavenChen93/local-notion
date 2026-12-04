@@ -13,7 +13,11 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-echo [1/2] 啟動 ONLYOFFICE Document Server 容器（http://127.0.0.1:8082）...
+echo [1/2] 準備台灣常用 Windows 中文字型並啟動 ONLYOFFICE 容器（http://127.0.0.1:8082）...
+if not exist ".onlyoffice-fonts" mkdir ".onlyoffice-fonts"
+for %%F in (kaiu.ttf msjh.ttc msjhbd.ttc msjhl.ttc mingliu.ttc mingliub.ttc msyh.ttc msyhbd.ttc) do (
+    if not exist ".onlyoffice-fonts\%%F" if exist "C:\Windows\Fonts\%%F" copy /y "C:\Windows\Fonts\%%F" ".onlyoffice-fonts\%%F" >nul
+)
 docker compose -f docker-compose.office.yml up -d
 if errorlevel 1 (
     echo [錯誤] 容器啟動失敗，請檢查 Docker Desktop 狀態。

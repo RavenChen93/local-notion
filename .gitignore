@@ -31,3 +31,5 @@ graphify-out/.graphify_*
 # Python / test caches
 .pytest_cache/
 *.egg-info/
+
+.onlyoffice-fonts/

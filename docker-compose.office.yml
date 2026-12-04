@@ -6,7 +6,7 @@ services:
     ports:
       - "127.0.0.1:8082:80"
     volumes:
-      - C:/Windows/Fonts:/usr/share/fonts/truetype/custom:ro
+      - ./.onlyoffice-fonts:/var/www/onlyoffice/Data/custom-fonts:ro
     environment:
       - JWT_ENABLED=true
       - JWT_SECRET=local-notion-onlyoffice-secret
