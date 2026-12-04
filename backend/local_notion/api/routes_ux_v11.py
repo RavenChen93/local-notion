@@ -7,9 +7,11 @@ import hashlib
 import io
 import mimetypes
 import os
+import shutil
 import subprocess
 import sys
 import threading
+import urllib.parse
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -255,21 +257,21 @@ def read_mounted_structured(
         return {
             **base,
             "kind": "pdf",
-            "data": {"raw_url": f"/api/mounts/{mount_id}/raw?rel_path={rel_path}"},
+            "data": {"raw_url": f"/api/mounts/{mount_id}/raw?rel_path={urllib.parse.quote(rel_path, safe='')}"},
         }
 
     if ext in (".doc", ".ppt"):
         return {
             **base,
             "kind": "office_preview",
-            "data": {"preview_pdf_url": f"/api/mounts/{mount_id}/preview-pdf?rel_path={rel_path}"},
+            "data": {"preview_pdf_url": f"/api/mounts/{mount_id}/preview-pdf?rel_path={urllib.parse.quote(rel_path, safe='')}"},
         }
 
     if ext in _IMAGE_EXTS:
         return {
             **base,
             "kind": "image",
-            "data": {"raw_url": f"/api/mounts/{mount_id}/raw?rel_path={rel_path}"},
+            "data": {"raw_url": f"/api/mounts/{mount_id}/raw?rel_path={urllib.parse.quote(rel_path, safe='')}"},
         }
 
     return {**base, "kind": "unsupported", "data": {}}
@@ -484,26 +486,44 @@ def preview_mounted_office_pdf(
             if not cached_pdf.is_file():
                 if sys.platform != "win32":
                     raise StorageError("Office visual preview requires Windows Office", code="OFFICE_UNAVAILABLE", status_code=501)
-                src_esc = str(target).replace("'", "''")
+                # Copy to an ASCII-safe temp file inside cache_dir to avoid OneDrive/desktop-Office lock errors & Unicode path issues
+                tmp_src = cache_dir / f"{cache_key}_src{ext}"
+                shutil.copy2(str(target), str(tmp_src))
+                src_esc = str(tmp_src).replace("'", "''")
                 dst_esc = str(cached_pdf).replace("'", "''")
                 if ext in (".pptx", ".ppt"):
                     ps = (
+                        "$p = $null; $pres = $null; "
+                        "try { "
                         "$p = New-Object -ComObject PowerPoint.Application; "
                         f"$pres = $p.Presentations.Open('{src_esc}', $true, $false, $false); "
                         f"$pres.SaveAs('{dst_esc}', 32); "
-                        "$pres.Close(); $p.Quit()"
+                        "} finally { "
+                        "if ($pres) { try { $pres.Close() } catch {} }; "
+                        "if ($p) { try { $p.Quit() } catch {} } "
+                        "}"
                     )
                 else:
                     ps = (
+                        "$w = $null; $d = $null; "
+                        "try { "
                         "$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
                         f"$d = $w.Documents.Open('{src_esc}', $false, $true); "
                         f"$d.SaveAs([ref]'{dst_esc}', [ref]17); "
-                        "$d.Close($false); $w.Quit()"
+                        "} finally { "
+                        "if ($d) { try { $d.Close($false) } catch {} }; "
+                        "if ($w) { try { $w.Quit() } catch {} } "
+                        "}"
                     )
                 try:
                     subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, timeout=60)
                 except Exception as exc:
                     raise StorageError(f"Office 視覺預覽轉換失敗：{exc}", code="PREVIEW_FAILED", status_code=500) from exc
+                finally:
+                    try:
+                        tmp_src.unlink(missing_ok=True)
+                    except OSError:
+                        pass
                 if not cached_pdf.is_file():
                     raise StorageError("Office 視覺預覽轉換未產生 PDF", code="PREVIEW_FAILED", status_code=500)
 
