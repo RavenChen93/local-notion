@@ -1353,21 +1353,42 @@ export default function DatabaseView({ dbId }: Props) {
                     </th>
                   );
                 })}
-                <th style={{ width: "68px" }}>筆記</th>
+                <th style={{ width: "118px", minWidth: "118px", whiteSpace: "nowrap" }}>筆記</th>
               </tr>
             </thead>
             <tbody>
-              {rows
-                .filter((row) => !(row.parent_row_id && collapsedParents[row.parent_row_id]))
-                .map((row, rIdx) => (
+              {(() => {
+                // Place sub-items directly beneath their parent row (L35)
+                const childrenByParent = new Map<string, DatabaseRow[]>();
+                const rowIds = new Set(rows.map((r) => r.id));
+                const topLevel: DatabaseRow[] = [];
+                for (const r of rows) {
+                  if (r.parent_row_id && rowIds.has(r.parent_row_id)) {
+                    const list = childrenByParent.get(r.parent_row_id) || [];
+                    list.push(r);
+                    childrenByParent.set(r.parent_row_id, list);
+                  } else {
+                    topLevel.push(r);
+                  }
+                }
+                const ordered: DatabaseRow[] = [];
+                for (const parent of topLevel) {
+                  ordered.push(parent);
+                  if (!collapsedParents[parent.id]) {
+                    const kids = childrenByParent.get(parent.id) || [];
+                    ordered.push(...kids);
+                  }
+                }
+                return ordered;
+              })().map((row, rIdx) => (
                 <tr key={row.id}>
                   <td className={`ln-grid-cell ln-meta ${freezeFirstCol ? "ln-db-sticky-id" : ""}`}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap" }}>
                       {(row.child_count || 0) > 0 && (
                         <button
                           type="button"
                           className="ob-icon-btn"
-                          style={{ padding: 0, fontSize: "10px" }}
+                          style={{ padding: "0 2px", fontSize: "12px", color: "var(--ink-primary)", lineHeight: 1 }}
                           title="折疊/展開子項目"
                           onClick={() =>
                             setCollapsedParents((prev) => ({ ...prev, [row.id]: !prev[row.id] }))
@@ -1376,7 +1397,7 @@ export default function DatabaseView({ dbId }: Props) {
                           {collapsedParents[row.id] ? "▸" : "▾"}
                         </button>
                       )}
-                      {row.parent_row_id && <CornerDownRight size={11} color="var(--ink-muted)" />}
+                      {row.parent_row_id && <CornerDownRight size={11} color="var(--ink-secondary)" />}
                       {row.id}
                     </span>
                   </td>
@@ -1587,8 +1608,8 @@ export default function DatabaseView({ dbId }: Props) {
                       </td>
                     );
                   })}
-                  <td className="ln-grid-cell">
-                    <div style={{ display: "inline-flex", gap: "4px" }}>
+                  <td className="ln-grid-cell" style={{ whiteSpace: "nowrap", minWidth: "118px" }}>
+                    <div style={{ display: "inline-flex", gap: "4px", flexWrap: "nowrap" }}>
                       <button
                         type="button"
                         className="ln-btn ln-btn-ghost ln-btn-sm"

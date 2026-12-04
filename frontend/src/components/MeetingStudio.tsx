@@ -110,12 +110,14 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
   // Phase 3 (L47): Synced Audio-Transcript Playback
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [selectedSegId, setSelectedSegId] = useState<string | null>(null);
   const [autoFollowAudio, setAutoFollowAudio] = useState(true);
   const segRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const seekToTime = (sec: number) => {
+  const seekToTime = (sec: number, segId?: string) => {
     const el = audioRef.current;
     setAudioCurrentTime(sec);
+    if (segId) setSelectedSegId(segId);
     if (el) {
       el.currentTime = Math.max(0, sec);
       el.play().catch(() => {});
@@ -580,7 +582,9 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
               {segments.map((seg: any) => {
                 const startSec = Number(seg.start_sec || 0);
                 const endSec = Number(seg.end_sec || startSec + 5);
-                const isActiveSeg = hasAudio && audioCurrentTime >= startSec && audioCurrentTime < endSec;
+                const isActiveSeg =
+                  (hasAudio && audioCurrentTime >= startSec && audioCurrentTime < endSec) ||
+                  selectedSegId === seg.id;
                 return (
                 <div
                   key={seg.id}
@@ -591,7 +595,7 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
                   style={
                     isActiveSeg
                       ? {
-                          background: "var(--accent-soft, rgba(127,0,25,0.06))",
+                          background: "var(--bg-active)",
                           borderLeft: "3px solid var(--accent)",
                           paddingLeft: "10px",
                           borderRadius: "4px",
@@ -602,8 +606,8 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
                   <button
                     type="button"
                     className="mtg-time"
-                    title={hasAudio ? `點擊從 ${fmtTime(startSec)} 開始播放` : fmtTime(startSec)}
-                    onClick={() => seekToTime(startSec)}
+                    title={hasAudio ? `點擊從 ${fmtTime(startSec)} 開始播放` : `標記此段落 (${fmtTime(startSec)})`}
+                    onClick={() => seekToTime(startSec, seg.id)}
                     style={{
                       background: "transparent",
                       border: "none",

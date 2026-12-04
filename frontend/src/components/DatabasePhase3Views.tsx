@@ -243,7 +243,7 @@ export function TimelineGanttView({
             style={{
               display: "flex",
               borderBottom: "1px solid var(--border-subtle)",
-              background: "var(--bg-subtle)",
+              background: "var(--bg-surface)",
               height: "34px",
               alignItems: "center",
             }}
@@ -315,6 +315,7 @@ export function TimelineGanttView({
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
                       flex: 1,
+                      minWidth: 0,
                     }}
                     onClick={() => onOpenRow(row.id)}
                   >
@@ -431,7 +432,7 @@ export function TimelineGanttView({
                       width: `${Math.max(88, width)}px`,
                       height: "27px",
                       borderRadius: "5px",
-                      background: hasDate ? barColor : "var(--bg-subtle)",
+                      background: hasDate ? barColor : "var(--bg-surface)",
                       color: hasDate ? "#fff" : "var(--ink-muted)",
                       border: hasDate ? "none" : "1px dashed var(--border-strong)",
                       display: "flex",
@@ -504,7 +505,7 @@ export function TimelineGanttView({
             marginTop: "10px",
             padding: "10px 12px",
             borderRadius: "6px",
-            background: "var(--bg-subtle)",
+            background: "var(--bg-surface)",
             border: "1px solid var(--border-subtle)",
           }}
         >
@@ -706,7 +707,7 @@ export function DatabaseChartView({ schema, rows }: ChartProps) {
                   fontSize="11.5"
                   fill="var(--ink-muted)"
                 >
-                  {s.label.length > 10 ? `${s.label.slice(0, 9)}…` : s.label}
+                  {s.label.length > 16 ? `${s.label.slice(0, 15)}…` : s.label}
                 </text>
               </g>
             );
@@ -734,7 +735,7 @@ export function DatabaseChartView({ schema, rows }: ChartProps) {
                 />
                 {pts.map((p) => (
                   <g key={p.label}>
-                    <circle cx={p.x} cy={p.y} r="4.5" fill="#7F0019" stroke="var(--bg-canvas)" strokeWidth="2" />
+                    <circle cx={p.x} cy={p.y} r="4.5" fill="#7F0019" stroke="var(--bg-elevated)" strokeWidth="2" />
                     <text
                       x={p.x}
                       y={p.y - 10}
@@ -746,7 +747,7 @@ export function DatabaseChartView({ schema, rows }: ChartProps) {
                       {p.value}
                     </text>
                     <text x={p.x} y={250} textAnchor="middle" fontSize="11.5" fill="var(--ink-muted)">
-                      {p.label.length > 10 ? `${p.label.slice(0, 9)}…` : p.label}
+                      {p.label.length > 16 ? `${p.label.slice(0, 15)}…` : p.label}
                     </text>
                   </g>
                 ))}
@@ -1183,7 +1184,7 @@ export function AutomationsDrawer({
             gap: "8px",
             padding: "12px",
             borderRadius: "8px",
-            background: "var(--bg-subtle)",
+            background: "var(--bg-surface)",
             marginBottom: "16px",
           }}
         >
@@ -1320,7 +1321,7 @@ export function AutomationsDrawer({
                     fontSize: "11.5px",
                     padding: "6px 8px",
                     borderRadius: "5px",
-                    background: "var(--bg-subtle)",
+                    background: "var(--bg-surface)",
                   }}
                 >
                   <strong>{l.rule_name}</strong> · {l.row_id} — {l.detail}
@@ -1424,8 +1425,10 @@ export function RowTemplatesModal({
           padding: "18px 20px",
           maxHeight: "82vh",
           overflowY: "auto",
-          background: "var(--bg-canvas)",
-          boxShadow: "0 18px 44px rgba(0, 0, 0, 0.18)",
+          background: "var(--bg-elevated)",
+          border: "1px solid var(--border-strong)",
+          borderRadius: "10px",
+          boxShadow: "0 18px 44px rgba(0, 0, 0, 0.24)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -1493,7 +1496,7 @@ export function RowTemplatesModal({
             gap: "8px",
             padding: "12px",
             borderRadius: "8px",
-            background: "var(--bg-subtle)",
+            background: "var(--bg-surface)",
           }}
         >
           <div style={{ fontWeight: 600, fontSize: "12.5px" }}>建立新列範本</div>

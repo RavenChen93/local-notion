@@ -1478,25 +1478,36 @@ textarea {
 }
 
 .ln-db-grid-scroll .ln-grid-table tfoot td.ln-db-sticky-id {
-  z-index: 8;
+  z-index: 10;
   background-color: var(--bg-surface);
 }
 
 .ln-db-sticky-col {
   position: sticky;
   left: 96px;
-  z-index: 4;
+  z-index: 5;
   background-color: var(--bg-elevated);
   box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
 }
 
+.ln-grid-cell.ln-db-sticky-col.in-range,
+.ln-grid-cell.ln-db-sticky-col.active-cell {
+  z-index: 6;
+  background-color: #f4e9e7;
+}
+
+[data-theme="dark"] .ln-grid-cell.ln-db-sticky-col.in-range,
+[data-theme="dark"] .ln-grid-cell.ln-db-sticky-col.active-cell {
+  background-color: #3d2c2c;
+}
+
 .ln-db-grid-scroll .ln-grid-table thead th.ln-db-sticky-col {
-  z-index: 9;
+  z-index: 11;
   background-color: var(--bg-surface);
 }
 
 .ln-db-grid-scroll .ln-grid-table tfoot td.ln-db-sticky-col {
-  z-index: 8;
+  z-index: 10;
   background-color: var(--bg-surface);
 }
 

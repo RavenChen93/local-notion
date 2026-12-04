@@ -1,8 +1,8 @@
 {
   "CHANGELOG.md": {
-    "mtime": 1796349331.1744764,
-    "seen": 1796349517.251544,
-    "ast_hash": "1ff9326bd439ec9256c40c0a87929796",
+    "mtime": 1796350960.2752287,
+    "seen": 1796350998.4184515,
+    "ast_hash": "22e6b1053f313b48d1814be8f90cd660",
     "semantic_hash": ""
   },
   "README.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "frontend/src/index.css": {
-    "mtime": 1796293554.0199225,
-    "seen": 1796293716.9933188,
-    "ast_hash": "67f5a6c06d0393092d1af4950df59bd3",
+    "mtime": 1796350916.8613758,
+    "seen": 1796350998.4184215,
+    "ast_hash": "de95d1b8575895fa9556e658f080b3eb",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
@@ -474,15 +474,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabaseView.tsx": {
-    "mtime": 1796348653.8128395,
-    "seen": 1796349298.5642002,
-    "ast_hash": "88f16d7ad917983a52227e12fd8cbc75",
+    "mtime": 1796350892.4321258,
+    "seen": 1796350998.4184146,
+    "ast_hash": "492adefb53fc3f52b8a7dec0c590be6e",
     "semantic_hash": ""
   },
   "frontend/src/components/MeetingStudio.tsx": {
-    "mtime": 1796348684.1454694,
-    "seen": 1796349298.564201,
-    "ast_hash": "834b2a03c2c02548c13f783bf151220c",
+    "mtime": 1796350893.542257,
+    "seen": 1796350998.4184158,
+    "ast_hash": "aaf131c21b615191f9b46dad28f24e52",
     "semantic_hash": ""
   },
   "frontend/src/components/tiptapCodec.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796349332.625535,
-    "seen": 1796349517.2515473,
-    "ast_hash": "2d38f1fbc56eb8d790d37f9e557ed775",
+    "mtime": 1796350961.6401086,
+    "seen": 1796350998.4184554,
+    "ast_hash": "b0e215bc72c9ecb615a7dfe04671a178",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/Tables.test.tsx": {
@@ -546,9 +546,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/DatabasePhase3Views.tsx": {
-    "mtime": 1796349686.8807473,
-    "seen": 1796349735.7923808,
-    "ast_hash": "74add6154aeaee8172358ebc4aef9769",
+    "mtime": 1796350906.225737,
+    "seen": 1796350998.4184127,
+    "ast_hash": "a1e5010005b414b526a428d6b1e8a226",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
