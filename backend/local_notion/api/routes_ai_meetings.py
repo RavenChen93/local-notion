@@ -92,6 +92,8 @@ def transcribe_meeting(
     return _svc(request).meeting_service.transcribe_meeting(
         meeting_id,
         glossary_id=payload.get("glossary_id"),
+        engine=str(payload.get("engine") or "auto"),
+        model_size=str(payload.get("model_size") or "base"),
     )
 
 

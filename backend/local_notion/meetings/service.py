@@ -19,7 +19,9 @@ from ..storage.watcher import WriteTokenRegistry, atomic_write_text, compute_fil
 from .audio import AudioRecorderManager, normalize_audio_to_wav, plan_audio_chunks
 from .transcription import (
     apply_glossary_to_text,
+    detect_local_whisper_status,
     format_transcript_markdown,
+    run_local_whisper_transcription,
     run_mock_diarization,
     run_mock_summary,
 )
@@ -416,6 +418,8 @@ class MeetingService:
         meeting_id: str,
         *,
         glossary_id: str | None = None,
+        engine: str = "auto",
+        model_size: str = "base",
     ) -> dict[str, Any]:
         with self._lock:
             mtg_dir, meta = self._find_meeting_dir(meeting_id)
@@ -423,12 +427,15 @@ class MeetingService:
             glossary = self.get_glossary(eff_glossary_id)
             meta["glossary_id"] = eff_glossary_id
 
-            engine_ready = self.mock_ai or (
-                self.ai_manager is not None and self.ai_manager.has_ready_engine()
+            use_local_whisper = (engine or "auto").lower() in ("local_whisper", "whisper", "offline")
+            engine_ready = (
+                use_local_whisper
+                or self.mock_ai
+                or (self.ai_manager is not None and self.ai_manager.has_ready_engine())
             )
             if not engine_ready:
                 raise StorageError(
-                    "No AI transcription engine ready; configure Ollama or BYOK API key in Settings",
+                    "No AI transcription engine ready; configure Ollama/BYOK in Settings or switch to Local Whisper offline mode",
                     code="NO_ENGINE_READY",
                     status_code=503,
                 )
@@ -445,13 +452,23 @@ class MeetingService:
                 except Exception:
                     pass
 
-            if self.mock_ai or self.ai_manager is None:
+            if use_local_whisper:
+                audio_wav = mtg_dir / "audio.wav"
+                diarized = run_local_whisper_transcription(
+                    audio_wav if audio_wav.is_file() else None,
+                    glossary=glossary,
+                    model_size=model_size,
+                    mock_ai=self.mock_ai,
+                )
+            elif self.mock_ai or self.ai_manager is None:
                 diarized = run_mock_diarization(glossary=glossary)
             else:
                 diarized = self.ai_manager.diarize_meeting(meta, glossary=glossary)
 
             meta["speakers"] = diarized["speakers"]
             meta["segments"] = diarized["segments"]
+            if diarized.get("transcription_engine"):
+                meta["transcription_engine"] = diarized["transcription_engine"]
             if diarized.get("summary_md"):
                 meta["summary_md"] = diarized["summary_md"]
             if diarized.get("action_items"):

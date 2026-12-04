@@ -1,17 +1,17 @@
 # Graph Report - local-notion  (2026-12-04)
 
 ## Corpus Check
-- 88 files · ~102,838 words
+- 92 files · ~108,599 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: .csv 3, (none) 2, .ini 2)
 
 ## Summary
-- 1469 nodes · 4264 edges · 56 communities (50 shown, 6 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 252 edges (avg confidence: 0.9)
+- 1535 nodes · 4471 edges · 74 communities (58 shown, 16 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 239 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ab4f3e43`
+- Built from commit: `e24a0ddc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,9 @@
 - .__init__
 - conftest.py
 - SafetyManager
-- package.json
+- dependencies
 - 10. Locked REST & WebSocket API Contracts
-- OpenJarvisAssistant
+- VaultSecretsManager
 - UI/UX Design System & Screen Specifications (`Local Notion+`)
 - app.py
 - compilerOptions
@@ -45,13 +45,13 @@
 - routes_phase2.py
 - BlockEditor.tsx
 - test_tier1_f4_search.py
-- StorageError
+- routes_phase4.py
 - time
 - Local Notion+ 專案進度紀錄與交接文件
 - test_tier1_f7_safety_trash_snapshots.py
 - Local Notion+ (Personal Workspace)
 - Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App)
-- test_storage_m2a.py
+- VaultStore
 - App.tsx
 - test_tier1_f1_workspace.py
 - OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構
@@ -65,40 +65,58 @@
 - test_tier1_f8_meetings_glossaries.py
 - 2. Bidirectional `.md` + YAML Frontmatter <-> Block JSON Contract
 - MountManager
-- WriteTokenRegistry
+- FtsIndex
 - Changelog
+- VaultConfig
+- ByokCloudEngine
+- AgentsStudio
+- OpenJarvisAssistant
 - routes_phase3.py
+- devDependencies
+- package.json
 - WebSocketHub
+- start.py
 - MeetingStudio
+- ensure_vault_structure
+- scripts
+- vitest
+- 3. Hybrid Database Schema (`databases/<db_id>/`)
+- 7. `MountedFolder` Security, Path-Traversal Jail & 7 Document Extractors
+- @testing-library/jest-dom
+- lowlight
+- @tiptap/extension-placeholder
+- @tiptap/extension-task-item
+- @tiptap/pm@^3.35.1
+- @tiptap/starter-kit
 
 ## God Nodes (most connected - your core abstractions)
-1. `ValidationError` - 67 edges
-2. `SafetyManager` - 58 edges
-3. `DatabaseStore` - 55 edges
-4. `apiJson()` - 52 edges
-5. `FtsIndex` - 50 edges
-6. `NotFoundError` - 48 edges
+1. `ValidationError` - 69 edges
+2. `SafetyManager` - 57 edges
+3. `apiJson()` - 57 edges
+4. `DatabaseStore` - 53 edges
+5. `NotFoundError` - 50 edges
+6. `FtsIndex` - 49 edges
 7. `VaultStore` - 44 edges
 8. `E2EServer` - 43 edges
-9. `MeetingService` - 43 edges
-10. `MountManager` - 41 edges
+9. `MountManager` - 41 edges
+10. `_svc()` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `v0.1.2 (2026-12-01)` --references--> `MountedFolder`  [INFERRED]
   CHANGELOG.md → backend/local_notion/storage/mounts.py
 - `Phase 1 MVP（32 項核心功能，`33686d3`）` --references--> `WriteTokenRegistry`  [INFERRED]
   docs/PROGRESS.md → backend/local_notion/storage/watcher.py
+- `2. Phase 1 MVP Vertical-Slice Inclusion Rules (Requirements R1–R5)` --references--> `PageSnapshot`  [INFERRED]
+  docs/pdm-phase1-scope.md → backend/local_notion/storage/safety.py
 - `10.5 Mounted Folders (`/api/mounts`)` --references--> `MountedFolder`  [INFERRED]
   docs/storage-sync-contract.md → backend/local_notion/storage/mounts.py
-- `v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成` --references--> `WriteTokenRegistry`  [INFERRED]
-  CHANGELOG.md → backend/local_notion/storage/watcher.py
-- `二、OpenJarvis 權限矩陣（最大權限設計）` --references--> `PageSnapshot`  [INFERRED]
-  docs/openjarvis-and-local-vault.md → backend/local_notion/storage/safety.py
+- `v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成` --references--> `PageSnapshot`  [INFERRED]
+  CHANGELOG.md → backend/local_notion/storage/safety.py
 
 ## Import Cycles
 - 3-file cycle: `frontend/src/components/BlockEditor.tsx -> frontend/src/components/phase2Blocks.tsx -> frontend/src/components/DatabaseView.tsx -> frontend/src/components/BlockEditor.tsx`
 
-## Communities (56 total, 6 thin omitted)
+## Communities (74 total, 16 thin omitted)
 
 ### Community 0 - "Personal Notion+ 完整功能分析拆解報告"
 Cohesion: 0.13
@@ -110,23 +128,23 @@ Nodes (7): DatabasesSheetsTool, GraphifyKgTool, LocalFsTool, MeetingsAudioTool, 
 
 ### Community 2 - "conftest.py"
 Cohesion: 0.10
-Nodes (16): _allocate_free_port(), api_client(), E2EServer, fresh_server(), _http_to_ws_url(), live_server(), m1_client(), m1_server() (+8 more)
+Nodes (15): _allocate_free_port(), api_client(), fresh_server(), _http_to_ws_url(), live_server(), m1_client(), m1_server(), _managed_server() (+7 more)
 
 ### Community 3 - "SafetyManager"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (13): ConfirmationRequiredError, ConflictError, NotFoundError, ActionAuditEntry, _clear_readonly(), _move_tree_safe(), _rmtree_safe(), SafetyManager (+5 more)
 
-### Community 4 - "package.json"
-Cohesion: 0.04
-Nodes (65): dependencies, katex@^0.19.1, lowlight@^3.3.0, mermaid@^12.4.1, react@^19.3.1, react-dom@^19.3.1, @tiptap/extension-code-block-lowlight@^3.35.1, @tiptap/extension-highlight@^3.35.1 (+57 more)
+### Community 4 - "dependencies"
+Cohesion: 0.12
+Nodes (17): dependencies, katex@^0.19.1, lucide-react@^1.86.0, mermaid@^12.4.1, react@^19.3.1, react-dom@^19.3.1, @tiptap/extension-code-block-lowlight@^3.35.1, @tiptap/extension-highlight@^3.35.1 (+9 more)
 
 ### Community 5 - "10. Locked REST & WebSocket API Contracts"
 Cohesion: 0.15
 Nodes (13): 10.10 AI Assistant (`/api/ai`), 10.11 Traces & Undo (`/api/traces`), 10.12 Knowledge Graph (`/api/graph`), 10.13 Settings (`/api/settings`), 10.14 WebSockets (`/ws/events`, `/ws/audio`), 10.1 Health & Workspace (`/api/health`, `/api/workspace`), 10.4 Search (`/api/search`), 10.5 Mounted Folders (`/api/mounts`) (+5 more)
 
-### Community 6 - "OpenJarvisAssistant"
-Cohesion: 0.05
-Nodes (10): _audit_to_dict(), OpenJarvisAssistant, ByokCloudEngine, EngineRouter, MockInferenceEngine, OllamaHttpEngine, VaultSecretsManager, VaultConfig (+2 more)
+### Community 6 - "VaultSecretsManager"
+Cohesion: 0.17
+Nodes (3): MockInferenceEngine, VaultSecretsManager, test_mock_inference_engine_and_per_vault_secrets()
 
 ### Community 7 - "UI/UX Design System & Screen Specifications (`Local Notion+`)"
 Cohesion: 0.08
@@ -134,27 +152,27 @@ Nodes (23): 1.1 Color Tokens (`index.css` CSS Variables), 1.2 Typography & Type 
 
 ### Community 8 - "app.py"
 Cohesion: 0.09
-Nodes (5): AutonomyToolRegistry, DatabaseSummary, PageFrontmatter, compute_file_sha256(), should_ignore_path()
+Nodes (9): AutonomyToolRegistry, WorkspaceNotesTool, DatabaseSummary, _file_sha256(), StorageError, ValidationError, PageFrontmatter, compute_file_sha256() (+1 more)
 
 ### Community 9 - "compilerOptions"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+11 more)
 
 ### Community 10 - "test_scaffold.py"
-Cohesion: 0.06
-Nodes (18): create_app(), handle_storage_error(), AppSettings, check_fts5_support(), _client(), test_synced_blocks_templates_import_export_and_backup_restore(), _client(), test_phase3_ai_autofill_subitems_templates_deps_and_automations() (+10 more)
+Cohesion: 0.18
+Nodes (6): check_fts5_support(), test_ensure_vault_structure_creates_canonical_dirs(), test_fixtures_structural_validity(), test_health_endpoint_and_spa_fallback(), test_sqlite_fts5_support(), test_start_py_cli_parsing_and_help()
 
 ### Community 11 - "compilerOptions"
 Cohesion: 0.14
 Nodes (13): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+5 more)
 
 ### Community 12 - "markdown.py"
-Cohesion: 0.06
-Nodes (64): AppServices, _build_services(), _unified_reindex(), _block_plain(), blocks_plain_text(), _collect_children(), _comment(), deterministic_page_id() (+56 more)
+Cohesion: 0.08
+Nodes (53): _block_plain(), _collect_children(), _comment(), deterministic_page_id(), _escape_table_cell(), _expected_ids(), extract_mentions(), _find_next_span() (+45 more)
 
 ### Community 13 - "PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)"
-Cohesion: 0.14
-Nodes (15): PageSnapshot, v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成, 1.1 Feature Matrix Count Reconciliation (`69` Authoritative Rows), 1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities), 1. Specification Reconciliation, 2. Phase 1 MVP Vertical-Slice Inclusion Rules (Requirements R1–R5), 3. Phase 1 Vertical Slices Summary (5 Modules, 32 Features), 4. Complete 69-Row Feature Allocation Table (`replica/features.csv` L2–L70) (+7 more)
+Cohesion: 0.22
+Nodes (8): 1.1 Feature Matrix Count Reconciliation (`69` Authoritative Rows), 1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities), 1. Specification Reconciliation, 2. Phase 1 MVP Vertical-Slice Inclusion Rules (Requirements R1–R5), 3. Phase 1 Vertical Slices Summary (5 Modules, 32 Features), 4. Complete 69-Row Feature Allocation Table (`replica/features.csv` L2–L70), 5. Allocation Summary Check, PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)
 
 ### Community 14 - "routes_workspace.py"
 Cohesion: 0.15
@@ -170,43 +188,43 @@ Nodes (11): all_11_inline_marks_payload(), all_20_block_types_payload(), assert_
 
 ### Community 21 - "FtsIndex"
 Cohesion: 0.08
-Nodes (12): _file_sha256(), FtsIndex, normalize_sync_path(), sanitize_fts_query(), _utc_now_iso(), _utc_now_iso(), _VaultEventHandler, VaultWatcher (+4 more)
+Nodes (7): handle_storage_error(), normalize_sync_path(), _utc_now_iso(), should_ignore_path(), _utc_now_iso(), _VaultEventHandler, VaultWatcher
 
 ### Community 22 - "test_tier1_f9_openjarvis_ai.py"
 Cohesion: 0.44
 Nodes (5): test_ai_chat_with_mentions_and_graphrag_citations(), test_ai_status_mock_mode(), test_autonomy_l2_queues_approval_and_approve_executes(), test_autonomy_l3_executes_with_trace_and_one_click_undo(), test_inline_ai_rewrite_and_mermaid_on_page()
 
 ### Community 23 - "test_tier1_f6_mounts.py"
-Cohesion: 0.14
-Nodes (11): create_sample_docx(), create_sample_pdf(), create_sample_pptx(), create_sample_xlsx(), _pdf_escape(), seed_mount_from_fixtures(), test_detach_mount_preserves_files_on_disk(), test_mount_read_write_folder_lists_and_reads_files() (+3 more)
+Cohesion: 0.15
+Nodes (11): create_sample_docx(), create_sample_pdf(), create_sample_pptx(), create_sample_xlsx(), _pdf_escape(), seed_vault_from_fixtures(), test_detach_mount_preserves_files_on_disk(), test_mount_read_write_folder_lists_and_reads_files() (+3 more)
 
 ### Community 24 - "DatabaseStore"
-Cohesion: 0.16
-Nodes (4): DatabaseStore, _default_columns(), _default_views(), now_iso()
+Cohesion: 0.12
+Nodes (5): GraphifyService, DatabaseStore, _default_columns(), _default_views(), now_iso()
 
 ### Community 26 - "routes_ai_meetings.py"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (37): activate_glossary(), ai_chat(), create_glossary(), create_meeting(), decide_ai_approval(), delete_byok_key(), delete_glossary(), get_ai_status() (+29 more)
 
 ### Community 27 - "MeetingService"
-Cohesion: 0.14
-Nodes (6): MeetingService, apply_glossary_to_text(), _fmt_hhmmss(), format_transcript_markdown(), run_mock_diarization(), run_mock_summary()
+Cohesion: 0.08
+Nodes (13): AudioRecorderManager, lock_audio_readonly(), measure_wav_duration(), normalize_audio_to_wav(), plan_audio_chunks(), write_synthetic_wav(), MeetingService, apply_glossary_to_text() (+5 more)
 
 ### Community 28 - "routes_phase2.py"
-Cohesion: 0.14
-Nodes (22): apply_template(), backup_workspace_zip(), BookmarkRequest, _build_minimal_pdf(), _content_disposition(), export_database(), export_page(), fetch_bookmark_metadata() (+14 more)
+Cohesion: 0.05
+Nodes (38): create_app(), lifespan(), _agent_scheduler_loop(), apply_template(), backup_workspace_zip(), BookmarkRequest, _build_minimal_pdf(), _content_disposition() (+30 more)
 
 ### Community 29 - "BlockEditor.tsx"
 Cohesion: 0.06
-Nodes (29): BlockItem, BlockEditor(), BlockEditorProps, CalloutNode, CODE_LANGUAGES, EnhancedCodeBlock, extraTableCellAttrs, lowlight (+21 more)
+Nodes (33): @tiptap/react@^3.35.1, @testing-library/react@^16.3.3, BlockItem, BlockEditor(), BlockEditorProps, CalloutNode, CODE_LANGUAGES, EnhancedCodeBlock (+25 more)
 
 ### Community 30 - "test_tier1_f4_search.py"
 Cohesion: 0.44
 Nodes (5): test_search_filter_by_doc_type_db_row(), test_search_newly_created_page_immediately_indexed(), test_search_seeded_pages_by_title_and_body(), test_search_unicode_cjk_and_limit(), test_search_with_graph_flag_augments_results()
 
-### Community 31 - "StorageError"
-Cohesion: 0.14
-Nodes (9): WorkspaceNotesTool, AudioRecorderManager, lock_audio_readonly(), measure_wav_duration(), normalize_audio_to_wav(), plan_audio_chunks(), write_synthetic_wav(), StorageError (+1 more)
+### Community 31 - "routes_phase4.py"
+Cohesion: 0.18
+Nodes (22): _agents_file(), append_agent_run(), _default_agents(), delete_custom_agent(), download_windows_hotkey_script(), _estimate_cost_twd(), _estimate_tokens(), execute_custom_agent() (+14 more)
 
 ### Community 32 - "time"
 Cohesion: 0.27
@@ -217,8 +235,8 @@ Cohesion: 0.25
 Nodes (7): 1. 目前已完成項目（Done & Verified）, 2. 驗證紀錄與執行環境, 3. 產品對焦決策：雙軌表格架構（2026-12-03）, 4. 下一步建議選項（新對話可直接挑選）, Local Notion+ 專案進度紀錄與交接文件, Phase 1 MVP（32 項核心功能，`33686d3`）, UI/UX 第一輪大升級（`943b500` → `6c3ea7f` → `ebaacfe`）
 
 ### Community 34 - "test_tier1_f7_safety_trash_snapshots.py"
-Cohesion: 0.38
-Nodes (5): test_delete_page_moves_to_trash_with_manifest(), test_page_edit_creates_snapshot_and_unified_diff(), test_purge_trash_with_confirm_true_removes_permanently(), test_restore_from_trash_recreates_file_and_index(), test_snapshot_restore_reverts_content_and_creates_safety_snapshot()
+Cohesion: 0.33
+Nodes (6): E2EServer, test_delete_page_moves_to_trash_with_manifest(), test_page_edit_creates_snapshot_and_unified_diff(), test_purge_trash_with_confirm_true_removes_permanently(), test_restore_from_trash_recreates_file_and_index(), test_snapshot_restore_reverts_content_and_creates_safety_snapshot()
 
 ### Community 35 - "Local Notion+ (Personal Workspace)"
 Cohesion: 0.20
@@ -228,13 +246,13 @@ Nodes (6): Local Notion+ (Personal Workspace), 專案文件, 快速啟動（Wind
 Cohesion: 0.20
 Nodes (10): Components, Core loop, Feature matrix, Flows, Inferred data model, Out of scope (cannot or should not be cloned), Recon map: Personal Notion+ (Notion Personal Workspace + Google Sheets Tables + Pro Audio Transcription + BYOK AI Agent) (Windows Local Web App), Screens (+2 more)
 
-### Community 37 - "test_storage_m2a.py"
-Cohesion: 0.12
-Nodes (11): PageLockedError, PathSecurityError, _assert_not_sensitive(), _decode_text_bytes(), _dynamic_os_prefixes(), extract_text(), _utc_now_iso(), validate_mount_root() (+3 more)
+### Community 37 - "VaultStore"
+Cohesion: 0.17
+Nodes (12): AppServices, _build_services(), _unified_reindex(), PageLockedError, blocks_plain_text(), word_count(), _get_vault_lock(), VaultStore (+4 more)
 
 ### Community 38 - "App.tsx"
 Cohesion: 0.08
-Nodes (28): 10.2 Pages (`/api/pages`), 10.3 Databases (`/api/databases`), lucide-react@^1.86.0, PageDetail, PageSummary, App(), flattenPages(), LoadState (+20 more)
+Nodes (27): 10.2 Pages (`/api/pages`), PageDetail, PageSummary, App(), flattenPages(), LoadState, OpenTab, PageEditorScreen() (+19 more)
 
 ### Community 39 - "test_tier1_f1_workspace.py"
 Cohesion: 0.33
@@ -245,15 +263,15 @@ Cohesion: 0.25
 Nodes (8): 1. 雙層儲存原則：Folder as Source of Truth ＋ SQLite 索引, 2. 主工作區資料夾結構（Vault Layout）, 3. 外部本機資料夾直接掛載（Mounted Local Folders）, OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構, 一、OpenJarvis 的角色定位, 三、100% Local ＋ 地端資料夾雙向串接架構, 三段式自主授權模式（Autonomy Levels）, 二、OpenJarvis 權限矩陣（最大權限設計）
 
 ### Community 41 - "Local Storage, Bidirectional Sync, OpenJarvis/Graphify & API Contract (`Local Notion+`)"
-Cohesion: 0.12
-Nodes (16): 1.1 `.local-notion/config.json` Schema, 1.2 Per-Vault Encrypted Secrets (`secrets.enc` + `.vault_key`), 1. Canonical Disk Vault Layout (`LocalNotionVault/`), 3.1 `_schema.json`, 3.2 All 11 Phase 1 Property Types & `data.csv` Serialization, 3.3 Compound AND/OR Filter AST, `rows/<row_id>.md`, and `RowDetailDrawer`, 3. Hybrid Database Schema (`databases/<db_id>/`), 4. Meetings Schema (`meetings/<YYYY-MM-DD_slug>/`) (+8 more)
+Cohesion: 0.15
+Nodes (14): PageSnapshot, 1.1 `.local-notion/config.json` Schema, 1.2 Per-Vault Encrypted Secrets (`secrets.enc` + `.vault_key`), 1. Canonical Disk Vault Layout (`LocalNotionVault/`), 4. Meetings Schema (`meetings/<YYYY-MM-DD_slug>/`), 5.1 Full Rebuild Semantics, 5. `.local-notion/index.sqlite` DDL & Rebuild Semantics (SQLite 3.50.4 WAL + FTS5), 6. Bidirectional `watchdog` Sync & Echo-Suppression Protocol (+6 more)
 
 ### Community 42 - "DatabasePhase3Views.tsx"
 Cohesion: 0.08
-Nodes (34): DatabaseRow, DatabaseSchema, DbAutomationLog, DbAutomationRule, DbColumn, DbRowTemplate, DbView, HealthStatus (+26 more)
+Nodes (35): 10.3 Databases (`/api/databases`), DatabaseRow, DatabaseSchema, DbAutomationLog, DbAutomationRule, DbColumn, DbRowTemplate, DbView (+27 more)
 
 ### Community 43 - "test_tier1_f3_databases.py"
-Cohesion: 0.35
+Cohesion: 0.32
 Nodes (6): all_11_db_property_columns(), test_create_database_with_all_11_property_types(), test_list_and_get_seeded_database_views(), test_row_crud_and_bidirectional_page_title_sync(), test_schema_compound_filter_sort_and_csv_export(), test_tsv_paste_expands_rows_and_adds_select_options()
 
 ### Community 44 - "test_tier1_f10_graph_settings.py"
@@ -281,42 +299,74 @@ Cohesion: 0.33
 Nodes (6): 2.1 YAML Frontmatter Schema, 2.2 Canonical Block JSON Object, 2.3 All 16 Phase 1 Block Types — Bidirectional Mapping, 2.4 All 11 Inline Marks & Mentions — Bidirectional Mapping, 2.5 External Markdown Resilience Rule, 2. Bidirectional `.md` + YAML Frontmatter <-> Block JSON Contract
 
 ### Community 50 - "MountManager"
-Cohesion: 0.18
-Nodes (8): ensure_vault_structure(), MountReadOnlyError, _mount_file_id(), MountedFolder, MountManager, validate_mount_subpath(), test_mount_read_only_vs_read_write_and_non_destructive_detach(), test_mount_trailing_dot_space_sensitive_bypass_rejected()
+Cohesion: 0.10
+Nodes (18): MountReadOnlyError, PathSecurityError, _assert_not_sensitive(), _decode_text_bytes(), _dynamic_os_prefixes(), extract_text(), _mount_file_id(), MountedFolder (+10 more)
 
-### Community 51 - "WriteTokenRegistry"
-Cohesion: 0.22
-Nodes (5): atomic_write_bytes(), atomic_write_text(), compute_sha256(), WriteTokenRegistry, Implement SQLite FTS5 & watchdog sync
+### Community 51 - "FtsIndex"
+Cohesion: 0.11
+Nodes (8): FtsIndex, sanitize_fts_query(), atomic_write_bytes(), atomic_write_text(), WriteTokenRegistry, test_watcher_external_edit_debounce_presync_snapshot_and_ignore(), _wait_until(), Implement SQLite FTS5 & watchdog sync
 
 ### Community 52 - "Changelog"
-Cohesion: 0.20
-Nodes (10): Changelog, v0.1.0 (2026-12-01), v0.1.1 (2026-12-01), v0.1.2 (2026-12-01), v0.1.3 (2026-12-01), v0.2.1 (2026-12-03) — Obsidian 四區工作區、MUJI 無印配色與 Notion 級 TipTap 編輯器升級, v0.3.0 (2026-12-03) — Phase 2 全數完工（17/17）＋ 雙軌表格與全文字區塊精修, v0.3.1 (2026-12-03) — 全站 11 畫面 QA 品質檢測與 P1/P2 細節修復 (+2 more)
+Cohesion: 0.17
+Nodes (12): Changelog, v0.1.0 (2026-12-01), v0.1.1 (2026-12-01), v0.1.2 (2026-12-01), v0.1.3 (2026-12-01), v0.2.0 (2026-12-01) — Phase 1 MVP 正式完成, v0.2.1 (2026-12-03) — Obsidian 四區工作區、MUJI 無印配色與 Notion 級 TipTap 編輯器升級, v0.3.0 (2026-12-03) — Phase 2 全數完工（17/17）＋ 雙軌表格與全文字區塊精修 (+4 more)
+
+### Community 53 - "VaultConfig"
+Cohesion: 0.23
+Nodes (3): EngineRouter, OllamaHttpEngine, VaultConfig
+
+### Community 55 - "AgentsStudio"
+Cohesion: 0.19
+Nodes (10): AgentsStudio(), loadAll(), resetForm(), runAgentNow(), saveAgent(), triggerTickTest(), CRON_PRESETS, CustomAgent (+2 more)
 
 ### Community 57 - "routes_phase3.py"
 Cohesion: 0.10
 Nodes (18): get_health(), _safe_version(), _build_followup_rows(), _content_disposition(), delete_automation(), delete_row_template(), export_meeting_followup(), _generate_autofill_text() (+10 more)
 
+### Community 58 - "devDependencies"
+Cohesion: 0.15
+Nodes (13): devDependencies, happy-dom@^21.0.4, @testing-library/user-event@^14.6.13, @types/react@^19.1.0, @types/react-dom@^19.1.0, typescript@^5.8.0, vite@^8.4.0, happy-dom (+5 more)
+
+### Community 59 - "package.json"
+Cohesion: 0.18
+Nodes (10): @tiptap/extension-link@^3.35.1, @tiptap/extension-task-list@^3.35.1, @types/katex@^0.16.8, name, private, type, version, @tiptap/extension-link (+2 more)
+
 ### Community 62 - "MeetingStudio"
 Cohesion: 0.27
 Nodes (8): fmtTime(), MeetingStudio(), commitSpeakerRename(), loadMeeting(), runSummarizeOnly(), runTranscribeAndSummarize(), Props, renderSummaryMarkdown()
 
+### Community 64 - "scripts"
+Cohesion: 0.33
+Nodes (6): scripts, build, dev, preview, test, test:watch
+
+### Community 65 - "vitest"
+Cohesion: 0.40
+Nodes (4): @vitejs/plugin-react@^6.3.0, vitest@^5.1.2, @vitejs/plugin-react, vitest
+
+### Community 66 - "3. Hybrid Database Schema (`databases/<db_id>/`)"
+Cohesion: 0.50
+Nodes (4): 3.1 `_schema.json`, 3.2 All 11 Phase 1 Property Types & `data.csv` Serialization, 3.3 Compound AND/OR Filter AST, `rows/<row_id>.md`, and `RowDetailDrawer`, 3. Hybrid Database Schema (`databases/<db_id>/`)
+
+### Community 67 - "7. `MountedFolder` Security, Path-Traversal Jail & 7 Document Extractors"
+Cohesion: 0.50
+Nodes (4): 7.1 Path-Traversal Jail, 7.2 Access Modes (`read_write` vs `read_only`), 7.3 Seven Document Extractors, 7. `MountedFolder` Security, Path-Traversal Jail & 7 Document Extractors
+
 ## Knowledge Gaps
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DatabaseRow` connect `DatabasePhase3Views.tsx` to `BlockEditor.tsx`, `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)`, `App.tsx`, `FormulaParser`?**
-  _High betweenness centrality (0.278) - this node is a cross-community bridge._
-- **Are the 14 inferred relationships involving `ValidationError` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
-  _`ValidationError` has 14 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `DatabaseRow` connect `DatabasePhase3Views.tsx` to `BlockEditor.tsx`, `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)`, `FormulaParser`?**
+  _High betweenness centrality (0.306) - this node is a cross-community bridge._
+- **Are the 13 inferred relationships involving `ValidationError` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
+  _`ValidationError` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Personal Notion+ 完整功能分析拆解報告` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities)` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `MountManager`, `DatabasePhase3Views.tsx`?**
-  _High betweenness centrality (0.276) - this node is a cross-community bridge._
-- **Are the 12 inferred relationships involving `SafetyManager` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
-  _`SafetyManager` has 12 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `1.2 Screen & Data Entity Reconciliation (`11` Screens, `14` Entities)` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `Local Storage, Bidirectional Sync, OpenJarvis/Graphify & API Contract (`Local Notion+`)`, `MountManager`, `DatabasePhase3Views.tsx`?**
+  _High betweenness centrality (0.305) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `SafetyManager` (e.g. with `OpenJarvisAssistant` and `AutonomyToolRegistry`) actually correct?**
+  _`SafetyManager` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **Should `.__init__` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
-- **Why does `PageSnapshot` connect `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)` to `app.py`, `Local Storage, Bidirectional Sync, OpenJarvis/Graphify & API Contract (`Local Notion+`)`, `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構`, `SafetyManager`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+- **Why does `PageSnapshot` connect `Local Storage, Bidirectional Sync, OpenJarvis/Graphify & API Contract (`Local Notion+`)` to `SafetyManager`, `app.py`, `OpenJarvis 個人助理角色、權限矩陣與 100% 地端資料夾串接架構`, `PdM Phase 1 Vertical-Slice Scope & Feature Reconciliation (`Local Notion+`)`, `Changelog`?**
+  _High betweenness centrality (0.230) - this node is a cross-community bridge._

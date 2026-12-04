@@ -102,6 +102,7 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
   const [error, setError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<"notes" | "transcript">("notes");
+  const [asrEngine, setAsrEngine] = useState<"auto" | "local_whisper">("auto");
   const [editingSpeaker, setEditingSpeaker] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [targetDbId, setTargetDbId] = useState("");
@@ -154,7 +155,10 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
     try {
       await apiJson(`/api/meetings/${meetingId}/transcribe`, {
         method: "POST",
-        body: JSON.stringify({ glossary_id: activeGlossaryId || undefined }),
+        body: JSON.stringify({
+          glossary_id: activeGlossaryId || undefined,
+          engine: asrEngine,
+        }),
       });
       await apiJson(`/api/meetings/${meetingId}/summarize`, { method: "POST" });
       await loadMeeting();
@@ -236,6 +240,22 @@ export default function MeetingStudio({ meetingId, databases, onNavigate }: Prop
               ))}
             </select>
           </span>
+          <span>·</span>
+          <select
+            className="mtg-inline-select"
+            value={asrEngine}
+            onChange={(e) => setAsrEngine(e.target.value as "auto" | "local_whisper")}
+            aria-label="語音轉錄引擎"
+            title="切換預設 AI 或 100% 離線本機 Whisper 引擎"
+          >
+            <option value="auto">轉錄：預設引擎</option>
+            <option value="local_whisper">轉錄：本機離線 Whisper</option>
+          </select>
+          {meeting?.transcription_engine && (
+            <span className="ln-tag-pill ln-tag-gray" style={{ fontSize: "11px" }}>
+              {meeting.transcription_engine}
+            </span>
+          )}
         </div>
       </header>
 

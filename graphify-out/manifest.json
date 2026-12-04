@@ -1,8 +1,8 @@
 {
   "CHANGELOG.md": {
-    "mtime": 1796350960.2752287,
-    "seen": 1796350998.4184515,
-    "ast_hash": "22e6b1053f313b48d1814be8f90cd660",
+    "mtime": 1796351480.4208012,
+    "seen": 1796351625.9325814,
+    "ast_hash": "a1463a075d74ae4f354c117b250d6720",
     "semantic_hash": ""
   },
   "README.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/app.py": {
-    "mtime": 1796348432.4998164,
-    "seen": 1796349298.564155,
-    "ast_hash": "31cbd0baa87d51cfe04e333bf9c2a3d4",
+    "mtime": 1796351259.2779703,
+    "seen": 1796351625.9324987,
+    "ast_hash": "513bcd25def1142c4ced5653b63b2393",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_health.py": {
@@ -114,15 +114,15 @@
     "semantic_hash": ""
   },
   "backend/local_notion/meetings/service.py": {
-    "mtime": 1796109352.5587611,
-    "seen": 1796110997.643896,
-    "ast_hash": "52a1d8969f510c55fd547abda3733821",
+    "mtime": 1796351311.5826511,
+    "seen": 1796351625.9325182,
+    "ast_hash": "7b7445396aa6cdaf76b6126bce9de300",
     "semantic_hash": ""
   },
   "backend/local_notion/meetings/transcription.py": {
-    "mtime": 1796109350.7291112,
-    "seen": 1796110997.643897,
-    "ast_hash": "a2c635d440c380868dc52d04743cb3a8",
+    "mtime": 1796351310.1665246,
+    "seen": 1796351625.9325194,
+    "ast_hash": "7b4af709b905246a6cbd51b62176d23e",
     "semantic_hash": ""
   },
   "backend/local_notion/storage/__init__.py": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796293644.8857503,
-    "seen": 1796293716.9933023,
-    "ast_hash": "e1c97741d6c34084757a47ae1403cecf",
+    "mtime": 1796351451.386704,
+    "seen": 1796351625.9325368,
+    "ast_hash": "bb7df718d4e1368b03ee20ca696f0960",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_ai_meetings.py": {
-    "mtime": 1796109971.5357118,
-    "seen": 1796110997.6438835,
-    "ast_hash": "0c6549da27f902984cfa3594d8968343",
+    "mtime": 1796351313.3406293,
+    "seen": 1796351625.932501,
+    "ast_hash": "56159e09e2f1d52c0e0eae23546648fb",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_workspace.py": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/MeetingStudio.tsx": {
-    "mtime": 1796350893.542257,
-    "seen": 1796350998.4184158,
-    "ast_hash": "aaf131c21b615191f9b46dad28f24e52",
+    "mtime": 1796351433.2233326,
+    "seen": 1796351625.9325483,
+    "ast_hash": "a41d00bc0080ad35bad2062b1eea0a40",
     "semantic_hash": ""
   },
   "frontend/src/components/tiptapCodec.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796350961.6401086,
-    "seen": 1796350998.4184554,
-    "ast_hash": "b0e215bc72c9ecb615a7dfe04671a178",
+    "mtime": 1796351481.84752,
+    "seen": 1796351625.932585,
+    "ast_hash": "b2c1c2b8d85db3ca63a76b0af68318c4",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/Tables.test.tsx": {
@@ -549,6 +549,30 @@
     "mtime": 1796350906.225737,
     "seen": 1796350998.4184127,
     "ast_hash": "a1e5010005b414b526a428d6b1e8a226",
+    "semantic_hash": ""
+  },
+  "backend/local_notion/api/routes_phase4.py": {
+    "mtime": 1796351591.8642204,
+    "seen": 1796351625.9325068,
+    "ast_hash": "cec307865032df613c9ecfe1067dfbb4",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_phase4.py": {
+    "mtime": 1796351479.205063,
+    "seen": 1796351625.9325325,
+    "ast_hash": "c84ad1a71b1562613306db609df76fdb",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/AgentsStudio.tsx": {
+    "mtime": 1796351398.7061512,
+    "seen": 1796351625.9325416,
+    "ast_hash": "10bbb932a64fdb9919e1d1e513a71744",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/QuickCaptureModal.tsx": {
+    "mtime": 1796351399.956364,
+    "seen": 1796351625.9325492,
+    "ast_hash": "c1a7fd2e1b41563a7bb3414524e04977",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

@@ -26,6 +26,7 @@ import {
   Trash2,
   Unlock,
   X,
+  Zap,
 } from "lucide-react";
 import {
   apiJson,
@@ -38,14 +39,15 @@ import {
 import {
   AiChatScreen,
   GraphExplorerScreen,
-  RoadmapStubScreen,
   SettingsScreen,
   TrashAndHistoryScreen,
 } from "./components/AiWorkspace";
+import AgentsStudio from "./components/AgentsStudio";
 import BlockEditor, { runsToText } from "./components/BlockEditor";
 import CommandModal from "./components/CommandModal";
 import DatabaseView from "./components/DatabaseView";
 import MeetingStudio from "./components/MeetingStudio";
+import QuickCaptureModal from "./components/QuickCaptureModal";
 import TemplatesHub from "./components/TemplatesHub";
 
 export type { HealthStatus };
@@ -392,6 +394,7 @@ export default function App() {
   const [rightTab, setRightTab] = useState<"outline" | "backlinks" | "ai">("outline");
   const [activePage, setActivePage] = useState<PageDetail | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
   const [quickAiPrompt, setQuickAiPrompt] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
@@ -488,11 +491,15 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCmdOpen((v) => !v);
+      } else if (e.altKey && e.key.toLowerCase() === "q") {
+        e.preventDefault();
+        setQuickCaptureOpen((v) => !v);
       } else if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
         e.preventDefault();
         setLeftOpen((v) => !v);
-      } else if (e.key === "Escape" && cmdOpen) {
+      } else if (e.key === "Escape" && (cmdOpen || quickCaptureOpen)) {
         setCmdOpen(false);
+        setQuickCaptureOpen(false);
       }
     };
     const onPopState = () => setRoute(window.location.pathname || "/");
@@ -502,7 +509,7 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("popstate", onPopState);
     };
-  }, [cmdOpen]);
+  }, [cmdOpen, quickCaptureOpen]);
 
   useEffect(() => {
     if (
@@ -583,6 +590,14 @@ export default function App() {
           <div className="ob-ribbon-group">
             <button type="button" className="ob-ribbon-btn" title="Quick Switcher (Ctrl+K)" onClick={() => setCmdOpen(true)}>
               <Search size={17} />
+            </button>
+            <button
+              type="button"
+              className="ob-ribbon-btn"
+              title="全域快速擷取 (Alt+Q)"
+              onClick={() => setQuickCaptureOpen(true)}
+            >
+              <Zap size={17} />
             </button>
             <button type="button" className={`ob-ribbon-btn ${route === "/" ? "active" : ""}`} title="Home" onClick={() => navigate("/", "Home")}>
               <Home size={17} />
@@ -799,7 +814,10 @@ export default function App() {
               ) : route === "/settings" ? (
                 <SettingsScreen onRefreshWorkspace={refreshWorkspace} />
               ) : route === "/ai/agents" ? (
-                <RoadmapStubScreen kind="agents" onNavigate={navigate} />
+                <AgentsStudio
+                  mounts={workspace?.sidebar.mounts || []}
+                  onNavigate={navigate}
+                />
               ) : route === "/templates" ? (
                 <TemplatesHub
                   pages={allPages}
@@ -1008,6 +1026,14 @@ export default function App() {
         onQuickCreatePage={() => createNewPage(null)}
         onQuickCreateDb={createNewDatabase}
         onQuickCreateMeeting={createNewMeeting}
+      />
+
+      <QuickCaptureModal
+        open={quickCaptureOpen}
+        databases={workspace?.sidebar.databases || []}
+        onClose={() => setQuickCaptureOpen(false)}
+        onNavigate={navigate}
+        onRefreshWorkspace={refreshWorkspace}
       />
 
       {toast && <div className="ln-toast">{toast}</div>}

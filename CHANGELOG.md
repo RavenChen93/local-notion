@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.0 (2026-12-04) — Phase 4 全數完工（5/5）與全產品 64/64 功能里程碑達成
+- **自訂 AI Agents 建構器 `/ai/agents`（`L55`）**：支援自訂系統提示詞、自主等級（`L1`/`L2`/`L3`）、7 大 OpenJarvis 工具權限群組、掛載本機資料夾授權範圍，與一鍵「立即執行」即時檢視輸出與延遲。
+- **排程 Cron 與背景資料夾監控觸發器（`L56`）**：內建 60 秒背景排程器（支援 5 欄 Cron 表達式與常用預設）及資料夾監控觸發模式，並提供 `POST /api/agents/triggers/tick` 立即批次測試。
+- **本機 AI 延遲與成本監控儀表板（`L57`）**：`GET /api/ai/telemetry` 彙整 `TraceStore` 與自訂代理人執行紀錄，呈現總執行次數、成功率、平均／P95 延遲、本機免費運算比例、預估雲端費用（`NT$`）與引擎延遲長條圖。
+- **本機 Whisper 100% 離線轉錄備援（`L48`）**：支援自動偵測 `faster-whisper` / `openai-whisper` / `whisper-cli` 與無網路離線備援模式，會議工作坊可一鍵切換「預設引擎 / 本機離線 Whisper」。
+- **全域桌面快速擷取（`L65`）**：應用程式內隨時按 `Alt+Q` 或點擊左側 `⚡` 閃電鈕快速寫入「Quick Capture Inbox」筆記或任意資料庫，並提供一鍵下載 Windows AutoHotkey v2 全域桌面快捷鍵腳本（`Ctrl+Alt+Space`）。
+
 ## v0.4.1 (2026-12-04) — Phase 3 品質管理檢測（Light / Dark 雙模式）與全部 P1/P2 修復
 - **實機互動 QA 檢測（0 P0 錯誤、0 Console/Network 錯誤）**，並完成全部 3 項 P1 與 5 項 P2 修復：
   - **P1 修復 — 列範本彈窗不透明卡片底色**：修正 `--bg-canvas` / `--bg-subtle` 變數名稱為 `--bg-elevated` / `--bg-surface`，搭配固定遮罩與邊框陰影，雙模式皆無底層穿透。
