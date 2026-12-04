@@ -59,7 +59,7 @@ def _default_agents() -> list[dict[str, Any]]:
         {
             "id": "agt_weekly_digest",
             "name": "每週專案進度彙整助手",
-            "icon": "📊",
+            "icon": "chart",
             "description": "每週一早上自動檢視待辦資料庫與近期會議，產出風險與重點摘要。",
             "system_prompt": "你是專案追蹤助理，請整理目前未完成的高優先任務與近期會議決議，用繁體中文條列 3 項本週最關鍵行動。",
             "autonomy_level": "L1",
@@ -78,7 +78,7 @@ def _default_agents() -> list[dict[str, Any]]:
         {
             "id": "agt_folder_watcher",
             "name": "資料夾新檔自動摘要器",
-            "icon": "📂",
+            "icon": "folder",
             "description": "監控指定資料夾的新增或修改文件，自動萃取重點並寫入工作區筆記。",
             "system_prompt": "你是知識整理助理，請針對監控資料夾中最新變動的文件內容，產出精簡摘要與後續待辦建議。",
             "autonomy_level": "L2",
@@ -290,7 +290,7 @@ def save_custom_agent(request: Request, body: dict[str, Any]) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "id": agent_id,
         "name": name,
-        "icon": str(body.get("icon") or "🤖"),
+        "icon": str(body.get("icon") or "bot"),
         "description": str(body.get("description") or "").strip(),
         "system_prompt": str(body.get("system_prompt") or "").strip(),
         "autonomy_level": autonomy,
