@@ -788,13 +788,15 @@ export default function App() {
         {/* 3. Center Pane: Multi-Tab Bar + Frameless Canvas */}
         <div className="ob-center">
           <div className="ob-tabbar">
-            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px" }} title="Toggle File Explorer (Ctrl+\)" onClick={() => setLeftOpen((v) => !v)}>
+            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px", flexShrink: 0 }} title="收合/展開左側欄 (Ctrl+\)" onClick={() => setLeftOpen((v) => !v)}>
               <PanelLeft size={15} />
             </button>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: "2px", overflowX: "auto", flex: 1, minWidth: 0, scrollbarWidth: "none" }}>
             {tabs.map((t) => (
               <div
                 key={t.route}
                 className={`ob-tab ${route === t.route ? "active" : ""}`}
+                style={{ flexShrink: 0 }}
                 onClick={() => navigate(t.route)}
               >
                 <span className="ob-tab-title">{t.label}</span>
@@ -811,11 +813,12 @@ export default function App() {
                 )}
               </div>
             ))}
-            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px" }} title="New Note Tab" onClick={() => createNewPage(null)}>
+            </div>
+            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px", flexShrink: 0 }} title="新增筆記頁籤" onClick={() => createNewPage(null)}>
               <Plus size={14} />
             </button>
-            <div style={{ marginLeft: "auto", marginBottom: "5px" }}>
-              <button type="button" className="ob-icon-btn" title="Toggle Right Inspector" onClick={() => setRightOpen((v) => !v)}>
+            <div style={{ marginBottom: "5px", flexShrink: 0 }}>
+              <button type="button" className="ob-icon-btn" title="收合/展開右側檢視器" onClick={() => setRightOpen((v) => !v)}>
                 <PanelRight size={15} />
               </button>
             </div>

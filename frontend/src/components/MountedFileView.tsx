@@ -162,7 +162,7 @@ export default function MountedFileView({ mountId, relPath }: Props) {
     <div style={{ maxWidth: doc.kind === "xlsx" || doc.kind === "csv" ? "1120px" : "820px", margin: "0 auto", padding: "6px 0 48px", display: "flex", flexDirection: "column", gap: "18px" }}>
       {/* Frameless MUJI Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", paddingBottom: "14px", borderBottom: "1px solid var(--border-subtle)" }}>
-        <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ minWidth: "240px", flex: "1 1 280px", overflow: "hidden" }}>
           <div className="ln-meta" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", marginBottom: "6px", minWidth: 0 }}>
             <FolderOpen size={12} style={{ flexShrink: 0 }} />
             <span style={{ whiteSpace: "nowrap", flexShrink: 0 }}>{doc.mount_label}</span>

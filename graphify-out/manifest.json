@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796355660.1291294,
-    "seen": 1796355712.6230733,
-    "ast_hash": "4b6854e68a5e3474cd22f968cd77a679",
+    "mtime": 1796359111.1228788,
+    "seen": 1796359249.8326533,
+    "ast_hash": "cac2bddae044cf97880034b2a48f88e0",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/MountedFileView.tsx": {
-    "mtime": 1796355633.8141668,
-    "seen": 1796355712.6230865,
-    "ast_hash": "b2b57978539f0f701cbd586cac526a57",
+    "mtime": 1796359078.8060198,
+    "seen": 1796359249.8326707,
+    "ast_hash": "44603446be49e2c9b5d48651a84137dc",
     "semantic_hash": ""
   },
   "frontend/src/components/GraphExplorerV2.tsx": {
@@ -615,6 +615,24 @@
     "mtime": 1796355082.9458914,
     "seen": 1796355143.2785504,
     "ast_hash": "ce72cf5f0342cea642c627b826abda93",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/Project_Spec_6fcf4d56.md": {
+    "mtime": 1796359245.0666332,
+    "seen": 1796359249.832719,
+    "ast_hash": "329168e833e96e3dc65623cd306674bf",
+    "semantic_hash": ""
+  },
+  "graphify-out/converted/Q4_Budget_5987dbeb.md": {
+    "mtime": 1796359246.0752325,
+    "seen": 1796359249.8327203,
+    "ast_hash": "b53455f409aa458e829f59ea4adfe52c",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/mounted_office_demo/Overview.pdf": {
+    "mtime": 1796358791.3056853,
+    "seen": 1796359249.8327413,
+    "ast_hash": "f05285f24eb4ca080ccbd573c23954ea",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
