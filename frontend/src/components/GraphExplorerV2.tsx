@@ -380,7 +380,7 @@ export default function GraphExplorerV2({ onNavigate }: Props) {
       )}
 
       {/* Main Split: Clean Focus Canvas + Right Grouped Relationship Drawer */}
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.45fr) minmax(280px, 340px)", gap: "16px", flex: 1, minHeight: "520px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "16px", flex: 1, minHeight: "520px" }}>
         {/* Left: Calm Radial Graph Canvas */}
         <div
           style={{

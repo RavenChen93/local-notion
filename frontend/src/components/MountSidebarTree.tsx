@@ -71,10 +71,10 @@ export default function MountSidebarTree({
     if (nextOpen && !entriesByKey[key]) {
       setLoadingKey(key);
       try {
-        const res = await apiJson<{ items: FileEntry[] }>(
+        const res = await apiJson<{ entries?: FileEntry[]; items?: FileEntry[] }>(
           `/api/mounts/${encodeURIComponent(mountId)}/files?rel_path=${encodeURIComponent(relPath)}`
         );
-        const sorted = [...(res.items || [])].sort((a, b) => {
+        const sorted = [...(res.entries || res.items || [])].sort((a, b) => {
           if (a.is_dir !== b.is_dir) return a.is_dir ? -1 : 1;
           return a.name.localeCompare(b.name);
         });

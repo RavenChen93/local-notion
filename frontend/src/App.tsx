@@ -388,7 +388,7 @@ export default function App() {
       return "light";
     }
   });
-  const [route, setRoute] = useState<string>(() => window.location.pathname || "/");
+  const [route, setRoute] = useState<string>(() => (window.location.pathname || "/") + (window.location.search || ""));
   const [tabs, setTabs] = useState<OpenTab[]>([{ route: window.location.pathname || "/", label: "Home" }]);
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -536,7 +536,7 @@ export default function App() {
         setQuickCaptureOpen(false);
       }
     };
-    const onPopState = () => setRoute(window.location.pathname || "/");
+    const onPopState = () => setRoute((window.location.pathname || "/") + (window.location.search || ""));
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("popstate", onPopState);
     return () => {
