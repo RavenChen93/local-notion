@@ -29,7 +29,7 @@ from ..storage.watcher import atomic_write_text
 router = APIRouter(tags=["ux_v11"])
 
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"}
-_OFFICE_PREVIEW_EXTS = {".pptx", ".ppt", ".docx", ".doc"}
+_OFFICE_PREVIEW_EXTS = {".pptx", ".ppt", ".docx", ".doc", ".xlsx", ".xls"}
 _OFFICE_COM_LOCK = threading.Lock()
 
 
@@ -462,13 +462,31 @@ def stream_mounted_raw(
     return FileResponse(str(target), media_type=media_type or "application/octet-stream")
 
 
+@router.get("/api/mounts/{mount_id}/stat")
+def stat_mounted_file(
+    mount_id: str,
+    request: Request,
+    rel_path: str = Query(...),
+) -> dict[str, Any]:
+    """Fast mtime+size check for live auto-refresh when user saves in desktop Office."""
+    svc = _svc(request)
+    _mnt, target = _resolve_mount_file(svc, mount_id, rel_path)
+    st = target.stat()
+    return {
+        "exists": True,
+        "mtime_ns": st.st_mtime_ns,
+        "size_bytes": st.st_size,
+        "version_key": f"{st.st_mtime_ns}:{st.st_size}",
+    }
+
+
 @router.get("/api/mounts/{mount_id}/preview-pdf")
 def preview_mounted_office_pdf(
     mount_id: str,
     request: Request,
     rel_path: str = Query(...),
 ) -> FileResponse:
-    """Render pixel-perfect PDF preview of .pptx/.ppt/.docx/.doc via local Windows Office COM (cached by mtime+size)."""
+    """Render 0-layout-shift PDF preview of .pptx/.ppt/.docx/.doc/.xlsx/.xls via local Windows Office COM (cached by mtime+size)."""
     svc = _svc(request)
     _mnt, target = _resolve_mount_file(svc, mount_id, rel_path)
     ext = target.suffix.lower()
@@ -501,6 +519,18 @@ def preview_mounted_office_pdf(
                         "} finally { "
                         "if ($pres) { try { $pres.Close() } catch {} }; "
                         "if ($p) { try { $p.Quit() } catch {} } "
+                        "}"
+                    )
+                elif ext in (".xlsx", ".xls"):
+                    ps = (
+                        "$e = $null; $wb = $null; "
+                        "try { "
+                        "$e = New-Object -ComObject Excel.Application; $e.Visible = $false; $e.DisplayAlerts = $false; "
+                        f"$wb = $e.Workbooks.Open('{src_esc}', 0, $true); "
+                        f"$wb.ExportAsFixedFormat(0, '{dst_esc}'); "
+                        "} finally { "
+                        "if ($wb) { try { $wb.Close($false) } catch {} }; "
+                        "if ($e) { try { $e.Quit() } catch {} } "
                         "}"
                     )
                 else:

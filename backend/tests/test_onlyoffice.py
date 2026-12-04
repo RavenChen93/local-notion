@@ -41,7 +41,7 @@ def test_office_status_and_config_persistence(tmp_path: Path) -> None:
         r = client.get("/api/office/status")
         assert r.status_code == 200
         body = r.json()
-        assert body["enabled"] is True
+        assert body["enabled"] is False
         assert body["available"] is False
         assert body["mode"] == "fallback"
 
@@ -63,6 +63,9 @@ def test_office_status_and_config_persistence(tmp_path: Path) -> None:
 
 def test_editor_config_download_and_save_callback_roundtrip(tmp_path: Path) -> None:
     client, mounted = _make_client(tmp_path)
+    # Opt-in enable ONLYOFFICE for this test
+    with patch("local_notion.api.routes_onlyoffice._check_onlyoffice_health", return_value=True):
+        client.put("/api/office/config", json={"enabled": True})
     mounts = client.get("/api/mounts").json()["items"]
     mount_id = mounts[0]["id"]
 

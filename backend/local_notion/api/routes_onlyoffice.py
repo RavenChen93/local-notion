@@ -64,7 +64,7 @@ def _config_file(svc: Any) -> Path:
 
 def load_office_config(svc: Any) -> dict[str, Any]:
     cfg = {
-        "enabled": True,
+        "enabled": False,
         "server_url": _DEFAULT_OFFICE_URL,
         "jwt_secret": _DEFAULT_OFFICE_SECRET,
         "callback_base_url": _DEFAULT_CALLBACK_BASE,

@@ -14,9 +14,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { apiJson } from "../api";
+import NativeOfficeCanvas from "./NativeOfficeCanvas";
 import OnlyOfficeEditor from "./OnlyOfficeEditor";
 
 const OFFICE_ENGINE_EXTS = new Set([".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls", ".odt", ".ods", ".odp"]);
+const NATIVE_MS_OFFICE_EXTS = new Set([".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls"]);
 
 interface OfficeStatus {
   enabled: boolean;
@@ -64,6 +66,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
     return dot >= 0 ? relPath.slice(dot).toLowerCase() : "";
   })();
   const isOfficeEngineCandidate = OFFICE_ENGINE_EXTS.has(fileExt);
+  const isNativeMsOffice = NATIVE_MS_OFFICE_EXTS.has(fileExt);
 
   const checkOfficeEngine = async (): Promise<OfficeStatus | null> => {
     if (!isOfficeEngineCandidate) {
@@ -89,7 +92,7 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
     setActiveSheetIdx(0);
     setForceFallback(false);
     const st = await checkOfficeEngine();
-    if (st?.available) {
+    if (st?.available || isNativeMsOffice) {
       setLoading(false);
       return;
     }
@@ -206,6 +209,16 @@ export default function MountedFileView({ mountId, relPath, onNavigate }: Props)
         relPath={relPath}
         onFallback={switchToFallback}
         onOpenExternal={openExternal}
+      />
+    );
+  }
+
+  if (isNativeMsOffice && !forceFallback) {
+    return (
+      <NativeOfficeCanvas
+        key={`native:${mountId}:${relPath}`}
+        mountId={mountId}
+        relPath={relPath}
       />
     );
   }
