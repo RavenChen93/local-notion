@@ -23,17 +23,20 @@ export function AiChatScreen({
   initialPrompt = "",
   compact = false,
   activePageId = "",
+  activeMountedFile = null,
 }: {
   pages: PageSummary[];
   onNavigate: (route: string) => void;
   initialPrompt?: string;
   compact?: boolean;
   activePageId?: string;
+  activeMountedFile?: { mountId: string; relPath: string; name: string } | null;
 }) {
   const [status, setStatus] = useState<any>(null);
   const [autonomy, setAutonomy] = useState<"L1" | "L2" | "L3">("L3");
   const [useGraphRag, setUseGraphRag] = useState(true);
   const [mentionPageId, setMentionPageId] = useState(activePageId);
+  const [attachMountedFile, setAttachMountedFile] = useState(true);
   const [prompt, setPrompt] = useState(initialPrompt);
   const [messages, setMessages] = useState<any[]>([]);
   const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
@@ -44,6 +47,10 @@ export function AiChatScreen({
   useEffect(() => {
     if (activePageId) setMentionPageId(activePageId);
   }, [activePageId]);
+
+  useEffect(() => {
+    if (activeMountedFile) setAttachMountedFile(true);
+  }, [activeMountedFile?.mountId, activeMountedFile?.relPath]);
 
   const loadStatusAndTraces = async () => {
     try {
@@ -63,14 +70,23 @@ export function AiChatScreen({
     loadStatusAndTraces();
   }, []);
 
-  const sendPrompt = async () => {
-    if (!prompt.trim()) return;
-    const text = prompt.trim();
-    setPrompt("");
+  const sendPrompt = async (overrideText?: string) => {
+    const text = (overrideText ?? prompt).trim();
+    if (!text) return;
+    if (!overrideText) setPrompt("");
     setBusy(true);
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     try {
-      const mentions = mentionPageId ? [{ type: "page", id: mentionPageId }] : [];
+      const mentions: any[] = [];
+      if (activeMountedFile && attachMountedFile) {
+        mentions.push({
+          type: "mounted_file",
+          mount_id: activeMountedFile.mountId,
+          rel_path: activeMountedFile.relPath,
+        });
+      } else if (mentionPageId) {
+        mentions.push({ type: "page", id: mentionPageId });
+      }
       const res = await apiJson("/api/ai/chat", {
         method: "POST",
         body: JSON.stringify({
@@ -218,12 +234,51 @@ export function AiChatScreen({
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "8px", borderTop: "1px solid var(--border-subtle)", paddingTop: "12px" }}>
+        {activeMountedFile && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", fontSize: "12px", padding: "5px 8px", borderRadius: "6px", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={attachMountedFile}
+                  style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                  onChange={(e) => setAttachMountedFile(e.target.checked)}
+                />
+                <FileText size={12} color="var(--accent)" style={{ flexShrink: 0 }} />
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={activeMountedFile.relPath}>
+                  正在讀取：{activeMountedFile.name}
+                </span>
+              </label>
+            </div>
+            {attachMountedFile && (
+              <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+                {[
+                  { label: "摘要重點", q: `請用繁體中文精簡摘要「${activeMountedFile.name}」的核心重點。` },
+                  { label: "關鍵數據", q: `請整理「${activeMountedFile.name}」中的所有關鍵數據、金額、日期與指標。` },
+                  { label: "待辦事項", q: `請從「${activeMountedFile.name}」中萃取出所有待辦事項與後續行動。` },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    className="ln-btn ln-btn-ghost ln-btn-sm"
+                    disabled={busy}
+                    style={{ fontSize: "11.5px", padding: "2px 8px" }}
+                    onClick={() => sendPrompt(chip.q)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <select
             className="ln-select"
             style={{ fontSize: "12px", padding: "3px 6px", flex: 1 }}
             value={mentionPageId}
             onChange={(e) => setMentionPageId(e.target.value)}
+            disabled={Boolean(activeMountedFile && attachMountedFile)}
           >
             <option value="">範圍：全工作區</option>
             {pages.map((p) => (
@@ -244,12 +299,12 @@ export function AiChatScreen({
           <input
             className="ln-input"
             style={{ flex: 1 }}
-            placeholder="輸入訊息給 AI 助手..."
+            placeholder={activeMountedFile && attachMountedFile ? `針對「${activeMountedFile.name}」提問...` : "輸入訊息給 AI 助手..."}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendPrompt()}
           />
-          <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={sendPrompt}>
+          <button type="button" className="ln-btn ln-btn-primary" disabled={busy} onClick={() => sendPrompt()}>
             <Send size={14} />
           </button>
         </div>
@@ -437,7 +492,7 @@ export function TrashAndHistoryScreen({ onRefreshWorkspace }: { onRefreshWorkspa
    S09 — 設定（工作區與掛載、AI 金鑰、錄音與詞庫）
    ============================================================================ */
 export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () => void }) {
-  const [tab, setTab] = useState<"mounts" | "office" | "ai" | "audio">("mounts");
+  const [tab, setTab] = useState<"mounts" | "ai" | "audio">("mounts");
   const [settings, setSettings] = useState<any>(null);
   const [mounts, setMounts] = useState<any[]>([]);
   const [mountLabel, setMountLabel] = useState("");
@@ -447,29 +502,17 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [glossaries, setGlossaries] = useState<any[]>([]);
   const [newGlossaryName, setNewGlossaryName] = useState("");
-  const [officeStatus, setOfficeStatus] = useState<any>(null);
-  const [officeEnabled, setOfficeEnabled] = useState(true);
-  const [officeUrl, setOfficeUrl] = useState("http://127.0.0.1:8082");
-  const [officeCallbackBase, setOfficeCallbackBase] = useState("http://host.docker.internal:8765");
-  const [officeSecret, setOfficeSecret] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
   const reload = async () => {
-    const [st, mn, gl, oo] = await Promise.all([
+    const [st, mn, gl] = await Promise.all([
       apiJson("/api/settings"),
       apiJson<{ items: any[] }>("/api/mounts"),
       apiJson<{ items: any[] }>("/api/glossaries"),
-      apiJson<any>("/api/office/status").catch(() => null),
     ]);
     setSettings(st);
     setMounts(mn.items || []);
     setGlossaries(gl.items || []);
-    if (oo) {
-      setOfficeStatus(oo);
-      setOfficeEnabled(Boolean(oo.enabled));
-      if (oo.server_url) setOfficeUrl(oo.server_url);
-      if (oo.callback_base_url) setOfficeCallbackBase(oo.callback_base_url);
-    }
   };
 
   useEffect(() => {
@@ -490,9 +533,6 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
       <div className="mtg-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "mounts"} className={`mtg-tab-btn ${tab === "mounts" ? "active" : ""}`} onClick={() => setTab("mounts")}>
           <FolderOpen size={14} /> 工作區與掛載資料夾
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "office"} className={`mtg-tab-btn ${tab === "office" ? "active" : ""}`} onClick={() => setTab("office")}>
-          <FileText size={14} /> Office 編輯引擎
         </button>
         <button type="button" role="tab" aria-selected={tab === "ai"} className={`mtg-tab-btn ${tab === "ai" ? "active" : ""}`} onClick={() => setTab("ai")}>
           <KeyRound size={14} /> AI 與加密金鑰
@@ -596,95 +636,6 @@ export function SettingsScreen({ onRefreshWorkspace }: { onRefreshWorkspace: () 
                 </button>
               </div>
             ))}
-          </div>
-        </section>
-      )}
-
-      {tab === "office" && (
-        <section style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", paddingBottom: "14px", borderBottom: "1px solid var(--border-subtle)" }}>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: "14px" }}>可插拔 Office 完整編輯引擎（ONLYOFFICE）</div>
-              <div className="ln-meta" style={{ fontSize: "12.5px", marginTop: "3px" }}>
-                連線後點開 Word / PowerPoint / Excel 直接進入單一完整畫布編輯；未連線時自動降級為零依賴輕量模式。
-              </div>
-            </div>
-            <span className={`ln-badge ${officeStatus?.available ? "ln-badge-ok" : "ln-badge-warn"}`}>
-              {officeStatus?.available ? "已連線 · 完整單一畫布" : "未連線 · 輕量降級模式"}
-            </span>
-          </div>
-
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={officeEnabled}
-              onChange={(e) => setOfficeEnabled(e.target.checked)}
-            />
-            <span>啟用完整 Office 單一畫布編輯器</span>
-          </label>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
-              <span className="ln-meta">Office 引擎網址（本機 Docker 預設 http://127.0.0.1:8082；對外發佈可改為雲端／內網伺服器）</span>
-              <input
-                className="ln-input"
-                value={officeUrl}
-                onChange={(e) => setOfficeUrl(e.target.value)}
-                placeholder="http://127.0.0.1:8082"
-              />
-            </label>
-
-            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
-              <span className="ln-meta">回呼位址（供 ONLYOFFICE 容器下載與存檔回寫；本機 Docker 預設 http://host.docker.internal:8765）</span>
-              <input
-                className="ln-input"
-                value={officeCallbackBase}
-                onChange={(e) => setOfficeCallbackBase(e.target.value)}
-                placeholder="http://host.docker.internal:8765"
-              />
-            </label>
-
-            <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12.5px" }}>
-              <span className="ln-meta">JWT Secret（留空則維持原設定）</span>
-              <input
-                type="password"
-                className="ln-input"
-                value={officeSecret}
-                onChange={(e) => setOfficeSecret(e.target.value)}
-                placeholder="local-notion-onlyoffice-secret"
-              />
-            </label>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="ln-btn ln-btn-primary ln-btn-sm"
-              onClick={async () => {
-                const payload: Record<string, any> = {
-                  enabled: officeEnabled,
-                  server_url: officeUrl,
-                  callback_base_url: officeCallbackBase,
-                };
-                if (officeSecret.trim()) payload.jwt_secret = officeSecret.trim();
-                const res = await apiJson<any>("/api/office/config", {
-                  method: "PUT",
-                  body: JSON.stringify(payload),
-                });
-                setOfficeStatus(res);
-                setOfficeSecret("");
-                setNotice(
-                  res.available
-                    ? "已儲存設定並成功連線至 ONLYOFFICE 完整編輯引擎。"
-                    : "已儲存設定，但目前尚未偵測到 ONLYOFFICE 伺服器（請先啟動 Docker 並執行 Start-Office-Engine.bat）。"
-                );
-              }}
-            >
-              儲存並測試連線
-            </button>
-            <span className="ln-meta" style={{ fontSize: "12px" }}>
-              本機啟動方式：開啟 Docker Desktop 後雙擊專案目錄的 <code>Start-Office-Engine.bat</code>
-            </span>
           </div>
         </section>
       )}

@@ -616,12 +616,16 @@ export default function App() {
   );
   const isEdgeToEdge = route.startsWith("/mount/");
   const isFullBleed = route.startsWith("/db/") || route === "/graph" || isEdgeToEdge;
-
-  useEffect(() => {
-    if (route.startsWith("/mount/")) {
-      setRightOpen(false);
-    }
-  }, [route]);
+  const activeMountedFile = (() => {
+    if (!route.startsWith("/mount/")) return null;
+    const qIdx = route.indexOf("?");
+    const mountId = qIdx >= 0 ? route.slice("/mount/".length, qIdx) : route.slice("/mount/".length);
+    const params = new URLSearchParams(qIdx >= 0 ? route.slice(qIdx + 1) : "");
+    const relPath = params.get("path") || "";
+    if (!mountId || !relPath) return null;
+    const name = relPath.split("/").pop() || relPath;
+    return { mountId, relPath, name };
+  })();
 
   return (
     <div className="ob-app">
@@ -1055,6 +1059,7 @@ export default function App() {
                   onNavigate={navigate}
                   compact
                   activePageId={activePage?.id || ""}
+                  activeMountedFile={activeMountedFile}
                 />
               )}
             </div>

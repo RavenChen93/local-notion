@@ -209,7 +209,7 @@ class OpenJarvisAssistant:
         seen_cites: set[str] = set()
 
         total_ctx_chars = 0
-        max_ctx_chars = 14000
+        max_ctx_chars = 20000
 
         for m in mentions or []:
             mtype = str(m.get("type") or "page")
@@ -239,7 +239,8 @@ class OpenJarvisAssistant:
                     try:
                         mnt = self.mount_manager.get_mount(mount_id)
                         target = validate_mount_subpath(Path(mnt.absolute_path).resolve(), rel_path)
-                        extracted = extract_text(target)
+                        preview_cache_dir = self.vault_path / ".local-notion" / "preview_cache"
+                        extracted = extract_text(target, preview_cache_dir=preview_cache_dir)
                         doc_key = f"mount:{mount_id}:{rel_path}"
                         if doc_key not in seen_cites:
                             seen_cites.add(doc_key)
@@ -251,7 +252,7 @@ class OpenJarvisAssistant:
                                     "path": f"{mnt.label}/{rel_path}",
                                 }
                             )
-                        snippet = (extracted or "(無法擷取純文字內容)")[:8000]
+                        snippet = (extracted or "(無法擷取純文字內容)")[:16000]
                         context_snippets.append(f"[Mounted File {mnt.label}/{rel_path}]:\n{snippet}")
                         total_ctx_chars += len(snippet)
                     except Exception:

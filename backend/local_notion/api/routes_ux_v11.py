@@ -556,6 +556,10 @@ def preview_mounted_office_pdf(
                         pass
                 if not cached_pdf.is_file():
                     raise StorageError("Office 視覺預覽轉換未產生 PDF", code="PREVIEW_FAILED", status_code=500)
+                try:
+                    svc.mount_manager.refresh_file_index(mount_id, rel_path)
+                except Exception:
+                    pass
 
     return FileResponse(str(cached_pdf), media_type="application/pdf")
 

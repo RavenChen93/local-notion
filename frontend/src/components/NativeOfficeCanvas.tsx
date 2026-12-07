@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   FolderOpen,
@@ -40,7 +39,6 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
   const versionRef = useRef<string>("init");
   const [pdfLoading, setPdfLoading] = useState(true);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
-  const [opening, setOpening] = useState(false);
 
   // OpenJarvis direct file Q&A & summary drawer
   const [aiOpen, setAiOpen] = useState(false);
@@ -90,20 +88,6 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
       window.removeEventListener("focus", onFocus);
     };
   }, [mountId, relPath]);
-
-  const openInDesktopOffice = async () => {
-    setOpening(true);
-    try {
-      await apiJson(`/api/mounts/${encodeURIComponent(mountId)}/open-external`, {
-        method: "POST",
-        body: JSON.stringify({ rel_path: relPath }),
-      });
-    } catch {
-      // ignore
-    } finally {
-      setOpening(false);
-    }
-  };
 
   const askOpenJarvis = async (promptText?: string) => {
     const q = (promptText ?? aiQuestion).trim() || `請用繁體中文精簡摘要「${fileName}」的核心重點、關鍵數據與待辦事項。`;
@@ -177,7 +161,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
                 }}
               >
                 <ShieldCheck size={12} />
-                0 跑版檢視 · OpenJarvis 可讀取
+                PDF 閱讀 · OpenJarvis 可讀取
               </span>
             </div>
             {mountLabel && (
@@ -200,16 +184,6 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
           >
             <Sparkles size={13} />
             {aiBusy ? "OpenJarvis 讀取中..." : "問 OpenJarvis / 摘要"}
-          </button>
-          <button
-            type="button"
-            className="ln-btn ln-btn-sm"
-            disabled={opening}
-            onClick={openInDesktopOffice}
-            title={`以本機 Microsoft ${appName} 開啟原檔`}
-          >
-            <ExternalLink size={13} />
-            {opening ? "開啟中..." : `本機 ${appName}`}
           </button>
           <button
             type="button"
@@ -309,7 +283,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
               pointerEvents: "none",
             }}
           >
-            正在透過本機 Microsoft {appName} 載入零跑版原貌...
+            正在透過本機 Microsoft {appName} 產生 PDF 閱讀畫面...
           </div>
         )}
         <iframe

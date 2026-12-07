@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796110821.4004726,
-    "seen": 1796110997.6439478,
-    "ast_hash": "74d0e7cfe84d663c12f2550cbb382146",
+    "mtime": 1796372241.4578044,
+    "seen": 1796372282.4881136,
+    "ast_hash": "837940c1decc442a51e027692828a22d",
     "semantic_hash": ""
   },
   "docs/feature-decomposition.md": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/ai/agent.py": {
-    "mtime": 1796371907.7830334,
-    "seen": 1796371953.215946,
-    "ast_hash": "4ab9643a681efa3c62b67f60b35e9017",
+    "mtime": 1796612668.8355856,
+    "seen": 1796613292.406173,
+    "ast_hash": "d17fd3ec4828919d57da7fb66b1ad3a4",
     "semantic_hash": ""
   },
   "backend/local_notion/ai/engine.py": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/app.py": {
-    "mtime": 1796363465.1345625,
-    "seen": 1796363692.3640125,
-    "ast_hash": "2e835ee50b2fbcfa6973f3d6f0f479ee",
+    "mtime": 1796612618.4289727,
+    "seen": 1796613292.4061887,
+    "ast_hash": "60c3f95096862a3817e55df65cb4c761",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_health.py": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/storage/mounts.py": {
-    "mtime": 1796371906.4493742,
-    "seen": 1796371953.2159839,
-    "ast_hash": "4010bbe953285461f2edfa8276d6839d",
+    "mtime": 1796612696.071456,
+    "seen": 1796613292.4062152,
+    "ast_hash": "f677f0c6724f55849da095b28f26cb2b",
     "semantic_hash": ""
   },
   "backend/local_notion/storage/safety.py": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796364379.115613,
-    "seen": 1796364423.8772218,
-    "ast_hash": "890441dde5f3d20c5bb1f506db327320",
+    "mtime": 1796612736.129147,
+    "seen": 1796613292.406228,
+    "ast_hash": "c5caae38aa8f0f0d6912623da57ca877",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_storage_m2a.py": {
-    "mtime": 1796108521.4906514,
-    "seen": 1796110997.643908,
-    "ast_hash": "c98fec004ba60170e809f81a181fd42d",
+    "mtime": 1796613264.6302817,
+    "seen": 1796613292.4062247,
+    "ast_hash": "584746f0f5b6ff409b11d01c32ba3d02",
     "semantic_hash": ""
   },
   "tests/e2e/__init__.py": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/AiWorkspace.tsx": {
-    "mtime": 1796363571.9198604,
-    "seen": 1796363692.3640532,
-    "ast_hash": "90da717b7d006bcd23ff7e9b48562d07",
+    "mtime": 1796612800.5837214,
+    "seen": 1796613292.4062335,
+    "ast_hash": "ad93cb39b018f5e99a0269be7eba5467",
     "semantic_hash": ""
   },
   "frontend/src/components/BlockEditor.tsx": {
@@ -588,9 +588,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_ux_v11.py": {
-    "mtime": 1796368147.6656098,
-    "seen": 1796368271.0096884,
-    "ast_hash": "d5b628d6ad84544fd499773d07d6d85e",
+    "mtime": 1796612696.380404,
+    "seen": 1796613292.4061985,
+    "ast_hash": "2961ec39abfdc50458e49ede921e60e8",
     "semantic_hash": ""
   },
   "backend/tests/test_ux_v11.py": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/MountedFileView.tsx": {
-    "mtime": 1796368195.1985345,
-    "seen": 1796368271.009731,
-    "ast_hash": "e7ad7a8c92db708648215d837353212e",
+    "mtime": 1796612800.810701,
+    "seen": 1796613292.406242,
+    "ast_hash": "ee7d7c2e724ba0e087a3ef3147f1d74a",
     "semantic_hash": ""
   },
   "frontend/src/components/GraphExplorerV2.tsx": {
@@ -617,58 +617,10 @@
     "ast_hash": "ce72cf5f0342cea642c627b826abda93",
     "semantic_hash": ""
   },
-  "graphify-out/converted/Project_Spec_6fcf4d56.md": {
-    "mtime": 1796364983.5351498,
-    "seen": 1796364988.5524535,
-    "ast_hash": "329168e833e96e3dc65623cd306674bf",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/Q4_Budget_5987dbeb.md": {
-    "mtime": 1796359246.0752325,
-    "seen": 1796359249.8327203,
-    "ast_hash": "b53455f409aa458e829f59ea4adfe52c",
-    "semantic_hash": ""
-  },
-  "tests/fixtures/mounted_office_demo/Overview.pdf": {
-    "mtime": 1796358791.3056853,
-    "seen": 1796359249.8327413,
-    "ast_hash": "f05285f24eb4ca080ccbd573c23954ea",
-    "semantic_hash": ""
-  },
-  "backend/local_notion/api/routes_onlyoffice.py": {
-    "mtime": 1796368145.8375273,
-    "seen": 1796368271.0096822,
-    "ast_hash": "af45f2184cfca452cba63b94d84b96f2",
-    "semantic_hash": ""
-  },
-  "backend/tests/test_onlyoffice.py": {
-    "mtime": 1796368324.7555585,
-    "seen": 1796368407.6023564,
-    "ast_hash": "b40b95ea2181a133d3fea168a4d4b660",
-    "semantic_hash": ""
-  },
-  "docker-compose.office.yml": {
-    "mtime": 1796365442.3506083,
-    "seen": 1796365643.7252524,
-    "ast_hash": "e5146d8ec0f359785bf0f1da7b7a9145",
-    "semantic_hash": ""
-  },
-  "frontend/src/components/OnlyOfficeEditor.tsx": {
-    "mtime": 1796364381.398652,
-    "seen": 1796364423.8772402,
-    "ast_hash": "2bb9d3f17907de50f6c01d4a1aa1ac2d",
-    "semantic_hash": ""
-  },
-  "scripts/prepare_office_fonts.py": {
-    "mtime": 1796366864.9296408,
-    "seen": 1796366923.0556457,
-    "ast_hash": "394407efb09fa082b2ba8a02ca1bd6fa",
-    "semantic_hash": ""
-  },
   "frontend/src/components/NativeOfficeCanvas.tsx": {
-    "mtime": 1796371909.5700996,
-    "seen": 1796371953.2160146,
-    "ast_hash": "2e6f313dcafa5efe8372a7db09873407",
+    "mtime": 1796612735.949345,
+    "seen": 1796613292.406243,
+    "ast_hash": "673ed781079d12dc9263f3dc70aeb78e",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

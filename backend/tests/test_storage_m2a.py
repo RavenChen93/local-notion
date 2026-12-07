@@ -520,7 +520,18 @@ def test_mount_read_only_vs_read_write_and_non_destructive_detach(tmp_path: Path
 
 
 def test_all_seven_mount_extractors_and_edge_cases(tmp_path: Path) -> None:
-    assert len(SUPPORTED_MOUNT_EXTENSIONS) == 7
+    assert {
+        ".md",
+        ".txt",
+        ".csv",
+        ".pdf",
+        ".docx",
+        ".doc",
+        ".xlsx",
+        ".xls",
+        ".pptx",
+        ".ppt",
+    }.issubset(set(SUPPORTED_MOUNT_EXTENSIONS))
 
     # 1-3: Fixture .md, .txt, .csv
     sample = REPO_ROOT / "tests" / "fixtures" / "mounted_sample"
@@ -593,6 +604,24 @@ def test_all_seven_mount_extractors_and_edge_cases(tmp_path: Path) -> None:
     assert extract_text(corrupt_pdf, strict=False) == ""
     with pytest.raises(ValidationError):
         extract_text(corrupt_pdf, strict=True)
+
+
+def test_legacy_office_cached_pdf_fallback_extraction(tmp_path: Path) -> None:
+    import hashlib
+
+    legacy_doc = tmp_path / "legacy_report.doc"
+    legacy_doc.write_bytes(b"\xd0\xcf\x11\xe0legacy-binary-payload")
+    # Without cached PDF, legacy binary Office should return empty (not garbled binary)
+    assert extract_text(legacy_doc) == ""
+
+    cache_dir = tmp_path / "preview_cache"
+    cache_dir.mkdir()
+    st = legacy_doc.stat()
+    cache_key = hashlib.sha1(f"{legacy_doc}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8")).hexdigest()[:16]
+    (cache_dir / f"{cache_key}.pdf").write_bytes(_build_minimal_pdf_bytes("Legacy Office PDF Fallback Text"))
+
+    extracted = extract_text(legacy_doc, preview_cache_dir=cache_dir)
+    assert "Legacy Office PDF Fallback Text" in extracted
 
 
 # ----------------------------------------------------------------------------------------

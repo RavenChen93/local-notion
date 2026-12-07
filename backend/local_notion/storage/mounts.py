@@ -53,7 +53,9 @@ SUPPORTED_MOUNT_EXTENSIONS: tuple[str, ...] = (
     ".docx",
     ".doc",
     ".xlsx",
+    ".xls",
     ".pptx",
+    ".ppt",
 )
 
 _SENSITIVE_DIR_PREFIXES: tuple[str, ...] = (
@@ -172,8 +174,28 @@ def _decode_text_bytes(raw: bytes) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
-def extract_text(path: Path, *, strict: bool = False) -> str:
-    """Extract searchable plain text from any of the 7 supported mounted file types."""
+def _extract_pdf_bytes(raw: bytes) -> str:
+    reader = pypdf.PdfReader(io.BytesIO(raw))
+    pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    return "\n\n".join(p for p in pages if p)
+
+
+def _extract_cached_preview_pdf(file_path: Path, preview_cache_dir: Path | None) -> str:
+    if preview_cache_dir is None:
+        return ""
+    try:
+        st = file_path.stat()
+        cache_key = hashlib.sha1(f"{file_path}:{st.st_mtime_ns}:{st.st_size}".encode("utf-8")).hexdigest()[:16]
+        cached_pdf = preview_cache_dir / f"{cache_key}.pdf"
+        if cached_pdf.is_file():
+            return _extract_pdf_bytes(cached_pdf.read_bytes())
+    except Exception:
+        return ""
+    return ""
+
+
+def extract_text(path: Path, *, strict: bool = False, preview_cache_dir: Path | None = None) -> str:
+    """Extract searchable plain text from supported mounted file types (with cached-PDF fallback for Office)."""
     file_path = Path(path)
     ext = file_path.suffix.lower()
     if not file_path.is_file():
@@ -202,9 +224,7 @@ def extract_text(path: Path, *, strict: bool = False) -> str:
             return "\n".join(line for line in lines if line)
 
         if ext == ".pdf":
-            reader = pypdf.PdfReader(io.BytesIO(raw))
-            pages = [(page.extract_text() or "").strip() for page in reader.pages]
-            return "\n\n".join(p for p in pages if p)
+            return _extract_pdf_bytes(raw)
 
         if ext == ".docx" or (ext == ".doc" and zipfile.is_zipfile(io.BytesIO(raw))):
             doc = docx.Document(io.BytesIO(raw))
@@ -218,7 +238,8 @@ def extract_text(path: Path, *, strict: bool = False) -> str:
                     row_txt = " | ".join(c.text.strip() for c in row.cells if c.text.strip())
                     if row_txt:
                         chunks.append(row_txt)
-            return "\n".join(chunks)
+            out = "\n".join(chunks)
+            return out or _extract_cached_preview_pdf(file_path, preview_cache_dir)
 
         if ext == ".xlsx":
             wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
@@ -231,7 +252,8 @@ def extract_text(path: Path, *, strict: bool = False) -> str:
                         vals = [str(v).strip() for v in row if v is not None and str(v).strip()]
                         if vals:
                             chunks.append(" | ".join(vals))
-                return "\n".join(chunks)
+                out = "\n".join(chunks)
+                return out or _extract_cached_preview_pdf(file_path, preview_cache_dir)
             finally:
                 wb.close()
 
@@ -258,10 +280,19 @@ def extract_text(path: Path, *, strict: bool = False) -> str:
                         slide_parts.append(f"Notes: {notes_tf.text.strip()}")
                 if slide_parts:
                     chunks.append(f"[Slide {idx}]\n" + "\n".join(slide_parts))
-            return "\n\n".join(chunks)
+            out = "\n\n".join(chunks)
+            return out or _extract_cached_preview_pdf(file_path, preview_cache_dir)
+
+        if ext in (".doc", ".ppt", ".xls"):
+            # Legacy binary Office formats: use cached PDF preview text instead of garbled binary bytes
+            return _extract_cached_preview_pdf(file_path, preview_cache_dir)
 
         return _decode_text_bytes(raw)
     except Exception as exc:
+        if ext in (".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt"):
+            fallback = _extract_cached_preview_pdf(file_path, preview_cache_dir)
+            if fallback:
+                return fallback
         if strict:
             raise ValidationError(f"Failed to extract text from {file_path.name}: {exc}") from exc
         return ""
@@ -477,7 +508,8 @@ class MountManager:
                     continue
                 stat_res = safe_path.stat()
                 sha = compute_file_sha256(safe_path)
-                extracted = extract_text(safe_path, strict=False)
+                preview_cache_dir = self.vault_path / ".local-notion" / "preview_cache"
+                extracted = extract_text(safe_path, strict=False, preview_cache_dir=preview_cache_dir)
                 file_id = _mount_file_id(mount_id, rel_str)
                 seen_ids.add(file_id)
                 updated_at = datetime.fromtimestamp(stat_res.st_mtime, tz=timezone.utc).strftime(
@@ -521,6 +553,41 @@ class MountManager:
             )
         return indexed
 
+    def refresh_file_index(self, mount_id: str, rel_path: str) -> str:
+        """Re-extract and upsert a single mounted file into FTS5 (e.g. after PDF preview generation)."""
+        mount = self.get_mount(mount_id)
+        mount_root = Path(mount.absolute_path).resolve(strict=False)
+        safe_path = validate_mount_subpath(mount_root, rel_path)
+        if not safe_path.is_file():
+            return ""
+        norm_rel = safe_path.relative_to(mount_root).as_posix()
+        stat_res = safe_path.stat()
+        sha = compute_file_sha256(safe_path)
+        preview_cache_dir = self.vault_path / ".local-notion" / "preview_cache"
+        extracted = extract_text(safe_path, strict=False, preview_cache_dir=preview_cache_dir)
+        file_id = _mount_file_id(mount_id, norm_rel)
+        updated_at = datetime.fromtimestamp(stat_res.st_mtime, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+        self.fts_index.upsert_mounted_file(
+            {
+                "id": file_id,
+                "mount_id": mount_id,
+                "relative_path": norm_rel,
+                "absolute_path": str(safe_path),
+                "file_ext": safe_path.suffix.lower(),
+                "size_bytes": stat_res.st_size,
+                "sha256": sha,
+                "extracted_preview": extracted[:400],
+                "updated_at": updated_at,
+            },
+            extracted_text=extracted,
+            sha256_hex=sha,
+            mtime_ns=stat_res.st_mtime_ns,
+            sync_file_path=safe_path,
+        )
+        return extracted
+
     def list_files(self, mount_id: str, rel_path: str = "") -> list[dict[str, Any]]:
         mount = self.get_mount(mount_id)
         mount_root = Path(mount.absolute_path).resolve(strict=False)
@@ -563,7 +630,8 @@ class MountManager:
             raise NotFoundError(f"Mounted file not found: {rel_path}")
         norm_rel = target.relative_to(mount_root).as_posix()
         ext = target.suffix.lower()
-        content_text = extract_text(target, strict=False)
+        preview_cache_dir = self.vault_path / ".local-notion" / "preview_cache"
+        content_text = extract_text(target, strict=False, preview_cache_dir=preview_cache_dir)
         editable = mount.access_mode == "read_write" and ext in (".md", ".txt", ".csv")
         return {
             "relative_path": norm_rel,
