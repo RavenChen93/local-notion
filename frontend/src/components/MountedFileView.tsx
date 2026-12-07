@@ -20,6 +20,7 @@ interface Props {
   mountId: string;
   relPath: string;
   onNavigate: (route: string, label?: string) => void;
+  onOpenJarvis?: () => void;
 }
 
 interface StructuredPayload {
@@ -34,7 +35,7 @@ interface StructuredPayload {
   data: any;
 }
 
-export default function MountedFileView({ mountId, relPath }: Props) {
+export default function MountedFileView({ mountId, relPath, onOpenJarvis }: Props) {
   const [doc, setDoc] = useState<StructuredPayload | null>(null);
   const [draft, setDraft] = useState<any>(null);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
@@ -144,6 +145,7 @@ export default function MountedFileView({ mountId, relPath }: Props) {
         key={`office-pdf:${mountId}:${relPath}`}
         mountId={mountId}
         relPath={relPath}
+        onOpenJarvis={onOpenJarvis}
       />
     );
   }

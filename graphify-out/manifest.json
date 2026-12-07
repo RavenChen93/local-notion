@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/ai/agent.py": {
-    "mtime": 1796612668.8355856,
-    "seen": 1796613292.406173,
-    "ast_hash": "d17fd3ec4828919d57da7fb66b1ad3a4",
+    "mtime": 1796614729.9350603,
+    "seen": 1796614880.0204034,
+    "ast_hash": "6ab22e5f8619c6deee147e0300aec86b",
     "semantic_hash": ""
   },
   "backend/local_notion/ai/engine.py": {
@@ -138,15 +138,15 @@
     "semantic_hash": ""
   },
   "backend/local_notion/storage/fts_index.py": {
-    "mtime": 1796110654.058066,
-    "seen": 1796110997.6439,
-    "ast_hash": "e2dee708abbbeebd2a4b2d2202d5c6c7",
+    "mtime": 1796615022.9770725,
+    "seen": 1796616045.0849245,
+    "ast_hash": "89e5a5fe311a57fbee4a28b5c1622ff5",
     "semantic_hash": ""
   },
   "backend/local_notion/storage/mounts.py": {
-    "mtime": 1796612696.071456,
-    "seen": 1796613292.4062152,
-    "ast_hash": "f677f0c6724f55849da095b28f26cb2b",
+    "mtime": 1796615023.1861787,
+    "seen": 1796616045.0849266,
+    "ast_hash": "2ec0e10ba5c167e51b247a918bc0fc25",
     "semantic_hash": ""
   },
   "backend/local_notion/storage/safety.py": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796612736.129147,
-    "seen": 1796613292.406228,
-    "ast_hash": "c5caae38aa8f0f0d6912623da57ca877",
+    "mtime": 1796620727.9953244,
+    "seen": 1796620804.5294666,
+    "ast_hash": "ae796b96f6e8ad7902d46d16ac814eb3",
     "semantic_hash": ""
   },
   "frontend/src/__tests__/App.test.tsx": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "frontend/src/index.css": {
-    "mtime": 1796364380.3342397,
-    "seen": 1796364423.8772473,
-    "ast_hash": "4f52e096e6cc3e43d521963413c62159",
+    "mtime": 1796615802.0251617,
+    "seen": 1796616045.0849612,
+    "ast_hash": "70493f4882d0eec38191e47b8d04bc28",
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_ai_meetings.py": {
-    "mtime": 1796351313.3406293,
-    "seen": 1796351625.932501,
-    "ast_hash": "56159e09e2f1d52c0e0eae23546648fb",
+    "mtime": 1796614956.6565893,
+    "seen": 1796616045.0849018,
+    "ast_hash": "08dde2eda6741b3eac5f22c377fbc861",
     "semantic_hash": ""
   },
   "backend/local_notion/api/routes_workspace.py": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/AiWorkspace.tsx": {
-    "mtime": 1796612800.5837214,
-    "seen": 1796613292.4062335,
-    "ast_hash": "ad93cb39b018f5e99a0269be7eba5467",
+    "mtime": 1796620771.0463045,
+    "seen": 1796620804.5294712,
+    "ast_hash": "5f5c16e04c923b966ce0542083ae327f",
     "semantic_hash": ""
   },
   "frontend/src/components/BlockEditor.tsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/MountedFileView.tsx": {
-    "mtime": 1796612800.810701,
-    "seen": 1796613292.406242,
-    "ast_hash": "ee7d7c2e724ba0e087a3ef3147f1d74a",
+    "mtime": 1796615912.387525,
+    "seen": 1796616045.084954,
+    "ast_hash": "c71d41d788823dfad20207a9b3e2bb78",
     "semantic_hash": ""
   },
   "frontend/src/components/GraphExplorerV2.tsx": {
@@ -612,15 +612,21 @@
     "semantic_hash": ""
   },
   "frontend/src/components/MountSidebarTree.tsx": {
-    "mtime": 1796355082.9458914,
-    "seen": 1796355143.2785504,
-    "ast_hash": "ce72cf5f0342cea642c627b826abda93",
+    "mtime": 1796620727.780206,
+    "seen": 1796620804.5294771,
+    "ast_hash": "60e691f2ee5e26377c86fb4c852d8a48",
     "semantic_hash": ""
   },
   "frontend/src/components/NativeOfficeCanvas.tsx": {
-    "mtime": 1796612735.949345,
-    "seen": 1796613292.406243,
-    "ast_hash": "673ed781079d12dc9263f3dc70aeb78e",
+    "mtime": 1796615912.644504,
+    "seen": 1796616045.084955,
+    "ast_hash": "c6cdb0efa270dfc6a5368629771aceb1",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_ai_multifile_landing.py": {
+    "mtime": 1796614956.878309,
+    "seen": 1796616045.0849311,
+    "ast_hash": "54981eb2499cea8e9a275a2b4b80e9cb",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

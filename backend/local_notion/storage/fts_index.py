@@ -1265,6 +1265,8 @@ class FtsIndex:
                         if d.lower() not in {".git", ".local-notion", ".trash"}
                     ]
                     for fname in sorted(filenames):
+                        if fname.startswith("~$"):
+                            continue
                         fpath = Path(root_dir) / fname
                         if fpath.suffix.lower() not in SUPPORTED_MOUNT_EXTENSIONS:
                             continue
@@ -1275,9 +1277,20 @@ class FtsIndex:
                             continue
                         if not safe_path.is_file():
                             continue
-                        stat = safe_path.stat()
-                        sha = _file_sha256(safe_path)
-                        extracted = extract_text(safe_path, strict=False)
+                        try:
+                            stat = safe_path.stat()
+                        except OSError:
+                            continue
+                        try:
+                            sha = _file_sha256(safe_path)
+                        except OSError:
+                            sha = hashlib.sha256(
+                                f"{safe_path}:{stat.st_mtime_ns}:{stat.st_size}".encode("utf-8")
+                            ).hexdigest()
+                        preview_cache_dir = vault_path / ".local-notion" / "preview_cache"
+                        extracted = extract_text(
+                            safe_path, strict=False, preview_cache_dir=preview_cache_dir
+                        )
                         file_id = "mf_" + hashlib.sha1(
                             f"{mount_id}:{rel_str.lower()}".encode("utf-8")
                         ).hexdigest()[:12]

@@ -391,25 +391,25 @@ export default function App() {
   const [route, setRoute] = useState<string>(() => (window.location.pathname || "/") + (window.location.search || ""));
   const [tabs, setTabs] = useState<OpenTab[]>([{ route: window.location.pathname || "/", label: "Home" }]);
   const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
-  const [rightTab, setRightTab] = useState<"outline" | "backlinks" | "ai">("outline");
+  const [rightOpen, setRightOpen] = useState(false);
+  const [rightTab, setRightTab] = useState<"outline" | "backlinks" | "ai">("ai");
   const [activePage, setActivePage] = useState<PageDetail | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
   const [leftWidth, setLeftWidth] = useState<number>(() => {
-    const saved = Number(localStorage.getItem("ln-left-w") || 248);
-    return Number.isFinite(saved) && saved >= 180 && saved <= 420 ? saved : 248;
+    const saved = Number(localStorage.getItem("ln-left-w") || 256);
+    return Number.isFinite(saved) && saved >= 190 && saved <= 420 ? saved : 256;
   });
   const [rightWidth, setRightWidth] = useState<number>(() => {
-    const saved = Number(localStorage.getItem("ln-right-w") || 280);
-    return Number.isFinite(saved) && saved >= 200 && saved <= 420 ? saved : 280;
+    const saved = Number(localStorage.getItem("ln-right-w") || 380);
+    return Number.isFinite(saved) && saved >= 280 && saved <= 540 ? saved : 380;
   });
 
   const startSidebarResize = (side: "left" | "right", startX: number) => {
     const initW = side === "left" ? leftWidth : rightWidth;
     const onMove = (ev: MouseEvent) => {
       const delta = side === "left" ? ev.clientX - startX : startX - ev.clientX;
-      const clamped = Math.max(180, Math.min(420, initW + delta));
+      const clamped = Math.max(side === "left" ? 190 : 280, Math.min(side === "left" ? 420 : 540, initW + delta));
       if (side === "left") {
         setLeftWidth(clamped);
         localStorage.setItem("ln-left-w", String(clamped));
@@ -427,6 +427,17 @@ export default function App() {
   };
   const [quickAiPrompt, setQuickAiPrompt] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [pinnedJarvisFile, setPinnedJarvisFile] = useState<{ mountId: string; relPath: string; name: string; seq: number } | null>(null);
+
+  const handleAddFileToJarvis = (mountId: string, relPath: string, name: string) => {
+    setPinnedJarvisFile((prev) => ({ mountId, relPath, name, seq: (prev?.seq || 0) + 1 }));
+    if (route !== "/ai") {
+      setRightTab("ai");
+      setRightOpen(true);
+    }
+    setToast(`已加入 Jarvis 比對：${name}`);
+    setTimeout(() => setToast(null), 2600);
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -614,7 +625,7 @@ export default function App() {
   const outlineHeadings = (activePage?.blocks || []).filter((b) =>
     b.type.includes("heading")
   );
-  const isEdgeToEdge = route.startsWith("/mount/");
+  const isEdgeToEdge = route.startsWith("/mount/") || route === "/ai";
   const isFullBleed = route.startsWith("/db/") || route === "/graph" || isEdgeToEdge;
   const activeMountedFile = (() => {
     if (!route.startsWith("/mount/")) return null;
@@ -627,76 +638,101 @@ export default function App() {
     return { mountId, relPath, name };
   })();
 
+  useEffect(() => {
+    if (route.startsWith("/mount/")) {
+      setRightTab("ai");
+    }
+  }, [route]);
+
+  const openJarvisCompanion = () => {
+    setRightTab("ai");
+    setRightOpen(true);
+  };
+
   return (
     <div className="ob-app">
       <div className="ob-workspace">
-        {/* 1. Left Obsidian Icon Ribbon */}
-        <nav className="ob-ribbon" aria-label="Primary Ribbon">
-          <div className="ob-ribbon-group">
-            <button type="button" className="ob-ribbon-btn" title="Quick Switcher (Ctrl+K)" onClick={() => setCmdOpen(true)}>
-              <Search size={17} />
-            </button>
-            <button
-              type="button"
-              className="ob-ribbon-btn"
-              title="全域快速擷取 (Alt+Q)"
-              onClick={() => setQuickCaptureOpen(true)}
-            >
-              <Zap size={17} />
-            </button>
-            <button type="button" className={`ob-ribbon-btn ${route === "/" ? "active" : ""}`} title="Home" onClick={() => navigate("/", "Home")}>
-              <Home size={17} />
-            </button>
-            <button type="button" className="ob-ribbon-btn" title="New Note" onClick={() => createNewPage(null)}>
-              <FilePlus size={17} />
-            </button>
-            <button type="button" className="ob-ribbon-btn" title="New Smart Table" onClick={createNewDatabase}>
-              <Table2 size={17} />
-            </button>
-            <button type="button" className="ob-ribbon-btn" title="New Meeting" onClick={createNewMeeting}>
-              <Mic size={17} />
-            </button>
-            <button type="button" className={`ob-ribbon-btn ${route === "/graph" ? "active" : ""}`} title="Knowledge Graph" onClick={() => navigate("/graph", "Graph View")}>
-              <Network size={17} />
-            </button>
-            <button type="button" className={`ob-ribbon-btn ${route === "/ai" ? "active" : ""}`} title="OpenJarvis AI" onClick={() => navigate("/ai", "OpenJarvis")}>
-              <Bot size={17} />
-            </button>
-            <button type="button" className={`ob-ribbon-btn ${route === "/templates" ? "active" : ""}`} title="範本庫與匯入匯出中心" onClick={() => navigate("/templates", "範本與匯入匯出")}>
-              <LayoutTemplate size={17} />
-            </button>
-          </div>
-
-          <div className="ob-ribbon-group">
-            <button type="button" className={`ob-ribbon-btn ${route === "/trash" ? "active" : ""}`} title="Trash & History" onClick={() => navigate("/trash", "Trash")}>
-              <Trash2 size={16} />
-            </button>
-            <button
-              type="button"
-              className="ob-ribbon-btn"
-              title={`Switch to ${theme === "dark" ? "Light" : "Dark"} mode`}
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-            <button type="button" className={`ob-ribbon-btn ${route === "/settings" ? "active" : ""}`} title="Settings" onClick={() => navigate("/settings", "Settings")}>
-              <Settings size={16} />
-            </button>
-          </div>
-        </nav>
-
-        {/* 2. Left File Explorer Sidebar */}
+        {/* 1. Unified Left Sidebar (Jarvis + Local Files First) */}
         {leftOpen && (
           <>
           <aside className="ob-sidebar" style={{ width: `${leftWidth}px`, minWidth: `${leftWidth}px` }} aria-label="Workspace Navigation">
             <div className="ob-sidebar-header">
-              <span>{workspace?.workspace_name || "Local Notion+"}</span>
-              <button type="button" className="ob-icon-btn" title="New Note" onClick={() => createNewPage(null)}>
-                <FilePlus size={14} />
+              <button type="button" className="ob-brand" onClick={() => navigate("/", "首頁")}>
+                <span className="ob-brand-mark">LN</span>
+                <span>{workspace?.workspace_name || "Local Notion+"}</span>
               </button>
+              <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+                <button
+                  type="button"
+                  className="ob-icon-btn"
+                  title="全域快速擷取 (Alt+Q)"
+                  onClick={() => setQuickCaptureOpen(true)}
+                >
+                  <Zap size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="ob-icon-btn"
+                  title={`切換${theme === "dark" ? "淺色" : "深色"}主題`}
+                  onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+                >
+                  {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+                </button>
+              </div>
             </div>
 
+            <button type="button" className="ob-search-trigger" onClick={() => setCmdOpen(true)}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "7px" }}>
+                <Search size={13} /> 搜尋檔案與筆記...
+              </span>
+              <span className="ob-kbd">Ctrl K</span>
+            </button>
+
+            <nav className="ob-primary-nav" aria-label="Primary Navigation">
+              <button
+                type="button"
+                className={`ob-nav-pill ${route === "/ai" ? "active" : ""}`}
+                onClick={() => navigate("/ai", "Jarvis 工作台")}
+              >
+                <span className="ob-nav-pill-left">
+                  <Bot size={15} />
+                  <span>Jarvis 工作台</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`ob-nav-pill ${route === "/" ? "active" : ""}`}
+                onClick={() => navigate("/", "首頁")}
+              >
+                <span className="ob-nav-pill-left">
+                  <Home size={15} />
+                  <span>總覽首頁</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`ob-nav-pill ${route === "/graph" ? "active" : ""}`}
+                onClick={() => navigate("/graph", "知識圖譜")}
+              >
+                <span className="ob-nav-pill-left">
+                  <Network size={15} />
+                  <span>知識圖譜</span>
+                </span>
+              </button>
+            </nav>
+
             <div className="ob-sidebar-body">
+              {/* First-Class Local Mounted Folders (PDF / Office) */}
+              <MountSidebarTree
+                mounts={workspace?.sidebar.mounts || []}
+                activeRoute={route}
+                onOpenFile={(mid, rel, name) =>
+                  navigate(`/mount/${mid}?path=${encodeURIComponent(rel)}`, name)
+                }
+                onAddToJarvis={handleAddFileToJarvis}
+                onRefreshWorkspace={refreshWorkspace}
+              />
+
               {workspace && workspace.sidebar.favorites.length > 0 && (
                 <div>
                   <div className="ob-tree-section-head"><span>星號收藏</span></div>
@@ -772,15 +808,40 @@ export default function App() {
                   </button>
                 ))}
               </div>
+            </div>
 
-              <MountSidebarTree
-                mounts={workspace?.sidebar.mounts || []}
-                activeRoute={route}
-                onOpenFile={(mid, rel, name) =>
-                  navigate(`/mount/${mid}?path=${encodeURIComponent(rel)}`, name)
-                }
-                onRefreshWorkspace={refreshWorkspace}
-              />
+            <div className="ob-sidebar-footer">
+              <div style={{ display: "flex", alignItems: "center", gap: "2px" }}>
+                <button
+                  type="button"
+                  className={`ob-icon-btn ${route === "/templates" ? "active" : ""}`}
+                  title="範本庫與匯入匯出"
+                  onClick={() => navigate("/templates", "範本與匯出")}
+                >
+                  <LayoutTemplate size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={`ob-icon-btn ${route === "/trash" ? "active" : ""}`}
+                  title="垃圾桶與版本歷史"
+                  onClick={() => navigate("/trash", "垃圾桶")}
+                >
+                  <Trash2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={`ob-icon-btn ${route === "/settings" ? "active" : ""}`}
+                  title="設定"
+                  onClick={() => navigate("/settings", "設定")}
+                >
+                  <Settings size={15} />
+                </button>
+              </div>
+              {workspace && (
+                <span className="ln-meta" style={{ fontSize: "11px", paddingRight: "4px" }}>
+                  Jarvis {workspace.autonomy_level}
+                </span>
+              )}
             </div>
           </aside>
           <div
@@ -796,43 +857,58 @@ export default function App() {
           </>
         )}
 
-        {/* 3. Center Pane: Multi-Tab Bar + Frameless Canvas */}
+        {/* 2. Center Stage: Clean Top Bar + Airy Canvas */}
         <div className="ob-center">
           <div className="ob-tabbar">
-            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px", flexShrink: 0 }} title="收合/展開左側欄 (Ctrl+\)" onClick={() => setLeftOpen((v) => !v)}>
+            <button type="button" className="ob-icon-btn" title="收合/展開左側欄 (Ctrl+\)" onClick={() => setLeftOpen((v) => !v)}>
               <PanelLeft size={15} />
             </button>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: "2px", overflowX: "auto", flex: 1, minWidth: 0, scrollbarWidth: "none" }}>
-            {tabs.map((t) => (
-              <div
-                key={t.route}
-                className={`ob-tab ${route === t.route ? "active" : ""}`}
-                style={{ flexShrink: 0 }}
-                onClick={() => navigate(t.route)}
-              >
-                <span className="ob-tab-title">{t.label}</span>
-                {tabs.length > 1 && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      closeTab(t.route);
-                    }}
-                    style={{ display: "inline-flex", opacity: 0.65 }}
-                  >
-                    <X size={12} />
-                  </span>
-                )}
-              </div>
-            ))}
-            </div>
-            <button type="button" className="ob-icon-btn" style={{ marginBottom: "5px", flexShrink: 0 }} title="新增筆記頁籤" onClick={() => createNewPage(null)}>
-              <Plus size={14} />
-            </button>
-            <div style={{ marginBottom: "5px", flexShrink: 0 }}>
-              <button type="button" className="ob-icon-btn" title="收合/展開右側檢視器" onClick={() => setRightOpen((v) => !v)}>
-                <PanelRight size={15} />
+            <div style={{ display: "flex", alignItems: "center", gap: "4px", overflowX: "auto", flex: 1, minWidth: 0, scrollbarWidth: "none" }}>
+              {tabs.map((t) => (
+                <div
+                  key={t.route}
+                  className={`ob-tab ${route === t.route ? "active" : ""}`}
+                  onClick={() => navigate(t.route)}
+                >
+                  <span className="ob-tab-title">{t.label}</span>
+                  {tabs.length > 1 && (
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeTab(t.route);
+                      }}
+                      style={{ display: "inline-flex", opacity: 0.6 }}
+                    >
+                      <X size={12} />
+                    </span>
+                  )}
+                </div>
+              ))}
+              <button type="button" className="ob-icon-btn" title="新增筆記頁籤" onClick={() => createNewPage(null)}>
+                <Plus size={14} />
               </button>
             </div>
+            {route !== "/ai" && (
+              <button
+                type="button"
+                className={`ob-jarvis-toggle ${rightOpen && rightTab === "ai" ? "active" : ""}`}
+                onClick={() => {
+                  if (rightOpen && rightTab === "ai") {
+                    setRightOpen(false);
+                  } else {
+                    setRightTab("ai");
+                    setRightOpen(true);
+                  }
+                }}
+                title="開啟或收合右側 Jarvis 伴讀"
+              >
+                <Bot size={13} />
+                <span>Jarvis 伴讀</span>
+              </button>
+            )}
+            <button type="button" className="ob-icon-btn" title="收合/展開右側面板" onClick={() => setRightOpen((v) => !v)}>
+              <PanelRight size={15} />
+            </button>
           </div>
 
           <main className={`ob-canvas-scroll ${isFullBleed ? "full-bleed" : ""} ${isEdgeToEdge ? "edge-to-edge" : ""}`}>
@@ -859,10 +935,25 @@ export default function App() {
                   const mountId = qIdx >= 0 ? route.slice("/mount/".length, qIdx) : route.slice("/mount/".length);
                   const params = new URLSearchParams(qIdx >= 0 ? route.slice(qIdx + 1) : "");
                   const relPath = params.get("path") || "";
-                  return <MountedFileView mountId={mountId} relPath={relPath} onNavigate={navigate} />;
+                  return (
+                    <MountedFileView
+                      mountId={mountId}
+                      relPath={relPath}
+                      onNavigate={navigate}
+                      onOpenJarvis={openJarvisCompanion}
+                    />
+                  );
                 })()
               ) : route === "/ai" ? (
-                <AiChatScreen pages={allPages} onNavigate={navigate} initialPrompt={quickAiPrompt} />
+                <div style={{ flex: 1, minHeight: 0, display: "flex", padding: "20px 32px 24px", overflow: "hidden" }}>
+                  <AiChatScreen
+                    pages={allPages}
+                    onNavigate={navigate}
+                    onRefreshWorkspace={refreshWorkspace}
+                    initialPrompt={quickAiPrompt}
+                    pinnedMountedFile={pinnedJarvisFile}
+                  />
+                </div>
               ) : route === "/graph" ? (
                 <GraphExplorerV2 onNavigate={navigate} />
               ) : route === "/trash" ? (
@@ -882,79 +973,87 @@ export default function App() {
                   onRefreshWorkspace={refreshWorkspace}
                 />
               ) : (
-                /* S01 Clean Frameless Home */
-                <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
-                  <div>
-                    <h1 style={{ margin: "0 0 6px", fontSize: "28px", letterSpacing: "-0.02em" }}>
+                /* S01 Calm Jarvis + Local Files Home */
+                <div style={{ display: "flex", flexDirection: "column", gap: "26px" }}>
+                  <div className="ln-home-hero">
+                    <h1 style={{ margin: 0, fontSize: "30px", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.2 }}>
                       Local Notion+ Workspace
                     </h1>
-                    <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-                      本機資料夾優先的筆記、智慧資料表、會議工作坊、關聯圖譜與本機 AI 助手。
+                    <p style={{ margin: 0, color: "var(--ink-secondary)", fontSize: "15px" }}>
+                      以本機文件閱讀與 OpenJarvis 協作為核心的工作台——零跑版檢視簡報與報表，對話整理後一鍵落地成筆記與資料庫。
                     </p>
                   </div>
 
-                  <div>
-                    {healthState.kind === "loading" && (
-                      <span className="ln-badge ln-badge-loading" role="status">Connecting to local engine...</span>
-                    )}
-                    {healthState.kind === "error" && (
-                      <div className="ln-badge ln-badge-error" role="alert">Engine offline: {healthState.message}</div>
-                    )}
-                    {healthState.kind === "ready" && (
-                      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                        <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                          <span className="ln-badge ln-badge-ok" role="status">Vault Ready ({healthState.data.status})</span>
-                          <span className="ln-meta">
-                            OpenJarvis {healthState.data.openjarvis_version} | Graphify {healthState.data.graphify_version}
-                          </span>
-                        </div>
-                        <div className="ln-meta">{healthState.data.vault_path}</div>
+                  {/* Floating Jarvis Quick-Ask Bar */}
+                  <div className="jv-composer" style={{ padding: "12px 14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      <Bot size={18} color="var(--accent)" style={{ flexShrink: 0 }} />
+                      <input
+                        className="jv-composer-input"
+                        placeholder="直接問 Jarvis（跨本機 Office 檔案、筆記、資料庫與會議紀錄）..."
+                        value={quickAiPrompt}
+                        onChange={(e) => setQuickAiPrompt(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && navigate("/ai", "Jarvis 工作台")}
+                      />
+                      <button
+                        type="button"
+                        className="ln-btn ln-btn-primary ln-btn-sm"
+                        style={{ borderRadius: "999px", padding: "6px 14px" }}
+                        onClick={() => navigate("/ai", "Jarvis 工作台")}
+                      >
+                        進入工作台
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Workflow Cards */}
+                  <div className="ln-home-grid">
+                    <button type="button" className="ln-home-card" onClick={() => navigate("/ai", "Jarvis 工作台")}>
+                      <div className="jv-starter-card-head">
+                        <Bot size={16} color="var(--accent)" />
+                        <span>Jarvis 多檔比對</span>
                       </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    <button type="button" className="ln-btn ln-btn-primary" onClick={() => createNewPage(null)}>
-                      <FilePlus size={14} /> 新增筆記
+                      <div className="jv-starter-card-desc">
+                        同時勾選多份簡報、Excel 與會議紀錄交叉比對，回答一鍵存成筆記或推入資料庫。
+                      </div>
                     </button>
-                    <button type="button" className="ln-btn" onClick={createNewDatabase}>
-                      <Table2 size={14} /> 新增資料表
+                    <button type="button" className="ln-home-card" onClick={() => createNewPage(null)}>
+                      <div className="jv-starter-card-head">
+                        <FilePlus size={16} color="var(--accent)" />
+                        <span>新增筆記頁面</span>
+                      </div>
+                      <div className="jv-starter-card-desc">
+                        撰寫結構化 Markdown 筆記，支援雙向連結、表格與即時大綱。
+                      </div>
                     </button>
-                    <button type="button" className="ln-btn" onClick={createNewMeeting}>
-                      <Mic size={14} /> 新增會議
-                    </button>
-                    <button type="button" className="ln-btn" onClick={() => navigate("/graph", "關聯圖譜")}>
-                      <Network size={14} /> 開啟關聯圖譜
-                    </button>
-                  </div>
-
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    <input
-                      className="ln-input"
-                      style={{ flex: 1 }}
-                      placeholder="向本機 AI 助手提問跨筆記、表格與掛載檔案..."
-                      value={quickAiPrompt}
-                      onChange={(e) => setQuickAiPrompt(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && navigate("/ai", "AI 助手")}
-                    />
-                    <button type="button" className="ln-btn ln-btn-primary" onClick={() => navigate("/ai", "AI 助手")}>
-                      開始提問
+                    <button type="button" className="ln-home-card" onClick={createNewDatabase}>
+                      <div className="jv-starter-card-head">
+                        <Table2 size={16} color="var(--accent)" />
+                        <span>新增智慧表格</span>
+                      </div>
+                      <div className="jv-starter-card-desc">
+                        建立表格、看板、甘特圖與公式統計，承接 Jarvis 萃取出的追蹤待辦。
+                      </div>
                     </button>
                   </div>
 
                   {workspace && (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px", borderTop: "1px solid var(--border-subtle)", paddingTop: "18px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "24px", borderTop: "1px solid var(--border-subtle)", paddingTop: "20px" }}>
                       <div>
-                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>近期筆記</div>
-                        {workspace.sidebar.recent.map((p) => (
-                          <button key={p.id} type="button" className="ob-tree-item" onClick={() => navigate(`/page/${p.id}`, p.title)}>
-                            <span className="ob-tree-item-label"><FileText size={13} /> {p.title}</span>
-                            <span className="ln-meta">{p.word_count} 字</span>
-                          </button>
-                        ))}
+                        <div className="ob-tree-section-head" style={{ paddingLeft: 0, marginBottom: "6px" }}>近期筆記</div>
+                        {workspace.sidebar.recent.length === 0 ? (
+                          <div className="ln-meta">尚無筆記，點擊上方「新增筆記頁面」開始。</div>
+                        ) : (
+                          workspace.sidebar.recent.map((p) => (
+                            <button key={p.id} type="button" className="ob-tree-item" onClick={() => navigate(`/page/${p.id}`, p.title)}>
+                              <span className="ob-tree-item-label"><FileText size={13} /> {p.title}</span>
+                              <span className="ln-meta">{p.word_count} 字</span>
+                            </button>
+                          ))
+                        )}
                       </div>
                       <div>
-                        <div className="ob-tree-section-head" style={{ paddingLeft: 0 }}>智慧表格與會議紀錄</div>
+                        <div className="ob-tree-section-head" style={{ paddingLeft: 0, marginBottom: "6px" }}>智慧表格與會議紀錄</div>
                         {workspace.sidebar.databases.map((db) => (
                           <button key={db.id} type="button" className="ob-tree-item" onClick={() => navigate(`/db/${db.id}`, db.name)}>
                             <span className="ob-tree-item-label"><Table2 size={13} color="var(--accent)" /> {db.name}</span>
@@ -970,14 +1069,37 @@ export default function App() {
                       </div>
                     </div>
                   )}
+
+                  {/* Subtle Engine Health Strip */}
+                  <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                    {healthState.kind === "loading" && (
+                      <span className="ln-badge ln-badge-loading" role="status">Connecting to local engine...</span>
+                    )}
+                    {healthState.kind === "error" && (
+                      <div className="ln-badge ln-badge-error" role="alert">Engine offline: {healthState.message}</div>
+                    )}
+                    {healthState.kind === "ready" && (
+                      <>
+                        <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                          <span className="ln-badge ln-badge-ok" role="status">Vault Ready ({healthState.data.status})</span>
+                          <span className="ln-meta" style={{ fontSize: "12px" }}>
+                            OpenJarvis {healthState.data.openjarvis_version} | Graphify {healthState.data.graphify_version}
+                          </span>
+                        </div>
+                        <span className="ln-meta" style={{ fontSize: "11.5px", fontFamily: "var(--font-mono)" }}>
+                          {healthState.data.vault_path}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           </main>
         </div>
 
-        {/* 4. Right Collapsible Obsidian Inspector Panel (Outline / Backlinks / OpenJarvis) */}
-        {rightOpen && (
+        {/* 3. Right Jarvis Companion Panel */}
+        {rightOpen && route !== "/ai" && (
           <>
           <div
             role="separator"
@@ -991,75 +1113,93 @@ export default function App() {
           />
           <aside className="ob-right-panel" style={{ width: `${rightWidth}px`, minWidth: `${rightWidth}px` }} aria-label="Inspector Panel">
             <div className="ob-right-tabs">
-              <button
-                type="button"
-                className={`ob-right-tab ${rightTab === "outline" ? "active" : ""}`}
-                onClick={() => setRightTab("outline")}
-              >
-                <ListTree size={14} /> 大綱
-              </button>
-              <button
-                type="button"
-                className={`ob-right-tab ${rightTab === "backlinks" ? "active" : ""}`}
-                onClick={() => setRightTab("backlinks")}
-              >
-                <Link2 size={14} /> 雙向連結
-              </button>
-              <button
-                type="button"
-                className={`ob-right-tab ${rightTab === "ai" ? "active" : ""}`}
-                onClick={() => setRightTab("ai")}
-              >
-                <Bot size={14} /> Jarvis
+              {route.startsWith("/page/") ? (
+                <div className="ob-right-seg">
+                  <button
+                    type="button"
+                    className={`ob-right-tab ${rightTab === "ai" ? "active" : ""}`}
+                    onClick={() => setRightTab("ai")}
+                  >
+                    <Bot size={13} /> Jarvis
+                  </button>
+                  <button
+                    type="button"
+                    className={`ob-right-tab ${rightTab === "outline" ? "active" : ""}`}
+                    onClick={() => setRightTab("outline")}
+                  >
+                    <ListTree size={13} /> 大綱
+                  </button>
+                  <button
+                    type="button"
+                    className={`ob-right-tab ${rightTab === "backlinks" ? "active" : ""}`}
+                    onClick={() => setRightTab("backlinks")}
+                  >
+                    <Link2 size={13} /> 連結
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "7px", fontSize: "13px", fontWeight: 600, color: "var(--ink-primary)" }}>
+                  <Bot size={15} color="var(--accent)" />
+                  <span>Jarvis 伴讀助手</span>
+                </div>
+              )}
+              <button type="button" className="ob-icon-btn" title="關閉右側欄" onClick={() => setRightOpen(false)}>
+                <X size={14} />
               </button>
             </div>
 
             <div className="ob-right-body">
-              {rightTab === "outline" ? (
-                outlineHeadings.length === 0 ? (
-                  <div className="ln-meta">在筆記中使用 # / ## / ### 建立標題後，這裡會即時顯示目錄大綱。</div>
-                ) : (
-                  outlineHeadings.map((h) => (
-                    <button
-                      key={h.id}
-                      type="button"
-                      className="ob-tree-item"
-                      style={{
-                        paddingLeft: h.type.endsWith("3") ? "24px" : h.type.endsWith("2") ? "14px" : "6px",
-                      }}
-                      onClick={() => {
-                        const text = runsToText(h.content);
-                        const headings = Array.from(document.querySelectorAll(".ProseMirror h1, .ProseMirror h2, .ProseMirror h3"));
-                        const target = headings.find((el) => el.textContent?.trim() === text.trim());
-                        target?.scrollIntoView({ behavior: "smooth", block: "center" });
-                      }}
-                    >
-                      <span className="ob-tree-item-label">{runsToText(h.content) || "未命名標題"}</span>
-                    </button>
-                  ))
-                )
-              ) : rightTab === "backlinks" ? (
-                !activePage || activePage.backlinks.length === 0 ? (
-                  <div className="ln-meta">目前還沒有其他筆記連到這裡。在筆記輸入 [[筆記名稱]] 即可建立雙向連結。</div>
-                ) : (
-                  activePage.backlinks.map((b) => (
-                    <button
-                      key={b.page_id}
-                      type="button"
-                      className="ob-tree-item"
-                      onClick={() => navigate(`/page/${b.page_id}`, b.title)}
-                    >
-                      <span className="ob-tree-item-label"><Link2 size={13} color="var(--accent)" /> {b.title}</span>
-                    </button>
-                  ))
-                )
+              {route.startsWith("/page/") && rightTab === "outline" ? (
+                <div style={{ overflowY: "auto", flex: 1 }}>
+                  {outlineHeadings.length === 0 ? (
+                    <div className="ln-meta">在筆記中使用 # / ## / ### 建立標題後，這裡會即時顯示目錄大綱。</div>
+                  ) : (
+                    outlineHeadings.map((h) => (
+                      <button
+                        key={h.id}
+                        type="button"
+                        className="ob-tree-item"
+                        style={{
+                          paddingLeft: h.type.endsWith("3") ? "24px" : h.type.endsWith("2") ? "14px" : "6px",
+                        }}
+                        onClick={() => {
+                          const text = runsToText(h.content);
+                          const headings = Array.from(document.querySelectorAll(".ProseMirror h1, .ProseMirror h2, .ProseMirror h3"));
+                          const target = headings.find((el) => el.textContent?.trim() === text.trim());
+                          target?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }}
+                      >
+                        <span className="ob-tree-item-label">{runsToText(h.content) || "未命名標題"}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              ) : route.startsWith("/page/") && rightTab === "backlinks" ? (
+                <div style={{ overflowY: "auto", flex: 1 }}>
+                  {!activePage || activePage.backlinks.length === 0 ? (
+                    <div className="ln-meta">目前還沒有其他筆記連到這裡。在筆記輸入 [[筆記名稱]] 即可建立雙向連結。</div>
+                  ) : (
+                    activePage.backlinks.map((b) => (
+                      <button
+                        key={b.page_id}
+                        type="button"
+                        className="ob-tree-item"
+                        onClick={() => navigate(`/page/${b.page_id}`, b.title)}
+                      >
+                        <span className="ob-tree-item-label"><Link2 size={13} color="var(--accent)" /> {b.title}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
               ) : (
                 <AiChatScreen
                   pages={allPages}
                   onNavigate={navigate}
+                  onRefreshWorkspace={refreshWorkspace}
                   compact
                   activePageId={activePage?.id || ""}
                   activeMountedFile={activeMountedFile}
+                  pinnedMountedFile={pinnedJarvisFile}
                 />
               )}
             </div>
@@ -1067,26 +1207,6 @@ export default function App() {
           </>
         )}
       </div>
-
-      {/* 5. Bottom Status Bar */}
-      <footer className="ob-statusbar">
-        <div className="ob-status-group">
-          <span>本機雙向同步中</span>
-          {workspace && <span>{workspace.stats.pages} 筆記 · {workspace.stats.databases} 資料表</span>}
-        </div>
-        <div className="ob-status-group">
-          {activePage && <span>{activePage.word_count} 字</span>}
-          {workspace && <span>Jarvis {workspace.autonomy_level}</span>}
-          <button
-            type="button"
-            style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, fontSize: "inherit" }}
-            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-            title="Switch MUJI Light / Warm Sumi Dark"
-          >
-            {theme === "light" ? "MUJI Light" : "MUJI Dark"}
-          </button>
-        </div>
-      </footer>
 
       <CommandModal
         open={cmdOpen}

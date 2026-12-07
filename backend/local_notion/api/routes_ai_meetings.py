@@ -221,6 +221,195 @@ def ai_chat(request: Request, body: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+@router.get("/ai/context-sources")
+def list_ai_context_sources(request: Request) -> dict[str, Any]:
+    """Return selectable mounted files, meetings, and databases for Jarvis multi-file cross-comparison."""
+    s = _svc(request)
+    mounted_files: list[dict[str, Any]] = []
+    with s.fts_index._lock, s.fts_index._connect(commit=False) as conn:
+        rows = conn.execute(
+            """
+            SELECT m.mount_id, f.label AS mount_label, m.relative_path, m.file_ext, m.size_bytes, m.updated_at
+            FROM mounted_files_meta m
+            JOIN mounted_folders f ON f.id = m.mount_id
+            ORDER BY f.label ASC, m.relative_path ASC
+            """
+        ).fetchall()
+        for r in rows:
+            rel = str(r["relative_path"])
+            name = rel.rsplit("/", 1)[-1]
+            mounted_files.append(
+                {
+                    "mount_id": str(r["mount_id"]),
+                    "mount_label": str(r["mount_label"]),
+                    "rel_path": rel,
+                    "name": name,
+                    "ext": str(r["file_ext"] or ""),
+                    "size_bytes": int(r["size_bytes"] or 0),
+                }
+            )
+    meetings = [
+        {
+            "id": m["id"],
+            "title": m.get("title") or m["id"],
+            "created_at": m.get("created_at") or "",
+            "status": m.get("status") or "",
+        }
+        for m in s.meeting_service.list_meetings()
+    ]
+    databases = [
+        {
+            "id": d["id"],
+            "title": d.get("title") or d["id"],
+        }
+        for d in s.db_store.list_databases()
+    ]
+    return {
+        "mounted_files": mounted_files,
+        "meetings": meetings,
+        "databases": databases,
+    }
+
+
+@router.post("/ai/save-to-page", status_code=201)
+def save_ai_reply_to_page(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    """Save a Jarvis answer (with question & citations) directly as a new Vault Markdown page."""
+    from datetime import datetime
+    from ..storage.markdown import parse_page
+
+    s = _svc(request)
+    content = str(body.get("content") or "").strip()
+    if not content:
+        raise HTTPException(status_code=400, detail="AI 回覆內容不可為空")
+    question = str(body.get("question") or "").strip()
+    citations = body.get("citations") or []
+    raw_title = str(body.get("title") or "").strip()
+    if not raw_title:
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        raw_title = f"Jarvis 整理筆記 ({stamp})"
+
+    md_parts: list[str] = []
+    if question:
+        md_parts.append(f"## 提問\n\n> {question}")
+    md_parts.append(f"## OpenJarvis 分析結果\n\n{content}")
+    if isinstance(citations, list) and citations:
+        cite_lines = [
+            f"- **{c.get('title') or c.get('path') or c.get('doc_id')}** (`{c.get('path') or c.get('doc_type') or ''}`)"
+            for c in citations
+            if isinstance(c, dict)
+        ]
+        if cite_lines:
+            md_parts.append("## 引用來源\n\n" + "\n".join(cite_lines))
+
+    parsed = parse_page("\n\n".join(md_parts), "temp.md")
+    created = s.vault_store.create_page(
+        raw_title,
+        blocks=parsed["blocks"],
+        tags=["jarvis", "ai-note"],
+    )
+    return {
+        "id": created["id"],
+        "title": created["title"],
+        "file_path": created["file_path"],
+    }
+
+
+@router.post("/ai/extract-actions-to-db", status_code=201)
+def extract_ai_actions_to_db(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    """Extract actionable items from a Jarvis answer and push them into a target database."""
+    import re
+
+    s = _svc(request)
+    db_id = str(body.get("database_id") or "").strip()
+    content = str(body.get("content") or "").strip()
+    source_title = str(body.get("source_title") or "OpenJarvis 分析").strip()
+    if not db_id:
+        raise HTTPException(status_code=400, detail="請選擇目標資料庫")
+    if not content:
+        raise HTTPException(status_code=400, detail="AI 回覆內容不可為空")
+
+    db = s.db_store.get_database(db_id)
+    columns = db.get("schema", {}).get("columns") or []
+    col_key = lambda c: str(c.get("name") or c.get("id") or "Title")
+    title_col = next((col_key(c) for c in columns if c.get("type") in ("title", "text")), col_key(columns[0]) if columns else "Title")
+    status_col = next(
+        (c for c in columns if c.get("type") in ("select", "status") or "status" in col_key(c).lower() or "狀態" in col_key(c)),
+        None,
+    )
+    owner_col = next(
+        (c for c in columns if any(k in col_key(c).lower() or k in str(c.get("id", "")).lower() for k in ("owner", "assignee", "負責", "執行人", "窗口"))),
+        None,
+    )
+    due_col = next(
+        (c for c in columns if c.get("type") == "date" or any(k in col_key(c).lower() or k in str(c.get("id", "")).lower() for k in ("due", "deadline", "到期", "期限", "日期"))),
+        None,
+    )
+
+    # Extract list items (- [ ], -, *, •, 1.)
+    extracted_items: list[str] = []
+    for raw_line in content.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or line.startswith("---"):
+            continue
+        m = re.match(r"^(?:[-*•]\s*(?:\[[ xX]\]\s*)?|\d+[.)、]\s+)(.+)$", line)
+        if m:
+            item_text = re.sub(r"[*`]+", "", m.group(1)).strip()
+            if len(item_text) >= 2:
+                extracted_items.append(item_text)
+
+    if not extracted_items:
+        # Fallback: split non-empty lines into up to 5 concise items
+        for raw_line in content.splitlines():
+            clean = re.sub(r"^[#>\s*`]+|[*`]+$", "", raw_line.strip()).strip()
+            if len(clean) >= 4:
+                extracted_items.append(clean[:160])
+            if len(extracted_items) >= 5:
+                break
+
+    created_rows: list[dict[str, Any]] = []
+    for item_text in extracted_items[:20]:
+        cells: dict[str, Any] = {}
+        # Optional date extraction (YYYY-MM-DD)
+        date_m = re.search(r"(\d{4}-\d{2}-\d{2})", item_text)
+        due_val = date_m.group(1) if date_m else ""
+        # Optional owner extraction (負責人：XXX or @XXX)
+        owner_m = re.search(r"(?:負責人|窗口|指派)\s*[：:]\s*([^\s,，、)）]+)", item_text)
+        owner_val = owner_m.group(1) if owner_m else ""
+
+        cells[title_col] = item_text[:180]
+        if status_col:
+            opts = status_col.get("options") or (status_col.get("config") or {}).get("options") or []
+            if opts:
+                first_opt = opts[0]["value"] if isinstance(opts[0], dict) else str(opts[0])
+                cells[col_key(status_col)] = first_opt
+            else:
+                cells[col_key(status_col)] = "Todo"
+        if owner_col and owner_val:
+            cells[col_key(owner_col)] = owner_val
+        if due_col and due_val:
+            cells[col_key(due_col)] = due_val
+
+        row = s.db_store.create_row(
+            db_id,
+            cells=cells,
+            blocks=[
+                {
+                    "id": f"blk_{len(created_rows)+1}",
+                    "type": "paragraph",
+                    "content": [{"text": f"來源：{source_title}\n原始項目：{item_text}"}],
+                }
+            ],
+        )
+        created_rows.append(row)
+
+    return {
+        "database_id": db_id,
+        "database_title": db.get("title") or db_id,
+        "created_count": len(created_rows),
+        "rows": created_rows,
+    }
+
+
 @router.post("/ai/approvals/{approval_id}/decision")
 def decide_ai_approval(
     request: Request, approval_id: str, body: dict[str, Any]

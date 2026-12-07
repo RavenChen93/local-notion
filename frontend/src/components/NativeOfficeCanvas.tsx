@@ -17,6 +17,7 @@ interface Props {
   mountId: string;
   relPath: string;
   mountLabel?: string;
+  onOpenJarvis?: () => void;
 }
 
 function getOfficeAppMeta(ext: string) {
@@ -29,7 +30,7 @@ function getOfficeAppMeta(ext: string) {
   return { appName: "Word", Icon: FileText };
 }
 
-export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Props) {
+export default function NativeOfficeCanvas({ mountId, relPath, mountLabel, onOpenJarvis }: Props) {
   const fileName = relPath.split("/").pop() || relPath;
   const dot = fileName.lastIndexOf(".");
   const ext = dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
@@ -113,8 +114,8 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
   const pdfSrc = `/api/mounts/${encodeURIComponent(mountId)}/preview-pdf?rel_path=${encodeURIComponent(relPath)}&v=${encodeURIComponent(versionKey)}`;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "calc(100vh - 68px)", width: "100%", background: "var(--bg-editor)" }}>
-      {/* Clean MUJI single-row header */}
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", flex: 1, minHeight: 0, width: "100%", background: "var(--bg-editor)" }}>
+      {/* Clean studio single-row PDF header */}
       <div
         style={{
           display: "flex",
@@ -124,7 +125,7 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
           gap: "8px 14px",
           padding: "10px 20px",
           borderBottom: "1px solid var(--border-subtle)",
-          background: "var(--bg-surface)",
+          background: "var(--bg-elevated)",
           flexShrink: 0,
         }}
       >
@@ -179,11 +180,12 @@ export default function NativeOfficeCanvas({ mountId, relPath, mountLabel }: Pro
           <button
             type="button"
             className="ln-btn ln-btn-primary ln-btn-sm"
+            style={{ borderRadius: "999px", padding: "5px 13px" }}
             disabled={aiBusy}
-            onClick={() => askOpenJarvis()}
+            onClick={() => (onOpenJarvis ? onOpenJarvis() : askOpenJarvis())}
           >
             <Sparkles size={13} />
-            {aiBusy ? "OpenJarvis 讀取中..." : "問 OpenJarvis / 摘要"}
+            {onOpenJarvis ? "開啟 Jarvis 伴讀" : aiBusy ? "OpenJarvis 讀取中..." : "問 OpenJarvis / 摘要"}
           </button>
           <button
             type="button"

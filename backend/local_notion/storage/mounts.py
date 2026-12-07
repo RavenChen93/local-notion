@@ -496,6 +496,8 @@ class MountManager:
                 and not d.rstrip(" .").lower().startswith(".env")
             ]
             for fname in sorted(filenames):
+                if fname.startswith("~$"):
+                    continue
                 fpath = Path(root_dir) / fname
                 if fpath.suffix.lower() not in SUPPORTED_MOUNT_EXTENSIONS:
                     continue
@@ -506,8 +508,16 @@ class MountManager:
                     continue
                 if not safe_path.is_file():
                     continue
-                stat_res = safe_path.stat()
-                sha = compute_file_sha256(safe_path)
+                try:
+                    stat_res = safe_path.stat()
+                except OSError:
+                    continue
+                try:
+                    sha = compute_file_sha256(safe_path)
+                except OSError:
+                    sha = hashlib.sha256(
+                        f"{safe_path}:{stat_res.st_mtime_ns}:{stat_res.st_size}".encode("utf-8")
+                    ).hexdigest()
                 preview_cache_dir = self.vault_path / ".local-notion" / "preview_cache"
                 extracted = extract_text(safe_path, strict=False, preview_cache_dir=preview_cache_dir)
                 file_id = _mount_file_id(mount_id, rel_str)

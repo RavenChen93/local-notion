@@ -209,9 +209,11 @@ class OpenJarvisAssistant:
         seen_cites: set[str] = set()
 
         total_ctx_chars = 0
-        max_ctx_chars = 20000
+        max_ctx_chars = 36000
+        mention_list = list(mentions or [])
+        per_mention_budget = max(4000, min(16000, 32000 // max(1, len(mention_list))))
 
-        for m in mentions or []:
+        for m in mention_list:
             mtype = str(m.get("type") or "page")
             mid = str(m.get("id") or "")
             if mtype == "page" and mid:
@@ -227,10 +229,44 @@ class OpenJarvisAssistant:
                     )
                     seen_cites.add(p["id"])
                     body = self.fts_index.get_document_body(p["id"], "page") or ""
-                    snippet = body[:3500]
+                    snippet = body[:per_mention_budget]
                     context_snippets.append(f"[Page {p['title']} ({p['file_path']})]:\n{snippet}")
                     total_ctx_chars += len(snippet)
                 except NotFoundError:
+                    pass
+            elif mtype == "meeting" and mid:
+                try:
+                    mtg = self.meeting_service.get_meeting(mid)
+                    doc_key = f"meeting:{mid}"
+                    if doc_key not in seen_cites:
+                        seen_cites.add(doc_key)
+                        citations.append(
+                            {
+                                "doc_id": mid,
+                                "doc_type": "meeting",
+                                "title": mtg.get("title") or mid,
+                                "path": f"meetings/{mid}",
+                            }
+                        )
+                    parts: list[str] = []
+                    if mtg.get("summary_md"):
+                        parts.append(f"摘要：\n{mtg['summary_md']}")
+                    if mtg.get("action_items"):
+                        ai_lines = [
+                            f"- {it.get('title', '')} (負責人: {it.get('owner', '')}, 到期: {it.get('due_date', '')})"
+                            for it in mtg["action_items"]
+                        ]
+                        parts.append("待辦事項：\n" + "\n".join(ai_lines))
+                    if mtg.get("transcript"):
+                        tr_lines = [
+                            f"[{seg.get('speaker', 'Speaker')}] {seg.get('text', '')}"
+                            for seg in mtg["transcript"][:60]
+                        ]
+                        parts.append("逐字稿節錄：\n" + "\n".join(tr_lines))
+                    snippet = ("\n\n".join(parts) or "(此會議尚無摘要或逐字稿)")[:per_mention_budget]
+                    context_snippets.append(f"[Meeting {mtg.get('title') or mid}]:\n{snippet}")
+                    total_ctx_chars += len(snippet)
+                except Exception:
                     pass
             elif mtype == "mounted_file":
                 mount_id = str(m.get("mount_id") or "")
@@ -250,9 +286,11 @@ class OpenJarvisAssistant:
                                     "doc_type": "mounted_file",
                                     "title": target.name,
                                     "path": f"{mnt.label}/{rel_path}",
+                                    "mount_id": mount_id,
+                                    "rel_path": rel_path,
                                 }
                             )
-                        snippet = (extracted or "(無法擷取純文字內容)")[:16000]
+                        snippet = (extracted or "(無法擷取純文字內容)")[:per_mention_budget]
                         context_snippets.append(f"[Mounted File {mnt.label}/{rel_path}]:\n{snippet}")
                         total_ctx_chars += len(snippet)
                     except Exception:

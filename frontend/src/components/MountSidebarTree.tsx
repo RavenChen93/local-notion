@@ -32,6 +32,7 @@ interface Props {
   mounts: MountItem[];
   activeRoute: string;
   onOpenFile: (mountId: string, relPath: string, name: string) => void;
+  onAddToJarvis?: (mountId: string, relPath: string, name: string) => void;
   onRefreshWorkspace: () => Promise<void>;
 }
 
@@ -49,6 +50,7 @@ export default function MountSidebarTree({
   mounts,
   activeRoute,
   onOpenFile,
+  onAddToJarvis,
   onRefreshWorkspace,
 }: Props) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -128,18 +130,34 @@ export default function MountSidebarTree({
         );
       }
       return (
-        <button
+        <div
           key={entry.relative_path}
-          type="button"
           className={`ob-tree-item ${activeRoute === fileRoute ? "active" : ""}`}
-          style={{ paddingLeft: `${depth * 14 + 24}px` }}
+          style={{ paddingLeft: `${depth * 14 + 24}px`, paddingRight: "4px" }}
           onClick={() => onOpenFile(mountId, entry.relative_path, entry.name)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && onOpenFile(mountId, entry.relative_path, entry.name)}
         >
           <span className="ob-tree-item-label">
             <FileIcon name={entry.name} />
             <span>{entry.name}</span>
           </span>
-        </button>
+          {onAddToJarvis && (
+            <button
+              type="button"
+              className="ob-icon-btn"
+              style={{ width: "22px", height: "22px", opacity: 0.7 }}
+              title={`加入 Jarvis 比對：${entry.name}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddToJarvis(mountId, entry.relative_path, entry.name);
+              }}
+            >
+              <Plus size={12} />
+            </button>
+          )}
+        </div>
       );
     });
   };
